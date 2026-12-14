@@ -3,7 +3,7 @@ import { marked } from 'marked'
 import { renderTex } from '@/lib/math'
 import { withBlogArt } from '@/data/blogArt'
 import { withBlocks } from '@/data/blocks'
-import { NEW_LANGS, baseOf, localizeLinks, type Lang, type L } from '@/lib/i18n'
+import { NEW_LANGS, baseOf, isNewLang, localizeLinks, type Lang, type L } from '@/lib/i18n'
 
 // Формулы: $…$ — в строке, $$…$$ — отдельной строкой по центру. Набирает KaTeX при сборке; до markdown формулы
 // заменяются метками, чтобы разметка не тронула знаки _ и *, и возвращаются в готовый HTML.
@@ -149,7 +149,7 @@ function parse(path: string, raw: string): Post | null {
     unrelated: (meta.unrelated ?? '').split(',').map((t) => t.trim()).filter(Boolean),
     tags: (meta.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean),
     category: category.slug,
-    html: shieldEmails(localizeLinks(withBlogArt(math.restore(marked.parse(math.md, { async: false }) as string), baseOf(lang)), lang)),
+    html: shieldEmails(localizeLinks(withBlogArt(math.restore(marked.parse(math.md, { async: false }) as string), baseOf(lang), isNewLang(lang) ? lang : undefined), lang)),
     markdown,
     // HTML-разметку внутри поста не считаем за слова
     minutes: Math.max(1, Math.round(words / (lang === 'ru' ? 180 : 220))),

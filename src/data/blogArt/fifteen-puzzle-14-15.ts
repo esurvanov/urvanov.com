@@ -41,16 +41,6 @@ function ring(start: B): B[] {
 }
 const R1 = ring([1, 2, 3, 0]), R2 = ring([2, 1, 3, 0])
 
-function drawRing(c: Canvas, r: B[], cx: number, cy: number, R: number, col: string, mark: B, label: string) {
-  const pts = r.map((_, i) => { const a = -Math.PI / 2 + (2 * Math.PI * i) / r.length; return [cx + R * Math.cos(a), cy + R * Math.sin(a)] as [number, number] })
-  c.line([...pts, pts[0]], col, { w: 2, op: 0.55 })
-  pts.forEach(([x, y], i) => {
-    if (key(r[i]) === key(mark)) board(c, r[i], x - 17, y - 17, 18, { size: 2, hot: [1, 2], col })
-    else c.dot(x, y, 6, col, { op: 0.9 })
-  })
-  c.text(cx, cy + 5, label, col, { size: 14, w: 800 })
-}
-
 const scenes: Record<string, Scene> = {
   // Собранная доска и доска с переставленными 14 и 15: между ними нет ни одной цепочки ходов
   swap: {
@@ -113,23 +103,38 @@ const scenes: Record<string, Scene> = {
       c.text(450, 210, l('перепрыгнула 3 фишки', 'jumped over 3 tiles'), W, { size: 13, w: 800 })
       c.text(450, 232, l('беспорядков: ±1 или ±3', 'inversions: ±1 or ±3'), M, { size: 13, w: 700 })
       c.text(450, 254, l('строка пустой: ±1', 'row of the gap: ±1'), M, { size: 13, w: 700 })
-      c.rect(60, 270, 480, 26, { rx: 9, fill: A, fillOp: 0.1, stroke: A, sw: 1.4 })
-      c.text(300, 288, l('беспорядки + строка пустой: чётность не меняется', 'inversions + row of the gap: parity never changes'), A, { size: 13, w: 800 })
+      c.text(300, 290, l('беспорядки + строка пустой: чётность не меняется', 'inversions + row of the gap: parity never changes'), A, { size: 13, w: 800 })
     },
   },
   // Граф доски 2×2: 24 раскладки, ход — связь. Получаются два кольца по 12, между ними связей нет
   halves: {
-    ru: 'Все 24 раскладки маленьких пятнашек 2×2: точка — раскладка, линия — ход. Раскладки распались на два кольца по 12. Собранная доска в левом кольце, доска с переставленными 1 и 2 — в правом, и ни одна линия их не соединяет',
-    en: 'All 24 arrangements of a tiny 2×2 sliding puzzle: a dot is an arrangement, a line is a move. They fall into two rings of 12. The solved board is in the left ring, the board with 1 and 2 swapped is in the right ring, and no line connects them',
-    viewBox: [0, 0, 560, 290],
+    ru: 'Все 24 раскладки маленьких пятнашек 2×2. Каждая точка — раскладка доски 2×2, каждая линия — один ход: соседние точки отличаются одним сдвигом фишки, это видно на трёх подписанных досках слева. Раскладки сами собой ложатся на два кольца по 12. В левом кольце собранная доска. В правом кольце фишки 1 и 2 стоят наоборот, и собранной доски там нет. Крест между кольцами: ни одним ходом из правого кольца в левое не попасть',
+    en: 'All 24 arrangements of a tiny 2×2 sliding puzzle. Each dot is an arrangement of the 2×2 board, each line is one move: neighbouring dots differ by one sliding tile, as the three labelled boards on the left show. The arrangements fall into two rings of 12. The left ring holds the solved board. In the right ring tiles 1 and 2 are the other way round, and the solved board is not there. The cross between the rings: no move takes you from the right ring to the left one',
+    viewBox: [0, 0, 620, 370],
     legend: false,
     draw: (c, l) => {
-      drawRing(c, R1, 140, 150, 100, A, [1, 2, 3, 0], l('12 раскладок', '12 arrangements'))
-      drawRing(c, R2, 420, 150, 100, W, [2, 1, 3, 0], l('12 раскладок', '12 arrangements'))
-      c.text(140, 22, l('собирается', 'solvable'), A, { size: 14, w: 800 })
-      c.text(420, 22, l('не собирается', 'unsolvable'), W, { size: 14, w: 800 })
-      c.badge(280, 150, W, '', { mark: 'cross', r: 13 })
-      c.text(280, 282, l('ни одной линии между кольцами', 'no line between the rings'), M, { size: 13, w: 700 })
+      const ringXY = (cx: number, cy: number, R: number, i: number): [number, number] => { const a = -Math.PI / 2 + (2 * Math.PI * i) / 12; return [cx + R * Math.cos(a), cy + R * Math.sin(a)] }
+      const one = (r: B[], cx: number, col: string, show: number[], hot: number[]) => {
+        const cy = 195, R = 118, pts = r.map((_, i) => ringXY(cx, cy, R, i))
+        c.line([...pts, pts[0]], col, { w: 2, op: 0.55 })
+        pts.forEach(([x, y], i) => { if (!show.includes(i)) c.dot(x, y, 6, col, { op: 0.9 }) })
+        show.forEach((i) => { const [x, y] = pts[i]; board(c, r[i], x - 15, y - 15, 16, { size: 2, hot, col }) })
+      }
+      // слева: собранная доска и два её соседа по кругу — видно, что линия = один сдвиг фишки
+      one(R1, 150, A, [11, 0, 1], [])
+      one(R2, 470, W, [0], [1, 2])
+      const [ax, ay] = ringXY(150, 195, 150, 11.5), [bx, by] = ringXY(150, 195, 150, 0.5)
+      c.text(ax, ay, l('ход', 'move'), A, { size: 12, w: 800 })
+      c.text(bx, by, l('ход', 'move'), A, { size: 12, w: 800 })
+      c.text(150, 200, l('собранная доска здесь', 'the solved board is here'), A, { size: 12.5, w: 800 })
+      c.text(470, 193, l('1 и 2 наоборот:', '1 and 2 reversed:'), W, { size: 12.5, w: 800 })
+      c.text(470, 211, l('собранной доски нет', 'no solved board'), W, { size: 12.5, w: 800 })
+      c.badge(310, 195, W, '', { mark: 'cross', r: 13 })
+      c.text(310, 225, l('ходом', 'no move'), W, { size: 11.5, w: 700 })
+      c.text(310, 239, l('не попасть', 'gets across'), W, { size: 11.5, w: 700 })
+      c.text(310, 22, l('точка — раскладка доски 2×2, линия — один ход', 'a dot is a 2×2 arrangement, a line is one move'), M, { size: 13, w: 700 })
+      c.text(150, 360, l('собирается', 'solvable'), A, { size: 14, w: 800 })
+      c.text(470, 360, l('не собирается', 'unsolvable'), W, { size: 14, w: 800 })
     },
   },
   // Сколько раскладок у пятнашек 4×4: 16! на две равные половины
@@ -139,13 +144,116 @@ const scenes: Record<string, Scene> = {
     viewBox: [0, 0, 560, 130],
     legend: false,
     draw: (c, l) => {
-      c.text(280, 22, l('16! = 20 922 789 888 000 раскладок', '16! = 20,922,789,888,000 arrangements'), M, { size: 14, w: 800 })
+      c.text(280, 22, l('все раскладки доски 4×4: 16!', 'every arrangement of the 4×4 board: 16!'), M, { size: 14, w: 800 })
       c.rect(20, 40, 258, 40, { rx: 8, fill: A, fillOp: 0.18, stroke: A, sw: 1.6 })
       c.rect(282, 40, 258, 40, { rx: 8, fill: W, fillOp: 0.14, stroke: W, sw: 1.6, dash: '6 4' })
       c.text(149, 66, l('собирается', 'solvable'), A, { size: 14, w: 800 })
       c.text(411, 66, l('не собирается', 'unsolvable'), W, { size: 14, w: 800 })
-      c.text(149, 106, '10 461 394 944 000', A, { size: 13, w: 700 })
-      c.text(411, 106, '10 461 394 944 000', W, { size: 13, w: 700 })
+      c.text(280, 108, l('поровну: в каждой половине 16! / 2', 'equal: each half holds 16! / 2'), M, { size: 13, w: 700 })
+    },
+  },
+  // Круговой ход: пустая клетка обходит квадрат 2×2 за четыре хода, три фишки сдвигаются по кругу. Доски считаются ходами
+  cycle: {
+    ru: 'Круговой ход в нижнем правом квадрате 2×2. Пустая клетка обходит квадрат за четыре хода: вверх, влево, вниз, вправо. После этого фишки 13, 14 и 15 стоят в квадрате на других местах: каждая сдвинулась по кругу на одно место, остальная доска не изменилась',
+    en: 'A cyclic move in the bottom-right 2×2 square. The empty cell goes around the square in four moves: up, left, down, right. Afterwards tiles 13, 14 and 15 sit in other places of the square: each moved one step around, the rest of the board is unchanged',
+    viewBox: [0, 0, 600, 200],
+    legend: false,
+    draw: (c, l) => {
+      // окно 2×2: клетки 0 1 / 2 3; пустая в 3 обходит 3→1→0→2→3
+      const start: B = [13, 14, 15, 0]
+      const states: B[] = [start]
+      for (const to of [1, 0, 2, 3]) { const b = [...states[states.length - 1]], z = b.indexOf(0); b[z] = b[to]; b[to] = 0; states.push(b) }
+      const end = states[states.length - 1]
+      board(c, start, 60, 50, 52, { size: 2, hot: [13, 14, 15], col: M })
+      board(c, end, 430, 50, 52, { size: 2, hot: [13, 14, 15], col: A })
+      c.text(112, 34, l('до', 'before'), M, { size: 14, w: 800 })
+      c.text(482, 34, l('после 4 ходов', 'after 4 moves'), A, { size: 14, w: 800 })
+      c.arrow(200, 102, 400, 102, A, { w: 2.4 })
+      c.text(300, 90, l('пустая клетка обходит квадрат', 'the empty cell goes around'), A, { size: 13, w: 800 })
+      c.text(300, 186, l('три фишки сдвинулись по кругу на одно место', 'three tiles moved one step around'), M, { size: 13, w: 700 })
+    },
+  },
+  // Проверка одной доски на бумаге: ряд без пустой клетки, дуги — беспорядки, строка пустой, сумма. Числа считаются
+  check: {
+    ru: 'Пример проверки. Доска: первые две строки собраны, в третьей пустая клетка на месте 11, в четвёртой 13 14 15 12. Ряд без пустой клетки: 1–11, 13, 14, 15, 12. Беспорядков 3: числа 13, 14 и 15 стоят раньше меньшего 12. Пустая клетка в 3-й строке сверху. Сумма 3 + 3 = 6, чётная: раскладка собирается',
+    en: 'A worked check. The board: the first two rows are solved, the third has the gap where 11 should be, the fourth reads 13 14 15 12. The row without the gap: 1–11, 13, 14, 15, 12. Inversions: 3, because 13, 14 and 15 come before the smaller 12. The gap is in row 3 from the top. The sum 3 + 3 = 6 is even: the board can be solved',
+    viewBox: [0, 0, 640, 250],
+    legend: false,
+    draw: (c, l) => {
+      const b: B = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0, 11, 13, 14, 15, 12]
+      const seq = b.filter((v) => v)
+      const pairs: [number, number][] = []
+      seq.forEach((u, i) => seq.slice(i + 1).forEach((v, j) => { if (u > v) pairs.push([i, i + 1 + j]) }))
+      const zr = Math.floor(b.indexOf(0) / 4) + 1, sum = pairs.length + zr, even = sum % 2 === 0
+      const bad = new Set(pairs.flat().map((i) => seq[i]))
+      board(c, b, 24, 48, 34, { hot: [...bad], col: W })
+      c.text(88, 30, l('доска', 'the board'), M, { size: 13, w: 800 })
+      // ряд без пустой клетки и дуги беспорядков
+      const X = (i: number) => 196 + i * 28
+      c.text(196, 30, l('1 · ряд без пустой клетки, дуга — беспорядок', '1 · the row without the gap, an arc is an inversion'), M, { size: 12.5, w: 800, anchor: 'start' })
+      seq.forEach((v, i) => {
+        const h = bad.has(v)
+        c.rect(X(i), 96, 24, 24, { rx: 4, fill: h ? W : M, fillOp: h ? 0.22 : 0.08, stroke: h ? W : M, sw: h ? 1.6 : 1 })
+        c.text(X(i) + 12, 113, String(v), h ? W : M, { size: 11, w: 800 })
+      })
+      pairs.forEach(([i, j]) => c.curve(X(i) + 12, 94, X(j) + 12, 94, W, { c1: [X(i) + 12, 94 - (j - i) * 14], c2: [X(j) + 12, 94 - (j - i) * 14], w: 1.8 }))
+      const row = (y: number, t: string, v: string, col: string) => { c.text(196, y, t, M, { size: 13, w: 700, anchor: 'start' }); c.text(630, y, v, col, { size: 16, w: 800, anchor: 'end' }) }
+      row(156, l('2 · беспорядков — сколько дуг', '2 · inversions: count the arcs'), String(pairs.length), W)
+      row(184, l('3 · строка пустой клетки сверху', '3 · row of the gap from the top'), String(zr), A)
+      c.line([[196, 196], [630, 196]], M, { w: 1, op: 0.5 })
+      row(222, l('4 · сумма', '4 · the sum'), String(sum), even ? A : W)
+      c.text(630, 244, even ? l('чётная — собирается', 'even: solvable') : l('нечётная — не собирается', 'odd: unsolvable'), even ? A : W, { size: 13, w: 800, anchor: 'end' })
+    },
+  },
+  // Хронология: сначала доказательство, потом премия за невозможное
+  timeline: {
+    ru: 'Хронология. 1874 — Нойес Чапмэн показывает друзьям раннюю версию головоломки. 1879 — Джонсон и Стори доказывают, что половина раскладок не собирается. 1880 — пятнашки становятся модой в США. С 1891 по 1911 год Сэм Лойд называет себя изобретателем и обещает $1000 за обмен 14 и 15 — через 12 лет после доказательства, что это невозможно',
+    en: 'Timeline. 1874: Noyes Chapman shows friends an early version of the puzzle. 1879: Johnson and Story prove that half of the arrangements cannot be solved. 1880: the fifteen puzzle becomes a craze in the USA. From 1891 to 1911 Sam Loyd calls himself the inventor and offers $1000 for swapping 14 and 15, twelve years after the proof that it cannot be done',
+    viewBox: [0, 0, 640, 200],
+    legend: false,
+    draw: (c, l) => {
+      // события по порядку, не в масштабе лет; между доказательством и премией — скобка «12 лет»
+      const ev: [number, string, string, string, string][] = [
+        [80, '1874', l('Чапмэн показывает', 'Chapman shows'), l('раннюю версию', 'an early version'), M],
+        [235, '1879', l('доказано: половину', 'proved: half'), l('не собрать', 'cannot be solved'), A],
+        [365, '1880', l('мода на пятнашки', 'the craze'), l('в США', 'in the USA'), M],
+        [540, '1891–1911', l('Лойд обещает $1000', 'Loyd offers $1000'), l('за обмен 14 и 15', 'for swapping 14 and 15'), W],
+      ]
+      c.line([[30, 100], [620, 100]], M, { w: 2, op: 0.5 })
+      c.line([[480, 100], [600, 100]], W, { w: 6 })
+      ev.forEach(([x, yr, t1, t2, col], i) => {
+        const ty = i % 2 ? 140 : 30
+        c.dot(x === 540 ? 480 : x, 100, 7, col)
+        c.text(x, ty, yr, col, { size: 15, w: 800 })
+        c.text(x, ty + 20, t1, col, { size: 12, w: 700 })
+        c.text(x, ty + 36, t2, col, { size: 12, w: 700 })
+      })
+      c.curve(235, 112, 480, 112, A, { c1: [235, 128], c2: [480, 128], w: 1.4, dash: '4 4' })
+      c.text(372, 146, l('12 лет', '12 years'), A, { size: 12, w: 800 })
+    },
+  },
+  // Сколько ходов хватит на самую запутанную раскладку: число Бога у досок и у ряда карт
+  farthest: {
+    ru: 'Сколько ходов нужно самой запутанной раскладке. Пятнашки 2×2 — 6 ходов, 2×3 — 21, 3×3 — 31, 4×4 — 80. Ряд из 15 карт с тремя ходами — 117 ходов. Ряд из 16 карт — 134 или 135, ответ пока неизвестен',
+    en: 'How many moves the most tangled arrangement needs. Sliding puzzle 2×2: 6 moves, 2×3: 21, 3×3: 31, 4×4: 80. A row of 15 cards with three moves: 117. A row of 16 cards: 134 or 135, the answer is not known yet',
+    viewBox: [0, 0, 640, 250],
+    legend: false,
+    draw: (c, l) => {
+      const rows: [string, number, boolean][] = [
+        [l('пятнашки 2×2', 'sliding 2×2'), 6, false], [l('пятнашки 2×3', 'sliding 2×3'), 21, false], [l('пятнашки 3×3', 'sliding 3×3'), 31, false],
+        [l('пятнашки 4×4', 'sliding 4×4'), 80, false], [l('ряд из 15 карт', 'row of 15 cards'), 117, false], [l('ряд из 16 карт', 'row of 16 cards'), 134, true],
+      ]
+      const x0 = 150, k = 400 / 135
+      c.text(320, 20, l('сколько ходов хватит на самую запутанную раскладку', 'moves enough for the most tangled arrangement'), M, { size: 13, w: 800 })
+      rows.forEach(([t, v, open], i) => {
+        const y = 42 + i * 34, col = open ? W : i >= 4 ? A : M
+        c.text(x0 - 10, y + 15, t, col, { size: 13, w: 700, anchor: 'end' })
+        c.rect(x0, y, v * k, 20, { rx: 4, fill: col, fillOp: 0.3, stroke: 'none' })
+        if (open) {
+          c.rect(x0 + v * k, y, k, 20, { rx: 2, fill: 'none', stroke: W, sw: 1.4, dash: '3 3' })
+          c.text(x0 + 135 * k + 8, y + 15, l('134 или 135?', '134 or 135?'), W, { size: 13, w: 800, anchor: 'start' })
+        } else c.text(x0 + v * k + 8, y + 15, String(v), col, { size: 13, w: 800, anchor: 'start' })
+      })
     },
   },
 }

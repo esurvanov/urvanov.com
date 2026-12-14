@@ -1,7 +1,7 @@
 ---
 title: Quel arrangement de boules sur un anneau est le plus long à démêler : très probablement le « miroir » — force brute, IA et conjecture du nombre de paires
 date: 2026-10-22
-updated: 2026-11-18
+updated: 2026-12-15
 description: Combien de coups exige l’arrangement le plus emmêlé de boules sur un anneau avec rotation et échange, et ce qu’est le diamètre d’un graphe de Cayley. Comment la force brute, un réseau de neurones avec recherche en faisceau, un concours Kaggle et des preuves convergent vers n(n−1)/2 — l’article CayleyPy RL (arXiv 2502.18663) expliqué en schémas.
 tags: IA, recherche, réseaux de neurones, mathématiques, graphes de Cayley, recherche de chemin
 category: research
@@ -194,6 +194,8 @@ L’arrangement le plus long à démêler est très probablement le « miroir »
 
   Après l’article, l’un de ses auteurs, Grigorii Antiufeev, a publié une preuve que le miroir ne peut pas être démêlé plus vite que le nombre de paires (<a href="https://arxiv.org/abs/2601.08715" target="_blank" rel="noopener">arXiv 2601.08715</a>, prépublication de 2026). Une chose reste ouverte : existe-t-il un arrangement encore plus éloigné.
   <b-callout icon="shield-check">**Réserve.** « Plafond = nombre de paires » est une conjecture : seules les bornes sont démontrées. La borne inférieure d’exactement le nombre de paires est une prépublication pas encore relue par des pairs.</b-callout>
+
+  Une question ouverte semblable peut être travaillée dès maintenant : combien de coups demande la rangée de cartes la plus emmêlée. Rejoignez <a href="/peoples-proof/#fr">People's Proof</a>, où la réponse se cherche avec ses agents d'IA.
 </b-chapter>
 
 <b-chapter id="formal" icon="boxes-route" title="Formellement : le même chemin dans le langage de l’article">

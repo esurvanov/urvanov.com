@@ -1,6 +1,7 @@
 // Рамка схемы: подгоняет viewBox под нарисованное, добавляет легенду цветов и подпись снизу
 import { DEFS, type Iso } from './iso'
 import { LEGEND, type Lang, esc, f, txt } from './palette'
+import { type XLang, trScene } from './tr'
 
 // Границы нарисованного: по точкам многоугольников, путям, кругам и подписям, чтобы схема занимала всё место
 export function bounds(body: string): [number, number, number, number] {
@@ -18,10 +19,10 @@ export function bounds(body: string): [number, number, number, number] {
 }
 
 /** Строка легенды по центру (cx, y): только те цвета словаря, что есть в нарисованном; пустая строка, если таких нет */
-export function legendRow(body: string, cx: number, y: number, lang: Lang): string {
+export function legendRow(body: string, cx: number, y: number, lang: Lang, x?: XLang): string {
   const leg = LEGEND.filter(([c]) => body.includes(`"${c}"`))
   if (!leg.length) return ''
-  return `<text x="${f(cx)}" y="${f(y)}" text-anchor="middle" font-size="12" font-weight="700">${leg.map(([c, ru, en]) => `<tspan fill="${c}">●\u2009${esc(lang === 'ru' ? ru : en)}</tspan>`).join('<tspan>\u2003\u2003</tspan>')}</text>`
+  return `<text x="${f(cx)}" y="${f(y)}" text-anchor="middle" font-size="12" font-weight="700">${leg.map(([c, ru, en]) => `<tspan fill="${c}">●\u2009${esc(lang === 'ru' ? ru : x ? trScene(en, x) : en)}</tspan>`).join('<tspan>\u2003\u2003</tspan>')}</text>`
 }
 
 /** Готовый <svg>: сцена + легенда (только цвета, что есть на схеме; legend: false — без неё) + подпись */

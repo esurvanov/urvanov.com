@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пятнашки онлайн — карта всех раскладок и счёт беспорядков</title>
+<meta name="description" content="Пятнашки онлайн: двигайте фишки и смотрите, где вы на карте всех 720 раскладок доски 2×3. Видно, почему 14 и 15 не переставить ходами.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0e0c;--deep:#171714;--ink:#f0ede3;--mut:#9a968a;--a:#8b9bff;--w:#e38b5f;--line:#2d2c27;--btn:#211f1b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif}
+.bar{background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.bar a{color:var(--mut);text-decoration:none;font-size:15px;display:inline-flex;gap:8px;align-items:center}
+.bar a:hover{color:var(--ink)}.bar a:focus{outline:none}.bar a:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+.embed .bar{display:none}
+.in{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,40px) max(5vw,16px)}
+.embed .in{padding:14px 16px}
+.play{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(16px,4vw,56px);align-items:start}
+@media(max-width:860px){.play{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(26px,3.2vw,40px);line-height:1.05;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+.embed h1{font-size:clamp(20px,2.6vw,28px)}
+h2{font-size:15px;color:var(--mut);margin:0 0 10px;font-weight:700}
+.sub{color:var(--mut);font-size:15px;margin:0 0 10px}
+svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.bar svg{width:16px;height:16px;display:inline-block;flex:none}
+#board{max-width:420px}
+.embed #board{max-width:300px}
+.embed .sub{margin-bottom:6px}
+.embed .hist svg{max-height:110px}
+.tile{cursor:pointer}.tile:focus{outline:none}
+.msg{min-height:24px;font-weight:700;font-size:15px;margin-top:8px}
+.ok{color:var(--a)}.bad{color:var(--w)}
+.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;color:var(--ink);background:var(--btn);border:0;border-radius:4px;min-height:44px;padding:0 14px;cursor:pointer;font-weight:600}
+button:hover{background:#2d2c27}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.act .main{background:var(--ink);color:var(--bg)}.act .main:hover{background:#fff}
+.sum{display:grid;grid-template-columns:repeat(4,auto);gap:4px clamp(10px,2vw,22px);align-items:end;justify-content:start}
+.sum b{display:block;font-size:clamp(34px,4.6vw,52px);line-height:.95;font-weight:800;letter-spacing:-.02em}
+.embed .sum b{font-size:clamp(28px,3.6vw,40px)}
+.sum span{font-size:13.5px;color:var(--mut);display:block}
+.op{font-size:clamp(26px,3vw,36px);color:var(--mut);font-weight:700;align-self:center}
+.ver{font-weight:800;font-size:17px;margin:12px 0 4px}
+.last{font-size:14.5px;color:var(--mut);min-height:22px}
+.hist{margin-top:14px;border-radius:6px;background:radial-gradient(circle at 50% 55%,#22221d,var(--deep) 72%);padding:10px 12px}
+.leg{font-size:13.5px;color:var(--mut);margin-top:4px}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.modes button{min-height:38px;font-size:14.5px;color:var(--mut)}
+.modes button.on{background:var(--ink);color:var(--bg)}
+.p23{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:clamp(16px,3vw,40px);align-items:start}
+@media(max-width:860px){.p23{grid-template-columns:minmax(0,1fr)}}
+#b23{max-width:330px}
+.embed #b23{max-width:236px}
+.st{font-size:clamp(20px,2.2vw,26px);font-weight:800;margin:12px 0 2px}
+.st2{font-size:15px;color:var(--mut);font-weight:600}
+#map{background:radial-gradient(circle at 50% 50%,#1f1f1b,var(--deep) 75%);border-radius:6px}
+[hidden]{display:none!important}
+.embed #v23 h1{display:none}
+.embed .modes{margin-bottom:10px}
+.embed .act button{min-height:38px}
+.embed .st{margin-top:8px}
+.why{font-size:14.5px;color:var(--mut);max-width:34em;margin:2px 0 4px}.why:empty{display:none}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:clamp(16px,3vw,32px)}
+.foot a{color:var(--ink);background:var(--btn);border-radius:4px;padding:10px 14px;text-decoration:none;font-weight:600;font-size:15px}
+.foot a:hover{background:#2d2c27}
+.foot a b{color:var(--a)}
+</style>
+</head>
+<body>
+<header class="bar"><a id="t-back" href="/ru/materials/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span id="t-backt">Материалы</span></a></header>
+<main class="in">
+  <div class="modes" role="tablist">
+    <button id="mode23" class="on" role="tab">Доска 2×3 и карта всех раскладок</button>
+    <button id="mode44" role="tab">Доска 4×4 и счёт беспорядков</button>
+  </div>
+  <div class="p23" id="v23">
+    <div>
+      <h1 id="t-title23">Двигайте фишки и смотрите, где вы на карте</h1>
+      <p class="sub" id="t-sub23">Нажмите на фишку рядом с пустой клеткой — она сдвинется. Можно и стрелками на клавиатуре.</p>
+      <svg id="b23" viewBox="0 0 312 212" role="application" aria-label="Доска пятнашек 2×3"></svg>
+      <div class="st" id="st"></div>
+      <div class="why" id="why23"></div>
+      <div class="st2" id="mv23"></div>
+      <div class="msg" id="msg23"></div>
+      <div class="act">
+        <button class="main" id="shuf23">Перемешать ходами</button>
+        <button id="swap23">Вынуть и поменять 1 и 2</button>
+        <button id="reset23">Собрать заново</button>
+      </div>
+    </div>
+    <div>
+      <h2 id="t-mh">Карта всех 720 раскладок доски 2×3</h2>
+      <svg id="map" viewBox="0 0 760 420" aria-label="Карта раскладок: две отдельные части"></svg>
+      <div class="leg" id="t-mleg">Точка — раскладка, линия — ход между ними. Белая точка — вы, тонкие белые линии — куда ведёт следующий ход, белый след — ваш путь. В левой части в центре собранная доска: чем дальше от центра, тем больше ходов до неё. Из правой части в левую ходом не попасть.</div>
+    </div>
+  </div>
+  <div class="play" id="v44" hidden>
+    <div>
+      <h1 id="t-title">Двигайте фишки и следите за суммой</h1>
+      <p class="sub" id="t-sub">Нажмите на фишку рядом с пустой клеткой — она сдвинется. Можно и стрелками на клавиатуре.</p>
+      <svg id="board" viewBox="0 0 400 400" role="application" aria-label="Доска пятнашек 4×4"></svg>
+      <div class="msg" id="msg"></div>
+      <div class="act">
+        <button class="main" id="shuffle">Перемешать ходами</button>
+        <button id="swap">Вынуть и поменять 14 и 15</button>
+        <button id="solved">Собранная доска</button>
+      </div>
+    </div>
+    <div>
+      <h2 id="t-h2">Сумма, которую ход не меняет по чётности</h2>
+      <div class="sum">
+        <div><b id="inv">0</b><span id="t-inv">беспорядков</span></div>
+        <div class="op">+</div>
+        <div><b id="row">4</b><span id="t-row">строка пустой клетки</span></div>
+        <div><b id="s">= 4</b><span id="t-s">сумма</span></div>
+      </div>
+      <div class="ver" id="ver"></div>
+      <div class="last" id="last"></div>
+      <div class="hist">
+        <svg id="hist" viewBox="0 0 520 150" aria-label="Сумма после каждого хода"></svg>
+        <div class="leg" id="t-leg">Столбик — сумма после хода, последние 40 ходов. Синий — чётная, оранжевый — нечётная. Пунктир — фишки вынули руками.</div>
+      </div>
+      <div class="msg" id="moves"></div>
+    </div>
+  </div>
+  <nav class="foot">
+    <a id="t-art" href="/ru/blog/fifteen-puzzle-14-15/">Почему 14 и 15 не переставить</a>
+    <a id="t-pp" href="/peoples-proof/#ru">Похожая задача без ответа: <b>People's Proof</b></a>
+  </nav>
+</main>
+<script>
+(function(){
+var q=new URLSearchParams(location.search),LS=['ru','en','es','fr','ka','th','vi'],L=q.get('lang');if(LS.indexOf(L)<0){L=(navigator.language||'').slice(0,2).toLowerCase();if(LS.indexOf(L)<0)L='en'}var en=L!=='ru';
+var D={en:{doc:'Fifteen puzzle online: a map of every arrangement and an inversion count',backt:'Materials',backH:'/materials/',title:'Slide the tiles and watch the sum',sub:'Click a tile next to the empty cell and it slides. Arrow keys work too.',shuffle:'Shuffle by moves',swap:'Take out and swap 14 and 15',solved:'Solved board',h2:'A sum whose parity no move changes',inv:'inversions',row:'row of the empty cell',s:'sum',leg:'A bar is the sum after a move, the last 40 moves. Blue: even, orange: odd. Dashed line: tiles taken out by hand.',art:'Why 14 and 15 cannot be swapped',artH:'/blog/fifteen-puzzle-14-15/',pp:"A similar problem with no answer yet: <b>People's Proof</b>",ppH:'/peoples-proof/',
+even:'Even sum: this board can be solved',odd:'Odd sum: no sequence of moves will solve this board',
+side:function(d){return 'Last move sideways: inversions '+sg(d)+', row the same. Parity unchanged'},
+vert:function(d,r){return 'Last move up or down: inversions '+sg(d)+', row '+sg(r)+'. Odd plus odd: parity unchanged'},
+hand:'Two tiles taken out and swapped by hand: inversions change by one, parity flipped',
+mv:function(m){return 'Moves made: '+m},done:'Solved!',noadj:'This tile is not next to the empty cell',mode23:'2×3 board and the map of every arrangement',mode44:'4×4 board and the inversion count',title23:'Slide the tiles and see where you are on the map',sub23:'Click a tile next to the empty cell and it slides. Arrow keys work too.',shuf23:'Shuffle by moves',swap23:'Take out and swap 1 and 2',reset23:'Solve again',mh:'Map of all 720 arrangements of the 2×3 board',mleg:'A dot is an arrangement, a line is a move between two of them. The white dot is you, thin white lines show where the next move leads, the white trail is your path. In the left part the solved board is in the centre: the farther from the centre, the more moves to reach it. No move leads from the right part to the left one.',left:'solvable',right:'never solvable: two tiles swapped',goal:'solved',toGo:function(n){return n?'Moves to solve: '+n:'Solved!'},never:'Cannot be solved: two tiles are swapped',why:'Tiles 1 and 2 were taken out by hand and put back the other way round. Moves cannot make this swap: tiles only travel around the empty cell. So from here moves can only reach the board with 2 and 1 reversed. To get back to the blue part, press “Take out and swap 1 and 2” again.',made:function(m){return 'Moves made: '+m}}
+,ru:{backt:'Материалы',backH:'/ru/materials/',title:'Двигайте фишки и следите за суммой',sub:'Нажмите на фишку рядом с пустой клеткой — она сдвинется. Можно и стрелками на клавиатуре.',shuffle:'Перемешать ходами',swap:'Вынуть и поменять 14 и 15',solved:'Собранная доска',h2:'Сумма, которую ход не меняет по чётности',inv:'беспорядков',row:'строка пустой клетки',s:'сумма',leg:'Столбик — сумма после хода, последние 40 ходов. Синий — чётная, оранжевый — нечётная. Пунктир — фишки вынули руками.',art:'Почему 14 и 15 не переставить',artH:'/ru/blog/fifteen-puzzle-14-15/',pp:"Похожая задача без ответа: <b>People's Proof</b>",ppH:'/peoples-proof/#ru',
+even:'Сумма чётная: эта раскладка собирается',odd:'Сумма нечётная: никакие ходы эту раскладку не соберут',
+side:function(d){return 'Последний ход вбок: беспорядков '+sg(d)+', строка та же. Чётность суммы не изменилась'},
+vert:function(d,r){return 'Последний ход вверх или вниз: беспорядков '+sg(d)+', строка '+sg(r)+'. Нечётное плюс нечётное — чётность суммы не изменилась'},
+hand:'Две фишки вынули и поменяли руками: беспорядков стало на один больше или меньше, чётность суммы сменилась',
+mv:function(m){return 'Ходов сделано: '+m},done:'Собрано!',noadj:'Эта фишка не рядом с пустой клеткой',mode23:'Доска 2×3 и карта всех раскладок',mode44:'Доска 4×4 и счёт беспорядков',title23:'Двигайте фишки и смотрите, где вы на карте',sub23:'Нажмите на фишку рядом с пустой клеткой — она сдвинется. Можно и стрелками на клавиатуре.',shuf23:'Перемешать ходами',swap23:'Вынуть и поменять 1 и 2',reset23:'Собрать заново',mh:'Карта всех 720 раскладок доски 2×3',mleg:'Точка — раскладка, линия — ход между ними. Белая точка — вы, тонкие белые линии — куда ведёт следующий ход, белый след — ваш путь. В левой части в центре собранная доска: чем дальше от центра, тем больше ходов до неё. Из правой части в левую ходом не попасть.',left:'собирается',right:'не собрать: две фишки переставлены',goal:'собрано',toGo:function(n){return n?'До сборки: '+n+' '+pl(n,'ход','хода','ходов'):'Собрано!'},never:'Не собрать: две фишки переставлены',why:'Фишки 1 и 2 вынули руками и поставили наоборот. Ходами такой обмен не сделать: фишки только ездят вокруг пустой клетки. Поэтому ходами отсюда получится разве что доска с 2 и 1 наоборот. Вернуться на синюю часть — снова нажать «Вынуть и поменять 1 и 2».',made:function(m){return 'Ходов сделано: '+m}}
+,es:{backt:'Materiales',doc:'Rompecabezas del 15 en línea: mapa de todas las posiciones y recuento de inversiones',title:'Mueve las fichas y observa la suma',sub:'Pulsa una ficha junto a la casilla vacía y se desliza. También funcionan las flechas del teclado.',shuffle:'Mezclar con movimientos',swap:'Sacar e intercambiar 14 y 15',solved:'Tablero resuelto',h2:'Una suma cuya paridad ningún movimiento cambia',inv:'inversiones',row:'fila de la casilla vacía',s:'suma',leg:'Una barra es la suma tras un movimiento, los últimos 40. Azul: par; naranja: impar. Línea discontinua: fichas sacadas a mano.',art:'Por qué no se pueden intercambiar 14 y 15',pp:"Un problema parecido aún sin respuesta: <b>People's Proof</b>",
+even:'Suma par: este tablero se puede resolver',odd:'Suma impar: ninguna secuencia de movimientos resolverá este tablero',
+side:function(d){return 'Último movimiento lateral: inversiones '+sg(d)+', la fila igual. La paridad no cambia'},
+vert:function(d,r){return 'Último movimiento arriba o abajo: inversiones '+sg(d)+', fila '+sg(r)+'. Impar más impar: la paridad no cambia'},
+hand:'Dos fichas sacadas e intercambiadas a mano: las inversiones cambian en uno y la paridad se invierte',
+mv:function(m){return 'Movimientos hechos: '+m},done:'¡Resuelto!',noadj:'Esta ficha no está junto a la casilla vacía',mode23:'Tablero 2×3 y mapa de todas las posiciones',mode44:'Tablero 4×4 y recuento de inversiones',title23:'Mueve las fichas y mira dónde estás en el mapa',swap23:'Sacar e intercambiar 1 y 2',reset23:'Volver a resolver',mh:'Mapa de las 720 posiciones del tablero 2×3',mleg:'Un punto es una posición; una línea, un movimiento entre dos. El punto blanco eres tú, las líneas blancas finas muestran adónde lleva el siguiente movimiento y el rastro blanco es tu camino. En la parte izquierda, el tablero resuelto está en el centro: cuanto más lejos del centro, más movimientos faltan. Ningún movimiento lleva de la parte derecha a la izquierda.',left:'se puede resolver',right:'nunca se resuelve: dos fichas intercambiadas',goal:'resuelto',toGo:function(n){return n?'Movimientos hasta resolver: '+n:'¡Resuelto!'},never:'No se puede resolver: dos fichas están intercambiadas',why:'Las fichas 1 y 2 se sacaron a mano y se pusieron al revés. Los movimientos no pueden hacer ese intercambio: las fichas solo giran alrededor de la casilla vacía. Desde aquí, con movimientos, solo se llega al tablero con 2 y 1 al revés. Para volver a la parte azul, pulsa otra vez «Sacar e intercambiar 1 y 2».'}
+,fr:{backt:'Ressources',doc:'Taquin en ligne : carte de toutes les positions et décompte des inversions',title:'Déplacez les pièces et suivez la somme',sub:'Cliquez sur une pièce voisine de la case vide : elle glisse. Les flèches du clavier marchent aussi.',shuffle:'Mélanger par des coups',swap:'Retirer et échanger 14 et 15',solved:'Plateau résolu',h2:'Une somme dont aucun coup ne change la parité',inv:'inversions',row:'rangée de la case vide',s:'somme',leg:'Une barre est la somme après un coup, sur les 40 derniers. Bleu : paire ; orange : impaire. Pointillés : pièces retirées à la main.',art:'Pourquoi 14 et 15 ne s’échangent pas',pp:"Un problème voisin encore sans réponse : <b>People's Proof</b>",
+even:'Somme paire : ce plateau peut être résolu',odd:'Somme impaire : aucune suite de coups ne résoudra ce plateau',
+side:function(d){return 'Dernier coup horizontal : inversions '+sg(d)+', rangée inchangée. Parité inchangée'},
+vert:function(d,r){return 'Dernier coup vertical : inversions '+sg(d)+', rangée '+sg(r)+'. Impair plus impair : parité inchangée'},
+hand:'Deux pièces retirées et échangées à la main : les inversions changent d’une unité, la parité bascule',
+mv:function(m){return 'Coups joués : '+m},done:'Résolu !',noadj:'Cette pièce n’est pas voisine de la case vide',mode23:'Plateau 2×3 et carte de toutes les positions',mode44:'Plateau 4×4 et décompte des inversions',title23:'Déplacez les pièces et voyez où vous êtes sur la carte',swap23:'Retirer et échanger 1 et 2',reset23:'Remettre en ordre',mh:'Carte des 720 positions du plateau 2×3',mleg:'Un point est une position, une ligne un coup entre deux positions. Le point blanc, c’est vous ; les fines lignes blanches montrent où mène le coup suivant ; la trace blanche est votre chemin. Dans la partie gauche, le plateau résolu est au centre : plus on s’en éloigne, plus il faut de coups. Aucun coup ne mène de la partie droite à la partie gauche.',left:'soluble',right:'jamais soluble : deux pièces échangées',goal:'résolu',toGo:function(n){return n?'Coups restants : '+n:'Résolu !'},never:'Insoluble : deux pièces sont échangées',why:'Les pièces 1 et 2 ont été retirées à la main et remises à l’envers. Les coups ne peuvent pas faire cet échange : les pièces ne font que tourner autour de la case vide. D’ici, les coups ne mènent qu’au plateau avec 2 et 1 inversés. Pour revenir sur la partie bleue, appuyez de nouveau sur « Retirer et échanger 1 et 2 ».'}
+,vi:{backt:'Tài liệu',doc:'Trò chơi 15 ô trực tuyến: bản đồ mọi cách xếp và đếm nghịch thế',title:'Trượt các ô và theo dõi tổng',sub:'Bấm vào ô nằm cạnh ô trống, ô sẽ trượt sang. Phím mũi tên cũng dùng được.',shuffle:'Xáo bằng nước đi',swap:'Nhấc ra và đổi chỗ 14 và 15',solved:'Bàn đã xếp xong',h2:'Một tổng mà không nước đi nào đổi được tính chẵn lẻ',inv:'nghịch thế',row:'hàng của ô trống',s:'tổng',leg:'Mỗi cột là tổng sau một nước đi, 40 nước gần nhất. Xanh: chẵn, cam: lẻ. Nét đứt: ô bị nhấc ra bằng tay.',art:'Vì sao không đổi chỗ được 14 và 15',pp:"Bài toán tương tự chưa có lời giải: <b>People's Proof</b>",
+even:'Tổng chẵn: bàn này xếp được',odd:'Tổng lẻ: không chuỗi nước đi nào xếp được bàn này',
+side:function(d){return 'Nước vừa rồi đi ngang: nghịch thế '+sg(d)+', hàng giữ nguyên. Tính chẵn lẻ không đổi'},
+vert:function(d,r){return 'Nước vừa rồi đi lên hoặc xuống: nghịch thế '+sg(d)+', hàng '+sg(r)+'. Lẻ cộng lẻ: tính chẵn lẻ không đổi'},
+hand:'Hai ô bị nhấc ra và đổi chỗ bằng tay: số nghịch thế đổi đi một, tính chẵn lẻ đảo ngược',
+mv:function(m){return 'Số nước đã đi: '+m},done:'Xong!',noadj:'Ô này không nằm cạnh ô trống',mode23:'Bàn 2×3 và bản đồ mọi cách xếp',mode44:'Bàn 4×4 và đếm nghịch thế',title23:'Trượt các ô và xem bạn đang ở đâu trên bản đồ',swap23:'Nhấc ra và đổi chỗ 1 và 2',reset23:'Xếp lại từ đầu',mh:'Bản đồ cả 720 cách xếp của bàn 2×3',mleg:'Mỗi chấm là một cách xếp, mỗi đường là một nước đi giữa hai cách xếp. Chấm trắng là bạn, các đường trắng mảnh chỉ nước tiếp theo dẫn tới đâu, vệt trắng là đường bạn đã đi. Ở phần bên trái, bàn đã xếp xong nằm ở giữa: càng xa tâm càng cần nhiều nước. Không nước nào dẫn từ phần phải sang phần trái.',left:'xếp được',right:'không bao giờ xếp được: hai ô bị đổi chỗ',goal:'đã xếp xong',toGo:function(n){return n?'Còn '+n+' nước nữa là xong':'Xong!'},never:'Không xếp được: hai ô bị đổi chỗ',why:'Ô 1 và 2 đã bị nhấc ra bằng tay và đặt ngược lại. Nước đi không tạo ra được phép đổi chỗ này: các ô chỉ chạy vòng quanh ô trống. Vì vậy từ đây nước đi chỉ đưa tới bàn có 2 và 1 bị ngược. Muốn quay lại phần xanh, hãy bấm lại «Nhấc ra và đổi chỗ 1 và 2».'}
+,th:{backt:'สื่อ',doc:'เกม 15 ออนไลน์: แผนที่ทุกการจัดเรียงและการนับคู่ที่สลับลำดับ',title:'เลื่อนแผ่นตัวเลขแล้วดูผลรวม',sub:'คลิกแผ่นที่อยู่ติดช่องว่าง แผ่นจะเลื่อนไป ใช้ปุ่มลูกศรบนคีย์บอร์ดก็ได้',shuffle:'สับด้วยการเลื่อน',swap:'หยิบออกแล้วสลับ 14 กับ 15',solved:'กระดานที่เรียงแล้ว',h2:'ผลรวมที่การเลื่อนไม่ทำให้ความเป็นคู่หรือคี่เปลี่ยน',inv:'คู่ที่สลับลำดับ',row:'แถวของช่องว่าง',s:'ผลรวม',leg:'แต่ละแท่งคือผลรวมหลังการเลื่อน ย้อนหลัง 40 ครั้ง สีน้ำเงิน: คู่ สีส้ม: คี่ เส้นประ: หยิบแผ่นออกด้วยมือ',art:'ทำไมสลับ 14 กับ 15 ไม่ได้',pp:"โจทย์คล้ายกันที่ยังไม่มีคำตอบ: <b>People's Proof</b>",
+even:'ผลรวมเป็นคู่: กระดานนี้เรียงได้',odd:'ผลรวมเป็นคี่: ไม่มีลำดับการเลื่อนใดเรียงกระดานนี้ได้',
+side:function(d){return 'เลื่อนล่าสุดไปด้านข้าง: คู่ที่สลับลำดับ '+sg(d)+' แถวเท่าเดิม ความเป็นคู่หรือคี่ไม่เปลี่ยน'},
+vert:function(d,r){return 'เลื่อนล่าสุดขึ้นหรือลง: คู่ที่สลับลำดับ '+sg(d)+' แถว '+sg(r)+' คี่บวกคี่: ความเป็นคู่หรือคี่ไม่เปลี่ยน'},
+hand:'หยิบสองแผ่นออกแล้วสลับด้วยมือ: คู่ที่สลับลำดับเปลี่ยนไปหนึ่ง ความเป็นคู่หรือคี่กลับด้าน',
+mv:function(m){return 'เลื่อนไปแล้ว: '+m+' ครั้ง'},done:'เรียงเสร็จ!',noadj:'แผ่นนี้ไม่ได้อยู่ติดช่องว่าง',mode23:'กระดาน 2×3 และแผนที่ทุกการจัดเรียง',mode44:'กระดาน 4×4 และการนับคู่ที่สลับลำดับ',title23:'เลื่อนแผ่นตัวเลขแล้วดูว่าคุณอยู่ตรงไหนบนแผนที่',swap23:'หยิบออกแล้วสลับ 1 กับ 2',reset23:'เรียงใหม่',mh:'แผนที่ทั้ง 720 การจัดเรียงของกระดาน 2×3',mleg:'จุดคือการจัดเรียง เส้นคือการเลื่อนระหว่างสองการจัดเรียง จุดสีขาวคือคุณ เส้นขาวบางบอกว่าการเลื่อนครั้งถัดไปพาไปที่ไหน รอยสีขาวคือเส้นทางของคุณ ในส่วนซ้าย กระดานที่เรียงแล้วอยู่ตรงกลาง ยิ่งห่างจากกลางยิ่งต้องเลื่อนมาก ไม่มีการเลื่อนใดพาจากส่วนขวาไปส่วนซ้าย',left:'เรียงได้',right:'เรียงไม่ได้เลย: สองแผ่นถูกสลับ',goal:'เรียงแล้ว',toGo:function(n){return n?'อีก '+n+' ครั้งจะเรียงเสร็จ':'เรียงเสร็จ!'},never:'เรียงไม่ได้: สองแผ่นถูกสลับ',why:'แผ่น 1 และ 2 ถูกหยิบออกด้วยมือแล้ววางกลับกัน การเลื่อนทำการสลับแบบนี้ไม่ได้ เพราะแผ่นทำได้แค่วนรอบช่องว่าง จากตรงนี้การเลื่อนจึงพาไปได้แค่กระดานที่ 2 กับ 1 กลับด้าน ถ้าจะกลับไปส่วนสีน้ำเงิน ให้กด «หยิบออกแล้วสลับ 1 กับ 2» อีกครั้ง'}
+,ka:{backt:'მასალები',doc:'15-ის თავსატეხი ონლაინ: ყველა განლაგების რუკა და ინვერსიების დათვლა',title:'გადააადგილეთ ფიშკები და ადევნეთ თვალი ჯამს',sub:'დააჭირეთ ცარიელი უჯრის გვერდით მდგარ ფიშკას — ის გადაინაცვლებს. კლავიატურის ისრებიც მუშაობს.',shuffle:'არევა სვლებით',swap:'ამოღება და 14-ისა და 15-ის გაცვლა',solved:'აწყობილი დაფა',h2:'ჯამი, რომლის ლუწ-კენტობას სვლა ვერ ცვლის',inv:'ინვერსია',row:'ცარიელი უჯრის სტრიქონი',s:'ჯამი',leg:'სვეტი არის ჯამი სვლის შემდეგ, ბოლო 40 სვლა. ლურჯი — ლუწი, ნარინჯისფერი — კენტი. წყვეტილი ხაზი — ფიშკები ხელით ამოიღეს.',art:'რატომ ვერ გაცვლით 14-სა და 15-ს',pp:"მსგავსი ამოცანა, რომელსაც პასუხი ჯერ არ აქვს: <b>People's Proof</b>",
+even:'ჯამი ლუწია: ეს დაფა აიწყობა',odd:'ჯამი კენტია: ეს დაფა ვერანაირი სვლებით ვერ აიწყობა',
+side:function(d){return 'ბოლო სვლა გვერდზე: ინვერსიები '+sg(d)+', სტრიქონი იგივეა. ლუწ-კენტობა არ შეცვლილა'},
+vert:function(d,r){return 'ბოლო სვლა ზევით ან ქვევით: ინვერსიები '+sg(d)+', სტრიქონი '+sg(r)+'. კენტს პლუს კენტი: ლუწ-კენტობა არ შეცვლილა'},
+hand:'ორი ფიშკა ხელით ამოიღეს და გაცვალეს: ინვერსიები ერთით შეიცვალა, ლუწ-კენტობა შებრუნდა',
+mv:function(m){return 'გაკეთებული სვლები: '+m},done:'აიწყო!',noadj:'ეს ფიშკა ცარიელი უჯრის გვერდით არ დგას',mode23:'დაფა 2×3 და ყველა განლაგების რუკა',mode44:'დაფა 4×4 და ინვერსიების დათვლა',title23:'გადააადგილეთ ფიშკები და ნახეთ, სად ხართ რუკაზე',swap23:'ამოღება და 1-ისა და 2-ის გაცვლა',reset23:'თავიდან აწყობა',mh:'2×3 დაფის 720-ვე განლაგების რუკა',mleg:'წერტილი განლაგებაა, ხაზი — სვლა ორ განლაგებას შორის. თეთრი წერტილი თქვენ ხართ, თხელი თეთრი ხაზები აჩვენებს, სად მიგიყვანთ შემდეგი სვლა, თეთრი კვალი თქვენი გზაა. მარცხენა ნაწილის ცენტრში აწყობილი დაფაა: რაც უფრო შორსაა ცენტრიდან, მით მეტი სვლაა საჭირო. მარჯვენა ნაწილიდან მარცხენაში სვლით ვერ მოხვდებით.',left:'აიწყობა',right:'ვერასოდეს აიწყობა: ორი ფიშკა გაცვლილია',goal:'აწყობილი',toGo:function(n){return n?'აწყობამდე დარჩა სვლა: '+n:'აიწყო!'},never:'ვერ აიწყობა: ორი ფიშკა გაცვლილია',why:'ფიშკები 1 და 2 ხელით ამოიღეს და პირიქით ჩასვეს. სვლებით ასეთი გაცვლა შეუძლებელია: ფიშკები მხოლოდ ცარიელი უჯრის გარშემო მოძრაობს. ამიტომ აქედან სვლებით მხოლოდ იმ დაფამდე მიხვალთ, სადაც 2 და 1 შებრუნებულია. ლურჯ ნაწილში დასაბრუნებლად კიდევ ერთხელ დააჭირეთ «ამოღება და 1-ისა და 2-ის გაცვლა».'}};
+var T=D[L];for(var k in D.en)if(!(k in T))T[k]=k==='sub23'?T.sub:k==='shuf23'?T.shuffle:k==='made'?T.mv:D.en[k];
+var P=L==='en'?'':'/'+L;T.backH=P+'/materials/';T.artH=P+'/blog/fifteen-puzzle-14-15/';T.ppH=L==='ru'?'/peoples-proof/#ru':'/peoples-proof/';
+function pl(n,a,b,c){var m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c}
+function sg(x){return (x>0?'+':x<0?'−':'±')+Math.abs(x)}
+document.documentElement.lang=L;if(L!=='ru')document.title=T.doc;
+window.addEventListener('pageshow',function(){var a=document.activeElement;if(a&&a.id==='t-back')a.blur()});
+['backt','title','sub','shuffle','swap','solved','h2','inv','row','s','leg','art','mh','mleg','mode23','mode44','title23','sub23','shuf23','swap23','reset23'].forEach(function(k){var e=document.getElementById('t-'+k)||document.getElementById(k);if(e)e.textContent=T[k]});
+document.getElementById('t-back').href=T.backH;document.getElementById('t-pp').innerHTML=T.pp;document.getElementById('t-pp').href=T.ppH;document.getElementById('t-art').href=T.artH;
+if(window.self!==window.top){document.body.className='embed';document.getElementById('t-art').style.display='none'}
+var NS='http://www.w3.org/2000/svg';
+function el(tag,a,p){var e=document.createElementNS(NS,tag);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+var css=getComputedStyle(document.documentElement);function cv(v){return css.getPropertyValue(v).trim()}
+var SOLVED=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0];
+var b,moves,hist,lastTxt;
+// беспорядки: пары, где большая фишка стоит раньше меньшей при чтении строками без пустой клетки
+function inv(x){var s=x.filter(function(v){return v}),c=0;for(var i=0;i<s.length;i++)for(var j=i+1;j<s.length;j++)if(s[i]>s[j])c++;return c}
+function row(x){return Math.floor(x.indexOf(0)/4)+1}
+function sum(x){return inv(x)+row(x)}
+function drawBoard(){
+  var svg=document.getElementById('board');svg.innerHTML='';
+  el('rect',{x:4,y:4,width:392,height:392,rx:10,fill:cv('--bg'),stroke:cv('--line')},svg);
+  var z=b.indexOf(0);
+  b.forEach(function(v,i){if(!v)return;var x=10+(i%4)*96,y=10+Math.floor(i/4)*96,adj=near(i,z),hot=v===14||v===15;
+    var g=el('g',{'class':'tile',tabindex:adj?0:-1,role:'button','aria-label':String(v)},svg);
+    el('rect',{x:x,y:y,width:90,height:90,rx:8,fill:hot?cv('--w'):cv('--ink'),'fill-opacity':hot?.22:.1,stroke:hot?cv('--w'):cv('--mut'),'stroke-width':adj?2.2:1,'stroke-opacity':adj?1:.6},g);
+    var t=el('text',{x:x+45,y:y+58,'text-anchor':'middle','font-size':36,'font-weight':800,fill:hot?cv('--w'):cv('--ink')},g);t.textContent=v;
+    g.addEventListener('click',function(){tap(i)});
+    g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(i)}});
+  });
+}
+function near(i,z){var r=Math.floor(i/4),c=i%4,R=Math.floor(z/4),C=z%4;return Math.abs(r-R)+Math.abs(c-C)===1}
+function drawHist(){
+  var svg=document.getElementById('hist');svg.innerHTML='';
+  var h=hist.slice(-40),max=Math.max.apply(null,h.map(function(x){return x.s}).concat([10])),bw=520/40;
+  el('line',{x1:0,y1:130,x2:520,y2:130,stroke:cv('--mut'),'stroke-opacity':.4},svg);
+  h.forEach(function(x,i){var hh=Math.max(3,110*x.s/max),X=i*bw;
+    if(x.hand)el('line',{x1:X,y1:8,x2:X,y2:130,stroke:cv('--mut'),'stroke-dasharray':'4 4'},svg);
+    el('rect',{x:X+2,y:130-hh,width:bw-4,height:hh,rx:2,fill:x.s%2?cv('--w'):cv('--a')},svg)});
+  var lst=h[h.length-1],t=el('text',{x:Math.min(510,(h.length-1)*bw+bw/2),y:146,'text-anchor':'middle','font-size':12,'font-weight':700,fill:cv('--mut')},svg);t.textContent=lst.s;
+}
+function render(){
+  var I=inv(b),r=row(b),s=I+r,odd=s%2===1;
+  document.getElementById('inv').textContent=I;document.getElementById('row').textContent=r;
+  var se=document.getElementById('s');se.textContent='= '+s;se.style.color=odd?cv('--w'):cv('--a');
+  var v=document.getElementById('ver');v.textContent=odd?T.odd:T.even;v.className='ver '+(odd?'bad':'ok');
+  document.getElementById('last').textContent=lastTxt||'';
+  var m=document.getElementById('moves');var won=b.join()===SOLVED.join()&&moves>0;m.textContent=won?T.done+' '+T.mv(moves):T.mv(moves);m.className='msg '+(won?'ok':'');
+  drawBoard();drawHist();
+}
+function slide(i,quiet){
+  var z=b.indexOf(0);if(!near(i,z))return false;
+  var I0=inv(b),r0=row(b);b[z]=b[i];b[i]=0;moves++;
+  var dI=inv(b)-I0,dr=row(b)-r0;lastTxt=dr?T.vert(dI,dr):T.side(dI);
+  hist.push({s:sum(b)});if(!quiet){msg('');render()}return true;
+}
+function tap(i){if(!slide(i))msg(T.noadj,'bad')}
+function msg(t,c){var e=document.getElementById('msg');e.textContent=t;e.className='msg '+(c||'')}
+function reset(x){b=x.slice();moves=0;lastTxt='';hist=[{s:sum(b)}];msg('');render()}
+document.getElementById('solved').onclick=function(){reset(SOLVED)};
+document.getElementById('shuffle').onclick=function(){
+  var prev=-1;for(var k=0;k<200;k++){var z=b.indexOf(0),opts=[z-4,z+4,z-1,z+1].filter(function(i){return i>=0&&i<16&&near(i,z)&&i!==prev});var i=opts[Math.floor(Math.random()*opts.length)];prev=z;slide(i,true)}
+  lastTxt='';msg('');render()};
+document.getElementById('swap').onclick=function(){var a=b.indexOf(14),c=b.indexOf(15);b[a]=15;b[c]=14;lastTxt=T.hand;hist.push({s:sum(b),hand:true});msg('');render()};
+document.addEventListener('keydown',function(e){if(mode!=='44')return;var z=b.indexOf(0),d={ArrowUp:4,ArrowDown:-4,ArrowLeft:1,ArrowRight:-1}[e.key];if(d==null)return;var i=z+d;if(i>=0&&i<16&&near(i,z)){e.preventDefault();slide(i)}});
+
+// ---- Доска 2×3 и карта всех её раскладок ----
+// Карта считается здесь же: обход в ширину от собранной доски и от доски с переставленными 1 и 2.
+// Получаются две части по 360 раскладок; в каждой точки лежат на кругах по числу ходов до центра части
+var GOAL=[1,2,3,4,5,0],SWP=[2,1,3,4,5,0];
+function nb6(x){var z=x.indexOf(0),r=Math.floor(z/3),c=z%3,o=[];[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(function(p){if(p[0]>=0&&p[0]<2&&p[1]>=0&&p[1]<3){var j=p[0]*3+p[1],t=x.slice();t[z]=t[j];t[j]=0;o.push(t)}});return o}
+function part(root,cx,cy){
+  var P={nodes:[root],at:{},d:[0],edges:[],cx:cx,cy:cy},q=[0];P.at[root.join('')]=0;
+  while(q.length){var u=q.shift();nb6(P.nodes[u]).forEach(function(v){var k=v.join('');if(P.at[k]==null){P.at[k]=P.nodes.length;P.nodes.push(v);P.d.push(P.d[u]+1);q.push(P.at[k])}var w=P.at[k];if(u<w)P.edges.push([u,w])})}
+  var maxd=Math.max.apply(null,P.d),step=180/maxd,ang=P.nodes.map(function(){return 0}),nbr=P.nodes.map(function(){return []});
+  P.edges.forEach(function(e){nbr[e[0]].push(e[1]);nbr[e[1]].push(e[0])});
+  for(var d=1;d<=maxd;d++){
+    var ring=[];P.d.forEach(function(v,i){if(v===d)ring.push(i)});
+    var key={};ring.forEach(function(i){var sx=0,sy=0;nbr[i].forEach(function(j){if(P.d[j]===d-1){sx+=Math.cos(ang[j]);sy+=Math.sin(ang[j])}});key[i]=d===1?0:Math.atan2(sy,sx)});
+    ring.sort(function(a,b){return key[a]-key[b]});
+    ring.forEach(function(i,n){ang[i]=(d===1?-Math.PI/2:key[ring[0]])+2*Math.PI*(n+.5)/ring.length})}
+  // Сглаживание: несколько проходов, в каждом точка круга встаёт ближе к углу своих соседей по ходу,
+  // потом круг снова раскладывается равномерно в новом порядке. Так соседние раскладки оказываются рядом на карте
+  for(var it=0;it<60;it++)for(var d2=1;d2<=maxd;d2++){
+    var R=[];P.d.forEach(function(v,i){if(v===d2)R.push(i)});
+    var want={};R.forEach(function(i){var sx=Math.cos(ang[i])*.5,sy=Math.sin(ang[i])*.5;nbr[i].forEach(function(j){sx+=Math.cos(ang[j]);sy+=Math.sin(ang[j])});want[i]=Math.atan2(sy,sx)});
+    R.sort(function(a,b){return want[a]-want[b]});
+    var ox=0,oy=0;R.forEach(function(i,n){var base=2*Math.PI*(n+.5)/R.length;ox+=Math.cos(want[i]-base);oy+=Math.sin(want[i]-base)});
+    var off=Math.atan2(oy,ox);R.forEach(function(i,n){ang[i]=off+2*Math.PI*(n+.5)/R.length})}
+  P.jump=P.edges.reduce(function(a,e){var x=Math.abs(ang[e[0]]-ang[e[1]])%(2*Math.PI);return a+Math.min(x,2*Math.PI-x)},0)/P.edges.length;
+  P.xy=P.nodes.map(function(x,i){return [cx+P.d[i]*step*Math.cos(ang[i]),cy+P.d[i]*step*Math.sin(ang[i])]});
+  return P}
+var PARTS=[part(GOAL,190,215),part(SWP,570,215)],b6,pc,pi,moves6,trail,busy=false;
+function where(x){var k=x.join('');for(var c=0;c<2;c++)if(PARTS[c].at[k]!=null)return [c,PARTS[c].at[k]]}
+function drawStatic(){
+  var svg=document.getElementById('map');svg.innerHTML='';
+  PARTS.forEach(function(P,c){var col=c?cv('--w'):cv('--a'),g=el('g',{},svg);
+    P.edges.forEach(function(e){el('line',{x1:P.xy[e[0]][0],y1:P.xy[e[0]][1],x2:P.xy[e[1]][0],y2:P.xy[e[1]][1],stroke:col,'stroke-opacity':.13,'stroke-width':.8},g)});
+    P.xy.forEach(function(p){el('circle',{cx:p[0],cy:p[1],r:2.3,fill:col,'fill-opacity':.75},g)});
+    var t=el('text',{x:P.cx,y:412,'text-anchor':'middle','font-size':15,'font-weight':800,fill:col},svg);t.textContent=c?T.right:T.left});
+  var G=PARTS[0];el('circle',{cx:G.cx,cy:G.cy,r:9,fill:'none',stroke:cv('--a'),'stroke-width':2.5},svg);
+  var gt=el('text',{x:G.cx,y:G.cy-20,'text-anchor':'middle','font-size':13,'font-weight':800,fill:cv('--a')},svg);gt.textContent=T.goal;
+  el('g',{id:'dyn'},svg)}
+function drawDyn(){
+  var g=document.getElementById('dyn');g.innerHTML='';
+  var t=trail.slice(-40);
+  for(var i=1;i<t.length;i++){var a=PARTS[t[i-1].c].xy[t[i-1].i],z=PARTS[t[i].c].xy[t[i].i];
+    el('line',{x1:a[0],y1:a[1],x2:z[0],y2:z[1],stroke:cv('--ink'),'stroke-width':t[i].jump?1.6:2.2,'stroke-opacity':.25+.6*i/t.length,'stroke-dasharray':t[i].jump?'5 5':'none'},g)}
+  var P=PARTS[pc],p=P.xy[pi];
+  P.edges.forEach(function(e){if(e[0]===pi||e[1]===pi){var o=P.xy[e[0]===pi?e[1]:e[0]];el('line',{x1:p[0],y1:p[1],x2:o[0],y2:o[1],stroke:cv('--ink'),'stroke-width':1.4,'stroke-opacity':.55},g);el('circle',{cx:o[0],cy:o[1],r:3.6,fill:cv('--ink'),'fill-opacity':.7},g)}});
+  el('circle',{cx:p[0],cy:p[1],r:7,fill:cv('--ink'),stroke:cv('--deep'),'stroke-width':2},g)}
+function drawB6(){
+  var svg=document.getElementById('b23');svg.innerHTML='';
+  el('rect',{x:2,y:2,width:308,height:208,rx:10,fill:cv('--bg'),stroke:cv('--line')},svg);
+  var z=b6.indexOf(0);
+  b6.forEach(function(v,i){if(!v)return;var x=8+(i%3)*101,y=8+Math.floor(i/3)*101,adj=near6(i,z);
+    var g=el('g',{'class':'tile',tabindex:adj?0:-1,role:'button','aria-label':String(v)},svg);
+    el('rect',{x:x,y:y,width:95,height:95,rx:9,fill:cv('--ink'),'fill-opacity':.1,stroke:cv('--mut'),'stroke-width':adj?2.4:1,'stroke-opacity':adj?1:.6},g);
+    var t=el('text',{x:x+47.5,y:y+62,'text-anchor':'middle','font-size':42,'font-weight':800,fill:cv('--ink')},g);t.textContent=v;
+    g.addEventListener('click',function(){tap6(i)});
+    g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tap6(i)}})})}
+function near6(i,z){return Math.abs(Math.floor(i/3)-Math.floor(z/3))+Math.abs(i%3-z%3)===1}
+function render6(){
+  var w=where(b6);pc=w[0];pi=w[1];
+  var st=document.getElementById('st');
+  if(pc){st.textContent=T.never;st.className='st bad'}else{st.textContent=T.toGo(PARTS[0].d[pi]);st.className='st ok'}
+  document.getElementById('why23').textContent=pc?T.why:'';
+  document.getElementById('mv23').textContent=T.made(moves6);
+  drawB6();drawDyn()}
+function step6(i,quiet){var z=b6.indexOf(0);if(!near6(i,z))return false;b6[z]=b6[i];b6[i]=0;moves6++;var w=where(b6);trail.push({c:w[0],i:w[1]});if(!quiet)render6();return true}
+function tap6(i){if(busy)return;var ok=step6(i);var m=document.getElementById('msg23');m.textContent=ok?'':T.noadj;m.className='msg '+(ok?'':'bad')}
+function reset6(){b6=GOAL.slice();moves6=0;trail=[{c:0,i:0}];document.getElementById('msg23').textContent='';render6()}
+document.getElementById('reset23').onclick=function(){if(!busy)reset6()};
+document.getElementById('swap23').onclick=function(){if(busy)return;var a=b6.indexOf(1),c=b6.indexOf(2);b6[a]=2;b6[c]=1;var w=where(b6);trail.push({c:w[0],i:w[1],jump:true});render6()};
+document.getElementById('shuf23').onclick=function(){if(busy)return;busy=true;var n=0,prev=-1;
+  (function go(){var z=b6.indexOf(0),opts=[z-3,z+3,z-1,z+1].filter(function(i){return i>=0&&i<6&&near6(i,z)&&i!==prev});prev=z;step6(opts[Math.floor(Math.random()*opts.length)]);
+    if(++n<30)setTimeout(go,70);else busy=false})()};
+document.addEventListener('keydown',function(e){if(mode!=='23'||busy)return;var z=b6.indexOf(0),d={ArrowUp:3,ArrowDown:-3,ArrowLeft:1,ArrowRight:-1}[e.key];if(d==null)return;var i=z+d;if(i>=0&&i<6&&near6(i,z)){e.preventDefault();tap6(i)}});
+var mode=q.get('mode')==='44'||q.get('start')==='swap'?'44':'23';
+function setMode(m){mode=m;document.getElementById('v23').hidden=m!=='23';document.getElementById('v44').hidden=m!=='44';
+  document.getElementById('mode23').className=m==='23'?'on':'';document.getElementById('mode44').className=m==='44'?'on':'';if(m==='44')render()}
+document.getElementById('mode23').onclick=function(){setMode('23')};
+document.getElementById('mode44').onclick=function(){setMode('44')};
+drawStatic();reset6();
+var start=q.get('start')==='swap'?[1,2,3,4,5,6,7,8,9,10,11,12,13,15,14,0]:SOLVED;
+reset(start);
+setMode(mode);
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 ---
 title: Cómo resuelve una IA el cubo de Rubik: supera a más de 1000 equipos en 4×4×4 y 5×5×5, aprende de mezclas aleatorias, busca con un frente ancho y se queda con la respuesta más corta de varias redes
 date: 2026-10-22
-updated: 2026-11-08
+updated: 2026-12-15
 description: Cómo resuelve la red neuronal CayleyPy un cubo de Rubik en el mínimo de movimientos: cuántas combinaciones tiene un cubo, por qué la fuerza bruta es imposible, cómo aprende una brújula a partir de mezclas aleatorias y por qué importan un frente de búsqueda ancho y un escuadrón de redes. Resultados en 3×3×3, 4×4×4 y 5×5×5, y un recorrido por los esquemas del artículo arXiv 2502.13266.
 tags: IA, investigación, redes neuronales, cubo de Rubik, resolutor del cubo de Rubik, búsqueda de caminos
 category: research
@@ -257,6 +257,8 @@ El resolutor de cubos de Rubik con IA funciona en tres pasos: una red neuronal a
     <node t="Escuadrón">la más corta de las respuestas</node>
   </b-step-chain>
   <b-callout icon="shield-check">**Salvedad.** Los caminos más cortos de los cubos grandes se desconocen, así que el resolutor se compara con las mejores soluciones conocidas, no con el óptimo.</b-callout>
+
+  Una pregunta abierta parecida se puede trabajar ahora mismo: cuántos movimientos necesita la fila de cartas más enredada. Únete a <a href="/peoples-proof/#es">People's Proof</a>, donde la respuesta se busca junto con agentes de IA.
 </b-chapter>
 
 <b-chapter id="formal" icon="boxes-route" title="Formalmente: el mismo camino en el lenguaje del artículo">

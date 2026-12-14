@@ -1,2 +1,4 @@
 /* Встроенная сцена: во всю ширину, без рамки, скруглённая */
 .s-rich.bk .bk-embed-frame { width: 100%; border: 0; border-radius: 10px; display: block; margin-top: 10px; }
+/* Модели-страницы (башня, пятнашки, проверка агента) на телефоне выстраиваются в столбик: рамке нужна высота столбика, а не пропорция экрана */
+@media (max-width: 640px) { .s-rich.bk .bk-embed-frame:is([src^="/hanoi/"], [src^="/fifteen/"], [src^="/agent-check/"]) { aspect-ratio: auto !important; } .s-rich.bk .bk-embed-frame[src^="/hanoi/"] { height: 960px; } .s-rich.bk .bk-embed-frame[src^="/agent-check/"] { height: 1010px; } .s-rich.bk .bk-embed-frame[src^="/fifteen/"] { height: 1100px; } }

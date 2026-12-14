@@ -1258,6 +1258,7 @@
     "more.label": "Un réseau de neurones résout le Rubik’s Cube : le graphe des positions et des mouvements",
     "also.0.label": "Des billes sur un anneau : la carte des mouvements et l’arrangement le plus emmêlé",
     "also.1.label": "La carte du jeu « pas et montée »",
+    "also.2.label": "À quoi servent les agents IA : le graphe des arrangements d’une rangée de cartes et la vérification par programme",
     "faq.0.q": "Qu’est-ce qu’un graphe de Cayley ?",
     "faq.0.a": "Une carte d’un groupe : un point est une position, une flèche est un mouvement d’une position à une autre.",
     "faq.1.q": "Où rencontre-t-on des graphes de Cayley ?",
@@ -1377,5 +1378,83 @@
     "faq.1.q": "Pourquoi la récursivité ne tourne-t-elle pas sans fin ?",
     "faq.1.a": "Elle a un cas simple où la fonction répond sans nouvel appel, et chaque appel s'en rapproche.",
     "source.label": "Wikipedia: Recursion (computer science)"
+  },
+  "binary-system": {
+    "name": "Système binaire",
+    "aka": "écrire les nombres avec deux chiffres, 0 et 1",
+    "def": "Le système binaire écrit les nombres avec deux chiffres, 0 et 1. Chaque position vaut le double de sa voisine de droite : 1, 2, 4, 8 et ainsi de suite, et le nombre est la somme des positions qui portent un 1. Le nombre 13 s'écrit 1101 : 8 + 4 + 1. Dans la tour de Hanoï, le nombre de zéros à la fin du numéro du coup écrit en binaire indique quel anneau déplacer.",
+    "more.label": "Tour de Hanoï : le numéro du coup en binaire",
+    "faq.0.q": "Qu'est-ce que le système binaire ?",
+    "faq.0.a": "Écrire les nombres avec deux chiffres, 0 et 1, où chaque position vaut le double de sa voisine de droite.",
+    "faq.1.q": "Comment lire un nombre binaire ?",
+    "faq.1.a": "Additionner les positions qui portent un 1 : 1101 vaut 8 + 4 + 1 = 13.",
+    "source.label": "Wikipedia: Binary number"
+  },
+  "state-graph": {
+    "name": "Graphe d'états",
+    "aka": "une carte de toutes les positions d'un problème",
+    "def": "Un graphe d'états est une carte de toutes les positions d'un problème : un point est une position, une ligne est un coup d'une position à une autre. Résoudre un casse-tête, c'est trouver un chemin sur cette carte du départ au but. Pour la tour de Hanoï à trois anneaux, la carte compte 27 points et 39 lignes.",
+    "more.label": "Tour de Hanoï : la carte de toutes les positions",
+    "faq.0.q": "Qu'est-ce qu'un graphe d'états ?",
+    "faq.0.a": "Une carte de toutes les positions d'un problème : un point est une position, une ligne est un coup.",
+    "faq.1.q": "À quoi sert un graphe d'états ?",
+    "faq.1.a": "Une solution est un chemin sur ce graphe, et la plus courte est le plus court chemin.",
+    "source.label": "Wikipedia: State space (computer science)"
+  },
+  "graph-diameter": {
+    "name": "Diamètre d'un graphe",
+    "aka": "combien de coups suffisent pour toute position",
+    "def": "Le diamètre d'un graphe est la plus grande des plus courtes distances entre deux de ses points. Pour un casse-tête, c'est le nombre de coups qui suffit pour résoudre la position la plus emmêlée. Pour la tour de Hanoï à n anneaux, le diamètre vaut 2ⁿ − 1, pour le Rubik's Cube 20 coups, et pour la rangée de cartes de People's Proof on le cherche encore.",
+    "more.label": "Billes sur un anneau : la disposition la plus emmêlée",
+    "also.0.label": "Tour de Hanoï : diamètre 2ⁿ − 1",
+    "faq.0.q": "Qu'est-ce que le diamètre d'un graphe ?",
+    "faq.0.a": "La plus grande des plus courtes distances entre deux points du graphe.",
+    "faq.1.q": "Que signifie le diamètre pour un casse-tête ?",
+    "faq.1.a": "Combien de coups suffisent pour résoudre n'importe quelle position, même la plus emmêlée.",
+    "source.label": "Wikipedia: Distance (graph theory)"
+  },
+  "sierpinski-triangle": {
+    "name": "Triangle de Sierpiński",
+    "aka": "un triangle fait de triangles",
+    "def": "Le triangle de Sierpiński est une fractale : on retire d'un triangle son triangle central, on recommence dans chacun des trois restants, et ainsi sans fin. La carte de toutes les positions de la tour de Hanoï lui ressemble de plus en plus quand on ajoute des anneaux : chaque coin de la carte est la même carte pour une tour d'un anneau de moins.",
+    "more.label": "Tour de Hanoï : la carte de toutes les positions",
+    "faq.0.q": "Qu'est-ce que le triangle de Sierpiński ?",
+    "faq.0.a": "Une fractale : un triangle sans son centre, et de même dans chacune des trois parties, sans fin.",
+    "faq.1.q": "Quel rapport avec la tour de Hanoï ?",
+    "faq.1.a": "La carte de toutes les positions de la tour ressemble à ce triangle quand on ajoute des anneaux.",
+    "source.label": "Wikipedia: Sierpiński triangle"
+  },
+  "permutation-parity": {
+    "name": "Parité d'une permutation",
+    "aka": "le nombre d'inversions est-il pair ou impair",
+    "def": "La parité d'une permutation indique si le nombre d'inversions d'une rangée est pair ou impair. Une inversion est une paire où un nombre plus grand vient avant un plus petit : la rangée 2 3 1 en a deux. Échanger deux nombres change toujours la parité ; c'est pourquoi le taquin avec le 14 et le 15 échangés ne se résout pas par des coups ordinaires.",
+    "more.label": "Taquin : pourquoi on ne peut pas échanger le 14 et le 15",
+    "faq.0.q": "Qu'est-ce que la parité d'une permutation ?",
+    "faq.0.a": "Le fait que le nombre de paires où un nombre plus grand précède un plus petit soit pair ou impair.",
+    "faq.1.q": "Qu'est-ce qui change la parité d'une permutation ?",
+    "faq.1.a": "Tout échange de deux éléments : une paire devient impaire et inversement.",
+    "source.label": "Wikipedia: Parity of a permutation"
+  },
+  "gods-number": {
+    "name": "Nombre de Dieu",
+    "aka": "combien de coups il faut à la position la plus emmêlée",
+    "def": "Le nombre de Dieu est le plus grand nombre de coups dont un casse-tête a besoin avec la solution la plus courte : il suffit pour toute position, et la plus emmêlée en demande exactement autant. Pour le taquin 4×4, c'est 80 coups d'une pièce, pour le taquin 3×3 31 et pour le Rubik's Cube 20. Sur le graphe d'états, c'est son diamètre.",
+    "more.label": "Taquin : la position la plus éloignée, 80 coups",
+    "faq.0.q": "Qu'est-ce que le nombre de Dieu ?",
+    "faq.0.a": "Le plus grand nombre de coups dans la solution la plus courte d'un casse-tête : ce que demande la position la plus emmêlée.",
+    "faq.1.q": "Quel est le nombre de Dieu du taquin ?",
+    "faq.1.a": "80 coups d'une pièce pour le plateau 4×4 ; exactement 17 positions en demandent 80.",
+    "source.label": "Wikipedia: 15 puzzle"
+  },
+  "exhaustive-search": {
+    "name": "Recherche exhaustive",
+    "aka": "vérifier toutes les options l'une après l'autre",
+    "def": "La recherche exhaustive trouve une réponse en vérifiant toutes les options l'une après l'autre, sans deviner. La réponse est exacte, mais les options peuvent être très nombreuses : une rangée de 15 cartes a 1,3 billion de dispositions. On découpe donc une grande recherche en parties confiées à différents ordinateurs ou agents IA, et un programme vérifie chaque partie.",
+    "more.label": "À quoi servent les agents IA : un modèle de recherche avec vérification",
+    "faq.0.q": "Qu'est-ce que la recherche exhaustive ?",
+    "faq.0.a": "Trouver une réponse en vérifiant toutes les options l'une après l'autre, sans deviner.",
+    "faq.1.q": "Pourquoi confier une grande recherche à des agents IA ?",
+    "faq.1.a": "Elle se découpe en parties, un programme vérifie chaque partie, et l'agent peut calculer sans personne, par exemple la nuit.",
+    "source.label": "Wikipedia: Brute-force search"
   }
 }

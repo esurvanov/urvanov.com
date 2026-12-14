@@ -94,7 +94,40 @@
       ],
       [
         "Ngôn ngữ",
-        "tiếng Nga và tiếng Anh"
+        "7, có tiếng Việt"
+      ]
+    ]
+  },
+  "fifteen": {
+    "name": "Trò chơi 15 ô trực tuyến",
+    "tagline": "Mô hình trò 15 ô: bàn 2×3 với bản đồ mọi cách xếp, bàn 4×4 với phép đếm nghịch thế",
+    "description": "Trò chơi 15 ô trực tuyến: trượt các ô và xem bạn ở đâu trên bản đồ 720 cách xếp của bàn 2×3, và vì sao không đổi chỗ được 14 và 15.",
+    "intro": [
+      "Trượt các ô của trò 15 ô nhỏ cỡ 2×3: bấm vào ô cạnh ô trống, ô sẽ trượt sang.",
+      "Bên phải là bản đồ cả 720 cách xếp, chấm trắng là bạn. Bản đồ tách thành hai phần, mỗi phần 360, và không nước nào dẫn từ phần này sang phần kia. Thẻ thứ hai có bàn 4×4 và phép đếm nghịch thế cho biết bạn ở phần nào mà không cần bản đồ."
+    ],
+    "features": [
+      "Bản đồ cả 720 cách xếp của bàn 2×3 và đường bạn đi",
+      "Còn bao nhiêu nước nữa là xếp xong",
+      "Nút «Nhấc ra và đổi chỗ 1 và 2» đưa bạn sang phần kia của bản đồ",
+      "Thẻ 4×4: nghịch thế, hàng của ô trống và tổng của chúng"
+    ],
+    "facts": [
+      [
+        "Bàn",
+        "2×3 có bản đồ và 4×4"
+      ],
+      [
+        "Cách xếp 2×3",
+        "720: hai phần, mỗi phần 360"
+      ],
+      [
+        "Hình thức",
+        "trong trình duyệt, không cần cài đặt"
+      ],
+      [
+        "Ngôn ngữ",
+        "7, có tiếng Việt"
       ]
     ]
   }

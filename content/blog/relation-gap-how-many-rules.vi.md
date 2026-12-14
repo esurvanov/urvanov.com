@@ -1,7 +1,7 @@
 ---
 title: Một trò chơi cần bao nhiêu luật: trò chơi bước-và-nâng cần hai luật, còn kế toán chỉ cần một dòng ghi — khoảng trống quan hệ
 date: 2026-11-02
-updated: 2026-11-18
+updated: 2026-12-15
 description: Cách đếm số luật của một trò chơi vừa trung thực vừa nhanh, và liệu hai kết quả có thể khác nhau. Diễn giải bài báo của Bartholdi, Bridson, Mikhailov và Nicholson về khoảng trống quan hệ (arXiv 2610.23637): trò chơi có hai nước đi mà người chơi cần hai luật còn kế toán cần một dòng ghi, kèm sơ đồ, công thức và phép tính.
 tags: nghiên cứu, toán học, lý thuyết nhóm, tô pô, AI trong toán học
 category: research
@@ -239,6 +239,8 @@ Một trò chơi có hai nước đi, bước và nâng, cần hai luật nếu 
   <b-cap>Mạch lập luận: trò chơi, người chơi với hai luật, kế toán với một dòng ghi, khoảng trống “hai so với một”.</b-cap>
 
   <b-callout icon="shield-check">**Lưu ý.** Định lý A được chứng minh trọn vẹn và độc lập với OpenAI. Hệ quả B, một phản ví dụ cho bài toán D2 của Wall, dựa vào bản thảo của OpenAI ngày 6 tháng 10 năm 2026, và chính các tác giả gọi nó là có điều kiện. Bài báo chưa được kiểm chứng độc lập.</b-callout>
+
+  Một câu hỏi mở tương tự có thể giải ngay bây giờ: hàng bài rối nhất cần bao nhiêu nước đi. Hãy tham gia <a href="/peoples-proof/#vi">People's Proof</a>, nơi mọi người tìm câu trả lời cùng các tác tử AI của mình.
 </b-chapter>
 
 <b-chapter id="formal" icon="boxes-route" title="Hình thức hóa: cùng con đường bằng ngôn ngữ của bài báo">

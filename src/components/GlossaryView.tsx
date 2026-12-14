@@ -112,11 +112,11 @@ export function TermView() {
   if (!term) return <NotFoundView />
   const set = setOfTerm(term.slug)
   const posts = postsWithTerm(term.slug, lang)
-  // Схемы терминов нарисованы на двух языках: на новых языках — английская схема
-  const art = termArt(term.slug, baseOf(lang))
+  // Схемы терминов нарисованы на двух языках; на новых языках подписи берутся из словаря переводов схем (нет перевода — английская)
+  const art = termArt(term.slug, baseOf(lang), 0, isNewLang(lang) ? lang : undefined)
   const movedCompare = lang === 'ru' ? term.compare?.movedRu : undefined
   // Дополнительные экраны термина: схемы `slug/2`, `slug/3`… идут под основной
-  const more = [2, 3, 4].map((n) => termArt(`${term.slug}/${n}`, baseOf(lang))).filter((a) => a !== null)
+  const more = [2, 3, 4].map((n) => termArt(`${term.slug}/${n}`, baseOf(lang), 0, isNewLang(lang) ? lang : undefined)).filter((a) => a !== null)
   return (
     <Page className="s-gterm">
       <Crumbs items={[{ to: to('/'), label: t({ ru: 'Главная', en: 'Home' }) }, { to: to('/materials'), label: t({ ru: 'Материалы', en: 'Materials' }) }, { to: to('/materials/glossary'), label: t({ ru: 'Глоссарий', en: 'Glossary' }) }, { label: t(term.name) }]} />

@@ -13,7 +13,7 @@
 html,body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif}
 .bar{background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
 .bar a{color:var(--mut);text-decoration:none;font-size:15px;display:inline-flex;gap:8px;align-items:center}
-.bar a:hover{color:var(--ink)}
+.bar a:hover{color:var(--ink)}.bar a:focus{outline:none}.bar a:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
 .embed .bar{display:none}
 .in{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,40px) max(5vw,16px)}
 .embed .in{padding:14px 16px}
@@ -23,12 +23,14 @@ h1{font-size:clamp(26px,3.2vw,40px);line-height:1.05;margin:0 0 6px;font-weight:
 .embed h1{font-size:clamp(20px,2.6vw,28px)}
 .sub{color:var(--mut);font-size:15px;margin:0 0 8px}
 svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.bar svg{width:16px;height:16px;display:inline-block;flex:none}
 .msg{min-height:24px;font-weight:700;font-size:15px}
 .ok{color:var(--a)}.bad{color:var(--w)}
 .res{display:flex;gap:clamp(16px,3vw,36px);align-items:flex-end;flex-wrap:wrap;margin-top:6px}
 .res div{font-size:14px;color:var(--mut)}
 .num{display:block;font-size:clamp(40px,5.4vw,60px);line-height:.95;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
 .embed .num{font-size:clamp(30px,4vw,44px)}
+.embed .res{flex-wrap:nowrap;gap:14px}.embed .res div{flex:1 1 0;font-size:13px;line-height:1.3}.embed .foot{margin-top:12px}
 .res .f .num{color:var(--a)}
 .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
 button{font:inherit;color:var(--ink);background:var(--btn);border:0;border-radius:4px;min-height:44px;padding:0 14px;cursor:pointer;font-weight:600;display:inline-flex;gap:8px;align-items:center}
@@ -84,15 +86,25 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   </div>
   <nav class="foot">
     <a id="t-art" href="/ru/blog/tower-of-hanoi-moves/">Почему ходов нужно 2ⁿ − 1</a>
-    <a id="t-pp" href="/peoples-proof/">Похожая задача без ответа: <b>People's Proof</b></a>
+    <a id="t-pp" href="/peoples-proof/#ru">Похожая задача без ответа: <b>People's Proof</b></a>
   </nav>
 </main>
 <script>
 (function(){
-var q=new URLSearchParams(location.search), en=q.get('lang')==='en'||(!q.get('lang')&&!/^ru\b/i.test(navigator.language||''));
-var T=en?{back:'Materials',backH:'/materials/',sub:'Click the peg to take a ring from, then where to put it. A larger ring cannot go on a smaller one.',rings:'Rings',hint:'Suggest a move',reset:'Start over',game:'Move the tower to the right peg',moves:'moves made',best:'fewest possible: 2ⁿ − 1',left:'to the goal without mistakes',l1:'you are here',l2:'your path',lg:'goal',l3:'a dot is a position, a line is a move',art:'Why it takes 2ⁿ − 1 moves',pp:"A similar puzzle with no answer yet: <b>People's Proof</b>",artH:'/blog/tower-of-hanoi-moves/',ppH:'/peoples-proof/',pick:'Peg picked: now click where to put the ring',bigger:'A larger ring cannot go on a smaller one',empty:'This peg is empty',done:function(m,b){return m===b?'Solved in '+m+' moves: the minimum!':'Solved in '+m+' moves; the minimum is '+b}}
-:{back:'Материалы',backH:'/ru/materials/',sub:'Нажмите на стержень, с которого снять кольцо, потом — куда положить. Большое на меньшее класть нельзя.',rings:'Колец',hint:'Подсказать ход',reset:'Сначала',game:'Перенесите башню на правый стержень',moves:'ходов сделано',best:'меньше нельзя: 2ⁿ − 1',left:'до цели без ошибок',l1:'вы здесь',l2:'ваш путь',lg:'цель',l3:'точка — положение, линия — ход',art:'Почему ходов нужно 2ⁿ − 1',pp:"Похожая задача без ответа: <b>People's Proof</b>",artH:'/ru/blog/tower-of-hanoi-moves/',ppH:'/peoples-proof/',pick:'Стержень выбран: нажмите, куда положить кольцо',bigger:'Большое кольцо нельзя класть на меньшее',empty:'На этом стержне нет колец',done:function(m,b){var w=function(k){var a=k%10,c=k%100;return k+' '+(a===1&&c!==11?'ход':a>=2&&a<=4&&(c<12||c>14)?'хода':'ходов')};return m===b?'Собрано за '+w(m)+' — это минимум!':'Собрано за '+w(m)+'; минимум — '+b}};
-if(en){document.documentElement.lang='en';document.title='Tower of Hanoi online: the game and a map of all positions'}
+var q=new URLSearchParams(location.search),LS=['ru','en','es','fr','ka','th','vi'],L=q.get('lang');if(LS.indexOf(L)<0){L=(navigator.language||'').slice(0,2).toLowerCase();if(LS.indexOf(L)<0)L='en'}var en=L!=='ru';
+var D={
+en:{doc:'Tower of Hanoi online: the game and a map of all positions',back:'Materials',sub:'Click the peg to take a ring from, then where to put it. A larger ring cannot go on a smaller one.',rings:'Rings',hint:'Suggest a move',reset:'Start over',game:'Move the tower to the right peg',moves:'moves made',best:'fewest possible: 2ⁿ − 1',left:'to the goal without mistakes',l1:'you are here',l2:'your path',lg:'goal',l3:'a dot is a position, a line is a move',art:'Why it takes 2ⁿ − 1 moves',pp:"A similar puzzle with no answer yet: <b>People's Proof</b>",pick:'Peg picked: now click where to put the ring',bigger:'A larger ring cannot go on a smaller one',empty:'This peg is empty',peg:'Peg ',pegs:'Three pegs with rings',map:'Map of every tower position',done:function(m,b){return m===b?'Solved in '+m+' moves: the minimum!':'Solved in '+m+' moves; the minimum is '+b}},
+ru:{back:'Материалы',sub:'Нажмите на стержень, с которого снять кольцо, потом — куда положить. Большое на меньшее класть нельзя.',rings:'Колец',hint:'Подсказать ход',reset:'Сначала',game:'Перенесите башню на правый стержень',moves:'ходов сделано',best:'меньше нельзя: 2ⁿ − 1',left:'до цели без ошибок',l1:'вы здесь',l2:'ваш путь',lg:'цель',l3:'точка — положение, линия — ход',art:'Почему ходов нужно 2ⁿ − 1',pp:"Похожая задача без ответа: <b>People's Proof</b>",pick:'Стержень выбран: нажмите, куда положить кольцо',bigger:'Большое кольцо нельзя класть на меньшее',empty:'На этом стержне нет колец',peg:'Стержень ',pegs:'Три стержня с кольцами',map:'Карта всех положений башни',done:function(m,b){var w=function(k){var a=k%10,c=k%100;return k+' '+(a===1&&c!==11?'ход':a>=2&&a<=4&&(c<12||c>14)?'хода':'ходов')};return m===b?'Собрано за '+w(m)+' — это минимум!':'Собрано за '+w(m)+'; минимум — '+b}},
+es:{doc:'Torres de Hanói online: el juego y un mapa de todas las posiciones',back:'Materiales',sub:'Pulse la varilla de la que quitar un anillo y luego aquella donde ponerlo. Un anillo grande no puede ir sobre uno más pequeño.',rings:'Anillos',hint:'Sugerir un movimiento',reset:'Empezar de nuevo',game:'Pase la torre a la varilla derecha',moves:'movimientos hechos',best:'el mínimo posible: 2ⁿ − 1',left:'hasta la meta sin errores',l1:'usted está aquí',l2:'su camino',lg:'meta',l3:'un punto es una posición, una línea es un movimiento',art:'Por qué hacen falta 2ⁿ − 1 movimientos',pp:"Un problema parecido aún sin respuesta: <b>People's Proof</b>",pick:'Varilla elegida: ahora pulse dónde poner el anillo',bigger:'Un anillo grande no puede ir sobre uno más pequeño',empty:'Esta varilla está vacía',peg:'Varilla ',pegs:'Tres varillas con anillos',map:'Mapa de todas las posiciones de la torre',done:function(m,b){return m===b?'Resuelto en '+m+' movimientos: ¡el mínimo!':'Resuelto en '+m+' movimientos; el mínimo es '+b}},
+fr:{doc:'Tours de Hanoï en ligne : le jeu et la carte de toutes les positions',back:'Ressources',sub:'Cliquez sur le piquet d’où retirer un anneau, puis sur celui où le poser. Un grand anneau ne peut pas aller sur un plus petit.',rings:'Anneaux',hint:'Suggérer un coup',reset:'Recommencer',game:'Déplacez la tour sur le piquet de droite',moves:'coups joués',best:'le minimum possible : 2ⁿ − 1',left:'jusqu’au but sans erreur',l1:'vous êtes ici',l2:'votre chemin',lg:'but',l3:'un point est une position, une ligne est un coup',art:'Pourquoi il faut 2ⁿ − 1 coups',pp:"Un problème voisin encore sans réponse : <b>People's Proof</b>",pick:'Piquet choisi : cliquez maintenant où poser l’anneau',bigger:'Un grand anneau ne peut pas aller sur un plus petit',empty:'Ce piquet est vide',peg:'Piquet ',pegs:'Trois piquets avec des anneaux',map:'Carte de toutes les positions de la tour',done:function(m,b){return m===b?'Résolu en '+m+' coups : c’est le minimum !':'Résolu en '+m+' coups ; le minimum est '+b}},
+ka:{doc:'ჰანოის კოშკი ონლაინ: თამაში და ყველა მდგომარეობის რუკა',back:'მასალები',sub:'დააჭირეთ ღეროს, საიდანაც რგოლი უნდა აიღოთ, მერე — სადაც დადებთ. დიდი რგოლი პატარაზე ვერ დაიდება.',rings:'რგოლები',hint:'სვლის მინიშნება',reset:'თავიდან',game:'გადაიტანეთ კოშკი მარჯვენა ღეროზე',moves:'გაკეთებული სვლა',best:'ნაკლები შეუძლებელია: 2ⁿ − 1',left:'მიზნამდე უშეცდომოდ',l1:'თქვენ აქ ხართ',l2:'თქვენი გზა',lg:'მიზანი',l3:'წერტილი — მდგომარეობა, ხაზი — სვლა',art:'რატომ სჭირდება 2ⁿ − 1 სვლა',pp:"მსგავსი ამოცანა პასუხის გარეშე: <b>People's Proof</b>",pick:'ღერო არჩეულია: ახლა დააჭირეთ, სად დადოთ რგოლი',bigger:'დიდი რგოლი პატარაზე ვერ დაიდება',empty:'ამ ღეროზე რგოლი არ არის',peg:'ღერო ',pegs:'სამი ღერო რგოლებით',map:'კოშკის ყველა მდგომარეობის რუკა',done:function(m,b){return m===b?'აწყობილია '+m+' სვლით — ეს მინიმუმია!':'აწყობილია '+m+' სვლით; მინიმუმი — '+b}},
+th:{doc:'หอคอยฮานอยออนไลน์: เกมและแผนที่ทุกตำแหน่ง',back:'สื่อ',sub:'แตะหลักที่จะหยิบวงออก แล้วแตะหลักที่จะวาง วงใหญ่วางบนวงเล็กไม่ได้',rings:'จำนวนวง',hint:'แนะนำตาเดิน',reset:'เริ่มใหม่',game:'ย้ายหอคอยไปหลักขวาสุด',moves:'ตาที่เดินแล้ว',best:'น้อยกว่านี้ไม่ได้: 2ⁿ − 1',left:'ถึงเป้าหมายถ้าไม่พลาด',l1:'คุณอยู่ที่นี่',l2:'เส้นทางของคุณ',lg:'เป้าหมาย',l3:'จุด = ตำแหน่ง, เส้น = หนึ่งตาเดิน',art:'ทำไมต้องใช้ 2ⁿ − 1 ตา',pp:"โจทย์คล้ายกันที่ยังไม่มีคำตอบ: <b>People's Proof</b>",pick:'เลือกหลักแล้ว: แตะหลักที่จะวางวง',bigger:'วางวงใหญ่บนวงเล็กไม่ได้',empty:'หลักนี้ไม่มีวง',peg:'หลัก ',pegs:'สามหลักพร้อมวง',map:'แผนที่ทุกตำแหน่งของหอคอย',done:function(m,b){return m===b?'เสร็จใน '+m+' ตา — น้อยที่สุดแล้ว!':'เสร็จใน '+m+' ตา; น้อยที่สุดคือ '+b}},
+vi:{doc:'Tháp Hà Nội online: trò chơi và bản đồ mọi vị trí',back:'Tài liệu',sub:'Bấm vào cọc muốn lấy vòng ra, rồi bấm vào cọc muốn đặt. Không được đặt vòng lớn lên vòng nhỏ hơn.',rings:'Số vòng',hint:'Gợi ý một nước',reset:'Làm lại',game:'Chuyển tháp sang cọc bên phải',moves:'nước đã đi',best:'ít nhất có thể: 2ⁿ − 1',left:'đến đích nếu không sai',l1:'bạn ở đây',l2:'đường bạn đã đi',lg:'đích',l3:'chấm là một vị trí, đường là một nước đi',art:'Vì sao cần 2ⁿ − 1 nước',pp:"Một bài toán tương tự chưa có lời giải: <b>People's Proof</b>",pick:'Đã chọn cọc: giờ bấm vào nơi đặt vòng',bigger:'Không được đặt vòng lớn lên vòng nhỏ hơn',empty:'Cọc này không có vòng',peg:'Cọc ',pegs:'Ba cọc có vòng',map:'Bản đồ mọi vị trí của tháp',done:function(m,b){return m===b?'Xong sau '+m+' nước — đúng mức tối thiểu!':'Xong sau '+m+' nước; tối thiểu là '+b}}
+};
+var T=D[L];var P=L==='en'?'':'/'+L;T.backH=P+'/materials/';T.artH=P+'/blog/tower-of-hanoi-moves/';T.ppH=L==='ru'?'/peoples-proof/#ru':'/peoples-proof/';
+document.documentElement.lang=L;if(L!=='ru')document.title=T.doc;
+document.getElementById('game').setAttribute('aria-label',T.pegs);document.getElementById('map').setAttribute('aria-label',T.map);
+window.addEventListener('pageshow',function(){var a=document.activeElement;if(a&&a.id==='t-back')a.blur()});
 var ids={backt:'back',sub:'sub',rings:'rings',hint:'hint',reset:'reset',game:'game',moves:'moves',best:'best',left:'left',l1:'l1',l2:'l2',lg:'lg',l3:'l3',art:'art'};
 for(var k in ids)document.getElementById('t-'+k).textContent=T[ids[k]];
 document.getElementById('t-pp').innerHTML=T.pp;document.getElementById('t-back').href=T.backH;
@@ -134,7 +146,7 @@ function drawGame(){
   el('rect',{x:20,y:240,width:560,height:6,rx:3,fill:cv('--mut'),'fill-opacity':.45},svg);
   var t=tops(st);
   for(var p=0;p<3;p++)(function(p){
-    var x=110+p*190,g=el('g',{'class':'peg',tabindex:0,role:'button','aria-label':(en?'Peg ':'Стержень ')+(p+1)},svg);
+    var x=110+p*190,g=el('g',{'class':'peg',tabindex:0,role:'button','aria-label':T.peg+(p+1)},svg);
     el('rect',{'class':'hit',x:x-92,y:8,width:184,height:240,rx:6,fill:sel===p?'rgba(139,155,255,.08)':'transparent',stroke:'none'},g);
     el('rect',{x:x-3,y:44,width:6,height:198,rx:3,fill:cv('--mut'),'fill-opacity':.5},g);
     var on=[];st.forEach(function(q,i){if(q===p)on.push(i)});

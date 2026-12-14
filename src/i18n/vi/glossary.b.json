@@ -1258,6 +1258,7 @@
     "more.label": "Mạng nơ-ron giải khối Rubik: đồ thị các vị trí và nước đi",
     "also.0.label": "Các quả bóng trên vòng: bản đồ nước đi và cách sắp xếp rối nhất",
     "also.1.label": "Bản đồ của trò chơi “bước và nâng”",
+    "also.2.label": "Tác nhân AI dùng để làm gì: đồ thị các cách xếp hàng bài và kiểm tra bằng chương trình",
     "faq.0.q": "Đồ thị Cayley là gì?",
     "faq.0.a": "Bản đồ của một nhóm: mỗi điểm là một vị trí, mỗi mũi tên là một nước đi từ vị trí này sang vị trí khác.",
     "faq.1.q": "Đồ thị Cayley xuất hiện ở đâu?",
@@ -1377,5 +1378,83 @@
     "faq.1.q": "Vì sao đệ quy không chạy mãi?",
     "faq.1.a": "Nó có trường hợp đơn giản, ở đó hàm trả lời mà không gọi lại, và mỗi lần gọi đều tiến gần tới đó.",
     "source.label": "Wikipedia: Recursion (computer science)"
+  },
+  "binary-system": {
+    "name": "Hệ nhị phân",
+    "aka": "viết số bằng hai chữ số 0 và 1",
+    "def": "Hệ nhị phân viết số bằng hai chữ số 0 và 1. Mỗi vị trí có giá trị gấp đôi vị trí bên phải: 1, 2, 4, 8 và cứ thế, còn số bằng tổng các vị trí có chữ số 1. Số 13 được viết là 1101: 8 + 4 + 1. Trong tháp Hà Nội, số chữ số 0 ở cuối số thứ tự nước đi viết ở hệ nhị phân cho biết phải di chuyển vòng nào.",
+    "more.label": "Tháp Hà Nội: số thứ tự nước đi ở hệ nhị phân",
+    "faq.0.q": "Hệ nhị phân là gì?",
+    "faq.0.a": "Cách viết số bằng hai chữ số 0 và 1, trong đó mỗi vị trí có giá trị gấp đôi vị trí bên phải.",
+    "faq.1.q": "Đọc số nhị phân thế nào?",
+    "faq.1.a": "Cộng các vị trí có chữ số 1: 1101 là 8 + 4 + 1 = 13.",
+    "source.label": "Wikipedia: Binary number"
+  },
+  "state-graph": {
+    "name": "Đồ thị trạng thái",
+    "aka": "bản đồ mọi vị trí của một bài toán",
+    "def": "Đồ thị trạng thái là bản đồ mọi vị trí của một bài toán: một điểm là một vị trí, một đường là một nước đi từ vị trí này sang vị trí khác. Giải câu đố là tìm đường trên bản đồ này từ đầu đến đích. Với tháp Hà Nội ba vòng, bản đồ có 27 điểm và 39 đường.",
+    "more.label": "Tháp Hà Nội: bản đồ mọi vị trí",
+    "faq.0.q": "Đồ thị trạng thái là gì?",
+    "faq.0.a": "Bản đồ mọi vị trí của bài toán: điểm là vị trí, đường là nước đi.",
+    "faq.1.q": "Đồ thị trạng thái dùng để làm gì?",
+    "faq.1.a": "Lời giải là một đường đi trên đó, lời giải ngắn nhất là đường ngắn nhất.",
+    "source.label": "Wikipedia: State space (computer science)"
+  },
+  "graph-diameter": {
+    "name": "Đường kính đồ thị",
+    "aka": "bao nhiêu nước là đủ cho mọi vị trí",
+    "def": "Đường kính của đồ thị là khoảng cách ngắn nhất lớn nhất giữa hai điểm của nó. Với câu đố, đó là số nước đủ để giải vị trí rối nhất. Tháp Hà Nội n vòng có đường kính 2ⁿ − 1, khối Rubik là 20 nước, còn với hàng bài trong People's Proof thì vẫn đang được tìm.",
+    "more.label": "Bi trên vòng: cách xếp rối nhất",
+    "also.0.label": "Tháp Hà Nội: đường kính 2ⁿ − 1",
+    "faq.0.q": "Đường kính đồ thị là gì?",
+    "faq.0.a": "Khoảng cách ngắn nhất lớn nhất giữa hai điểm của đồ thị.",
+    "faq.1.q": "Đường kính có nghĩa gì với câu đố?",
+    "faq.1.a": "Bao nhiêu nước là đủ để giải mọi vị trí, kể cả vị trí rối nhất.",
+    "source.label": "Wikipedia: Distance (graph theory)"
+  },
+  "sierpinski-triangle": {
+    "name": "Tam giác Sierpiński",
+    "aka": "tam giác ghép từ các tam giác",
+    "def": "Tam giác Sierpiński là một fractal: cắt bỏ tam giác ở giữa, lặp lại điều đó trong mỗi tam giác còn lại, và cứ thế mãi. Bản đồ mọi vị trí của tháp Hà Nội càng giống nó khi thêm vòng: mỗi góc của bản đồ là cùng bản đồ đó cho tháp ít hơn một vòng.",
+    "more.label": "Tháp Hà Nội: bản đồ mọi vị trí",
+    "faq.0.q": "Tam giác Sierpiński là gì?",
+    "faq.0.a": "Một fractal: tam giác bị cắt phần giữa, và lặp lại trong cả ba phần, mãi mãi.",
+    "faq.1.q": "Nó liên quan gì đến tháp Hà Nội?",
+    "faq.1.a": "Bản đồ mọi vị trí của tháp càng giống tam giác này khi thêm vòng.",
+    "source.label": "Wikipedia: Sierpiński triangle"
+  },
+  "permutation-parity": {
+    "name": "Tính chẵn lẻ của hoán vị",
+    "aka": "số nghịch thế là chẵn hay lẻ",
+    "def": "Tính chẵn lẻ của hoán vị cho biết số nghịch thế trong một dãy là chẵn hay lẻ. Nghịch thế là một cặp trong đó số lớn hơn đứng trước số nhỏ hơn: dãy 2 3 1 có hai cặp. Đổi chỗ hai số luôn làm đổi tính chẵn lẻ, vì vậy trò 15 với 14 và 15 bị đổi chỗ không giải được bằng các nước đi thông thường.",
+    "more.label": "Trò 15: vì sao không đổi được 14 và 15",
+    "faq.0.q": "Tính chẵn lẻ của hoán vị là gì?",
+    "faq.0.a": "Số cặp mà số lớn hơn đứng trước số nhỏ hơn là chẵn hay lẻ.",
+    "faq.1.q": "Điều gì làm đổi tính chẵn lẻ của hoán vị?",
+    "faq.1.a": "Bất kỳ lần đổi chỗ hai phần tử nào: chẵn thành lẻ và ngược lại.",
+    "source.label": "Wikipedia: Parity of a permutation"
+  },
+  "gods-number": {
+    "name": "Số của Chúa",
+    "aka": "thế rối nhất cần bao nhiêu nước",
+    "def": "Số của Chúa là số nước lớn nhất mà một câu đố cần khi giải theo cách ngắn nhất: đủ cho mọi thế, và thế rối nhất cần đúng chừng ấy. Với trò 15 cỡ 4×4 là 80 nước trượt từng ô, cỡ 3×3 là 31, khối Rubik là 20. Trên đồ thị trạng thái, đó là đường kính của nó.",
+    "more.label": "Trò 15: thế xa nhất, 80 nước",
+    "faq.0.q": "Số của Chúa là gì?",
+    "faq.0.a": "Số nước lớn nhất trong lời giải ngắn nhất của câu đố: đúng số nước mà thế rối nhất cần.",
+    "faq.1.q": "Số của Chúa của trò 15 là bao nhiêu?",
+    "faq.1.a": "80 nước trượt từng ô trên bàn 4×4; đúng 17 thế cần đủ 80 nước.",
+    "source.label": "Wikipedia: 15 puzzle"
+  },
+  "exhaustive-search": {
+    "name": "Tìm kiếm vét cạn",
+    "aka": "kiểm tra lần lượt mọi khả năng",
+    "def": "Tìm kiếm vét cạn tìm câu trả lời bằng cách kiểm tra lần lượt mọi khả năng, không đoán. Câu trả lời chính xác, nhưng số khả năng có thể rất lớn: một hàng 15 lá bài có 1,3 nghìn tỷ cách xếp. Vì vậy một cuộc tìm kiếm lớn được chia thành nhiều phần giao cho các máy tính hoặc tác tử AI khác nhau, và một chương trình kiểm tra từng phần.",
+    "more.label": "Tác tử AI dùng để làm gì: mô hình tìm kiếm có kiểm tra",
+    "faq.0.q": "Tìm kiếm vét cạn là gì?",
+    "faq.0.a": "Tìm câu trả lời bằng cách kiểm tra lần lượt mọi khả năng, không đoán.",
+    "faq.1.q": "Vì sao giao cuộc tìm kiếm lớn cho tác tử AI?",
+    "faq.1.a": "Nó chia được thành nhiều phần, một chương trình kiểm tra từng phần, và tác tử có thể tính toán mà không cần người, ví dụ vào ban đêm.",
+    "source.label": "Wikipedia: Brute-force search"
   }
 }

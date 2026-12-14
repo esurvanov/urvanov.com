@@ -1,7 +1,8 @@
 // Концептуальные иллюстрации терминов глоссария: сцены из общей библиотеки инфографики (src/lib/infographic).
 // Здесь только рецепты сцен; фигуры, цвета, легенда и рамка — в библиотеке.
-import { type Lang, type Pt, type Scene, A, W, M, S2, Iso, tw, isoScene, frame, esc, f, renderScene } from './infographic'
+import { type Lang, type Pt, type Scene, A, W, M, S2, Iso, tw, isoScene, frame, esc, f, renderScene, type XLang, trScene } from './infographic'
 import maturityScenes from '@/data/blogArt/ai-agent-maturity-levels'
+import { TERM_SCENES } from './termScenes'
 
 // Пример для LLM: начало фразы и на каждом шаге три варианта следующего слова с вероятностью, первый — выбранный
 export const LLM_SEQ: Record<Lang, { start: string[]; picks: [string, number][][] }> = {
@@ -2485,6 +2486,18 @@ export const ART: Record<string, Art> = {
     t(3.6, 6.8, l('ответ может меняться', 'the answer may change'), W, { dy: 12, size: 13, w: 800 })
   } },
   // Вытягивание: лестница из шести ступеней, как в статье про уровни зрелости; каждый шаг вверх — вытягивание повторяемого из нижней ступени
+  // Понятия о графах и рекурсии: общие схемы на маленьком примере (src/lib/termScenes.ts), не схемы одной головоломки
+  'recursion': { ru: 'Рекурсия: задача сводится к той же задаче меньше, пока не дойдёт до простого случая; ответы возвращаются наверх', en: 'Recursion: a task reduces to the same smaller task until it reaches the simple case; the answers come back up', scene: TERM_SCENES.recursion, tile: [0, 0, 0, 0], wide: true, draw: () => {} },
+  'sierpinski-triangle': { ru: 'Треугольник Серпинского: на каждом шаге из каждого треугольника вырезают середину', en: 'Sierpiński triangle: at every step the middle of every triangle is cut out', scene: TERM_SCENES.sierpinski, tile: [0, 0, 0, 0], wide: true, draw: () => {} },
+  'exhaustive-search': { ru: 'Полный перебор: все 6 раскладов трёх карт проверены, самому запутанному нужно 3 хода', en: 'Exhaustive search: all 6 arrangements of three cards checked; the most tangled needs 3 moves', scene: TERM_SCENES.exhaustive, tile: [0, 0, 0, 0], wide: true, draw: () => {} },
+  'binary-system': { ru: 'Двоичная запись 1101: каждая цифра умножается на цену своего места, сумма — 13', en: 'Binary 1101: each digit times the value of its place, the sum is 13', scene: TERM_SCENES.binary, tile: [0, 0, 0, 0], wide: true, draw: () => {} },
+  'permutation-parity': { ru: 'Чётность перестановки: один обмен меняет чётное число беспорядков на нечётное', en: 'Permutation parity: one swap turns an even inversion count odd', scene: TERM_SCENES.parity, tile: [0, 0, 0, 0], wide: true, draw: () => {} },
+  'gods-number': { ru: 'Число Бога: сколько ходов нужно самой запутанной раскладке', en: "God's number: how many moves the most tangled arrangement needs", scene: TERM_SCENES.godsNumber, tile: [0, 0, 0, 0], wide: true, draw: () => {} },
+  'cayley-graph': { ru: 'Граф Кэли на трёх картах: синяя стрелка — сдвиг, оранжевая линия — обмен первых двух', en: 'A Cayley graph on three cards: a blue arrow is a shift, an orange line swaps the first two', scene: TERM_SCENES.cayley, tile: [0, 0, 0, 0], wide: true, draw: () => {} },
+  'state-graph': { ru: 'Граф состояний: точка — положение, линия — ход между положениями', en: 'State graph: a dot is a position, a line is a move between positions', scene: TERM_SCENES.stateGraph, tile: [0, 0, 0, 0], wide: true, draw: () => {} },
+  'api-key': { ru: 'API-ключ: с ключом сервис отвечает, без ключа отказывает', en: 'API key: with a key the service answers, without one it refuses', scene: TERM_SCENES.apiKey, tile: [0, 0, 0, 0], wide: true, draw: () => {} },
+  'repository': { ru: 'Репозиторий: папка проекта, история её версий и правка участника, принятая в историю', en: "Repository: the project folder, its version history and a participant's edit accepted into it", scene: TERM_SCENES.repository, tile: [0, 0, 0, 0], wide: true, draw: () => {} },
+  'graph-diameter': { ru: 'Диаметр графа: самая дальняя пара положений — 5 ходов даже по кратчайшему пути', en: 'Graph diameter: the farthest pair of positions is 5 moves apart even by the shortest path', scene: TERM_SCENES.diameter, tile: [0, 0, 0, 0], wide: true, draw: () => {} },
   'pulling-out': { ru: 'Вытягивание: семь ступеней; на каждом шаге вверх повторяемое вытягивается из нижней ступени и записывается выше', en: 'Pulling out: seven steps; with every step up, what repeats is pulled out of the step below and written higher', scene: maturityScenes.ladder, tile: [0, 0, 0, 0], wide: true, draw: () => {} },
   // Агентная система: цепочка кода и проверок со сложным блоком-агентом, всё внутри одного сервиса
   'agentic-system': { ru: 'Агентная система: код, проверки и агент работают вместе в одном сервисе', en: 'Agentic system: code, checks and an agent work together in one service', tile: [0, 0, 0, 0], wide: true, draw: (I, l) => {
@@ -2525,13 +2538,13 @@ export const ART: Record<string, Art> = {
   } },
 }
 
-export function termArt(slug: string, lang: Lang, step = 0): { svg: string; caption: string; wide: boolean; map: boolean; steps: number } | null {
+export function termArt(slug: string, lang: Lang, step = 0, x?: XLang): { svg: string; caption: string; wide: boolean; map: boolean; steps: number } | null {
   const a = ART[slug]
   if (!a) return null
   const l = (ru: string, en: string) => (lang === 'ru' ? ru : en)
   if (a.scene) {
-    const caption = lang === 'ru' ? a.ru : a.en
-    return { svg: renderScene({ ...a.scene, cls: undefined, style: undefined }, lang), caption, wide: !!a.wide, map: !!a.map, steps: 0 }
+    const caption = lang === 'ru' ? a.ru : x ? trScene(a.en, x) : a.en
+    return { svg: renderScene({ ...a.scene, cls: undefined, style: undefined }, lang, {}, x), caption, wide: !!a.wide, map: !!a.map, steps: 0 }
   }
   const I = isoScene(a.tile)
   I.lang = lang

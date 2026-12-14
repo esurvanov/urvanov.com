@@ -12,7 +12,7 @@ import { useT } from '@/lib/i18n'
 export function LabView() {
   const { slug } = useParams()
   const x = slug ? labPage(slug) : undefined
-  const { t, to } = useT()
+  const { t, to, lang } = useT()
   if (!x) return <NotFoundView />
   const lab = LABS.find((l) => l.path === x.play)
   return (
@@ -21,7 +21,7 @@ export function LabView() {
       <h1 className="s-page-title is-long">{t(x.name)}</h1>
       <p className="s-lead">{t(x.tagline)}</p>
       <p className="g-actions">
-        <ActionLink primary href={x.play} icon={ICONS.play} track={`play_${x.slug}`}>{t({ ru: 'Открыть', en: 'Open' })}</ActionLink>
+        <ActionLink primary href={x.playLang ? `${x.play}?lang=${lang}` : x.play} icon={ICONS.play} track={`play_${x.slug}`}>{t({ ru: 'Открыть', en: 'Open' })}</ActionLink>
       </p>
 
       <section className="s-section" aria-labelledby="l-about">

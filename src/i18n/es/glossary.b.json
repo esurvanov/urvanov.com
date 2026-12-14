@@ -560,6 +560,7 @@
     "more.label": "Una red neuronal resuelve el cubo de Rubik: el grafo de posiciones y movimientos",
     "also.0.label": "Bolas en un anillo: el mapa de movimientos y la disposición más enredada",
     "also.1.label": "El mapa del juego «paso y subida»",
+    "also.2.label": "Para qué sirven los agentes de IA: el grafo de disposiciones de una fila de cartas y la comprobación por programa",
     "faq.0.q": "¿Qué es un grafo de Cayley?",
     "faq.0.a": "Un mapa de un grupo: un punto es una posición y una flecha es un movimiento de una posición a otra.",
     "faq.1.q": "¿Dónde aparecen los grafos de Cayley?",
@@ -1331,5 +1332,83 @@
     "faq.1.q": "¿Por qué la recursión no es infinita?",
     "faq.1.a": "Tiene un caso simple en el que la función responde sin una nueva llamada, y cada llamada se acerca a él.",
     "source.label": "Wikipedia: Recursion (computer science)"
+  },
+  "binary-system": {
+    "name": "Sistema binario",
+    "aka": "escribir números con dos cifras, 0 y 1",
+    "def": "El sistema binario escribe los números con dos cifras, 0 y 1. Cada posición vale el doble que su vecina de la derecha: 1, 2, 4, 8 y así sucesivamente, y el número es la suma de las posiciones donde hay un uno. El número 13 se escribe 1101: 8 + 4 + 1. En la Torre de Hanói, el número de ceros al final del número de jugada escrito en binario indica qué anillo mover.",
+    "more.label": "Torre de Hanói: el número de jugada en binario",
+    "faq.0.q": "¿Qué es el sistema binario?",
+    "faq.0.a": "Escribir números con dos cifras, 0 y 1, donde cada posición vale el doble que su vecina de la derecha.",
+    "faq.1.q": "¿Cómo se lee un número binario?",
+    "faq.1.a": "Se suman las posiciones donde hay un uno: 1101 es 8 + 4 + 1 = 13.",
+    "source.label": "Wikipedia: Binary number"
+  },
+  "state-graph": {
+    "name": "Grafo de estados",
+    "aka": "un mapa de todas las posiciones de un problema",
+    "def": "Un grafo de estados es un mapa de todas las posiciones de un problema: un punto es una posición y una línea es un movimiento de una posición a otra. Resolver un rompecabezas es encontrar un camino en este mapa del inicio a la meta. Para la torre de Hanói de tres anillos el mapa tiene 27 puntos y 39 líneas.",
+    "more.label": "Torre de Hanói: el mapa de todas las posiciones",
+    "faq.0.q": "¿Qué es un grafo de estados?",
+    "faq.0.a": "Un mapa de todas las posiciones de un problema: un punto es una posición, una línea es un movimiento.",
+    "faq.1.q": "¿Para qué sirve un grafo de estados?",
+    "faq.1.a": "Una solución es un camino en él, y la solución más corta es el camino más corto.",
+    "source.label": "Wikipedia: State space (computer science)"
+  },
+  "graph-diameter": {
+    "name": "Diámetro de un grafo",
+    "aka": "cuántos movimientos bastan para cualquier posición",
+    "def": "El diámetro de un grafo es la mayor de las distancias más cortas entre dos de sus puntos. En un rompecabezas es el número de movimientos que basta para resolver la posición más enredada. Para la torre de Hanói de n anillos el diámetro es 2ⁿ − 1, para el cubo de Rubik es 20, y para la fila de cartas de People's Proof aún se busca.",
+    "more.label": "Bolas en un anillo: la disposición más enredada",
+    "also.0.label": "Torre de Hanói: diámetro 2ⁿ − 1",
+    "faq.0.q": "¿Qué es el diámetro de un grafo?",
+    "faq.0.a": "La mayor de las distancias más cortas entre dos puntos del grafo.",
+    "faq.1.q": "¿Qué significa el diámetro en un rompecabezas?",
+    "faq.1.a": "Cuántos movimientos bastan para resolver cualquier posición, incluso la más enredada.",
+    "source.label": "Wikipedia: Distance (graph theory)"
+  },
+  "sierpinski-triangle": {
+    "name": "Triángulo de Sierpiński",
+    "aka": "un triángulo hecho de triángulos",
+    "def": "El triángulo de Sierpiński es un fractal: de un triángulo se quita el triángulo central, se repite lo mismo en cada uno de los tres restantes, y así sin fin. El mapa de todas las posiciones de la torre de Hanói se le parece cada vez más al añadir anillos: cada esquina del mapa es el mismo mapa para una torre con un anillo menos.",
+    "more.label": "Torre de Hanói: el mapa de todas las posiciones",
+    "faq.0.q": "¿Qué es el triángulo de Sierpiński?",
+    "faq.0.a": "Un fractal: un triángulo sin el centro, y lo mismo en cada una de las tres partes, sin fin.",
+    "faq.1.q": "¿Qué tiene que ver con la torre de Hanói?",
+    "faq.1.a": "El mapa de todas las posiciones de la torre se parece a este triángulo al añadir anillos.",
+    "source.label": "Wikipedia: Sierpiński triangle"
+  },
+  "permutation-parity": {
+    "name": "Paridad de una permutación",
+    "aka": "si el número de inversiones es par o impar",
+    "def": "La paridad de una permutación indica si el número de inversiones de una fila es par o impar. Una inversión es un par en el que un número mayor va antes que uno menor: la fila 2 3 1 tiene dos. Intercambiar dos números siempre cambia la paridad, por eso el 15-puzzle con el 14 y el 15 intercambiados no se resuelve con movimientos normales.",
+    "more.label": "15-puzzle: por qué no se pueden intercambiar el 14 y el 15",
+    "faq.0.q": "¿Qué es la paridad de una permutación?",
+    "faq.0.a": "Si el número de pares en los que un número mayor va antes que uno menor es par o impar.",
+    "faq.1.q": "¿Qué cambia la paridad de una permutación?",
+    "faq.1.a": "Cualquier intercambio de dos elementos: la par se vuelve impar y al revés.",
+    "source.label": "Wikipedia: Parity of a permutation"
+  },
+  "gods-number": {
+    "name": "Número de Dios",
+    "aka": "cuántos movimientos necesita la posición más enredada",
+    "def": "El número de Dios es el mayor número de movimientos que necesita un rompecabezas con la solución más corta: basta para cualquier posición, y la más enredada necesita exactamente esos. En el 15-puzzle 4×4 son 80 movimientos de una ficha, en el 3×3 son 31 y en el cubo de Rubik 20. En el grafo de estados es su diámetro.",
+    "more.label": "15-puzzle: la posición más lejana, 80 movimientos",
+    "faq.0.q": "¿Qué es el número de Dios?",
+    "faq.0.a": "El mayor número de movimientos en la solución más corta de un rompecabezas: lo que necesita la posición más enredada.",
+    "faq.1.q": "¿Cuál es el número de Dios del 15-puzzle?",
+    "faq.1.a": "80 movimientos de una ficha en el tablero 4×4; exactamente 17 posiciones necesitan los 80.",
+    "source.label": "Wikipedia: 15 puzzle"
+  },
+  "exhaustive-search": {
+    "name": "Búsqueda exhaustiva",
+    "aka": "comprobar todas las opciones una tras otra",
+    "def": "La búsqueda exhaustiva encuentra una respuesta comprobando todas las opciones una tras otra, sin adivinar. La respuesta es exacta, pero las opciones pueden ser muchísimas: una fila de 15 cartas tiene 1,3 billones de ordenaciones. Por eso una búsqueda grande se divide en partes y se reparte entre distintos ordenadores o agentes de IA, y un programa comprueba cada parte.",
+    "more.label": "Para qué sirven los agentes de IA: un modelo de búsqueda con comprobación",
+    "faq.0.q": "¿Qué es la búsqueda exhaustiva?",
+    "faq.0.a": "Encontrar una respuesta comprobando todas las opciones una tras otra, sin adivinar.",
+    "faq.1.q": "¿Por qué dar una búsqueda grande a agentes de IA?",
+    "faq.1.a": "Se divide en partes, un programa comprueba cada parte y el agente puede calcular sin una persona, por ejemplo de noche.",
+    "source.label": "Wikipedia: Brute-force search"
   }
 }

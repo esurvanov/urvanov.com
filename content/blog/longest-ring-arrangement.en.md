@@ -1,7 +1,7 @@
 ---
 title: Which arrangement of balls on a ring takes longest to untangle: most likely the “mirror” — brute force, AI and the number-of-pairs conjecture
 date: 2026-10-22
-updated: 2026-11-07
+updated: 2026-12-15
 description: How many moves the most tangled arrangement of balls on a ring with a turn and a swap needs, and what the diameter of a Cayley graph is. How brute force, a neural network with beam search, a Kaggle competition and proofs converged on n(n−1)/2 — the CayleyPy RL paper (arXiv 2502.18663) explained with diagrams.
 tags: AI, research, neural networks, mathematics, Cayley graphs, pathfinding
 category: research
@@ -194,6 +194,8 @@ The arrangement that takes longest to untangle is most likely the “mirror” �
 
   After the paper, one of its authors, Grigorii Antiufeev, posted a proof that the mirror cannot be untangled faster than the number of pairs (<a href="https://arxiv.org/abs/2601.08715" target="_blank" rel="noopener">arXiv 2601.08715</a>, a 2026 preprint). One thing remains open: whether some arrangement sits even farther away.
   <b-callout icon="shield-check">**Caveat.** “Ceiling = number of pairs” is a conjecture: only the bounds are proven. The lower bound of exactly the number of pairs is a preprint not yet peer-reviewed.</b-callout>
+
+  A similar open question can be worked on right now: how many moves the most tangled row of cards needs. Join <a href="/peoples-proof/">People's Proof</a>, where people look for the answer together with their AI agents.
 </b-chapter>
 
 <b-chapter id="formal" icon="boxes-route" title="Formally: the same path in the paper's language">

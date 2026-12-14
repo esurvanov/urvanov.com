@@ -181,6 +181,21 @@ export const LABS = [
       ],
     },
   },
+  // Страница лежит в этом репозитории: public/fifteen/index.html
+  {
+    path: '/fifteen/',
+    title: 'Пятнашки онлайн',
+    titleEn: 'Fifteen puzzle online',
+    long: 'Пятнашки прямо в браузере. На доске 2×3 видно, где вы на карте всех 720 раскладок: карта распадается на две части, и ходом из одной в другую не попасть. На доске 4×4 — счёт беспорядков, по которому половину узнают без карты.',
+    longEn: 'A fifteen puzzle in the browser. On a 2×3 board you see where you are on the map of all 720 arrangements: the map falls into two parts, and no move leads from one to the other. On a 4×4 board, an inversion count tells the half without a map.',
+    source: {
+      ru: 'Почему чётность не меняется и что это значит — в статье блога',
+      en: 'Why the parity never changes and what it means: in the blog article',
+      links: [
+        { href: '/blog/fifteen-puzzle-14-15/', ru: 'Пятнашки: почему 14 и 15 не переставить', en: 'Fifteen puzzle: why 14 and 15 cannot be swapped' },
+      ],
+    },
+  },
   // Страница лежит в этом репозитории: public/hanoi/index.html
   {
     path: '/hanoi/',

@@ -94,7 +94,40 @@
       ],
       [
         "Idiomas",
-        "ruso e inglés"
+        "7, entre ellos español"
+      ]
+    ]
+  },
+  "fifteen": {
+    "name": "Rompecabezas del 15 en línea",
+    "tagline": "Modelo del 15: tablero 2×3 con el mapa de todas sus posiciones y tablero 4×4 con recuento de inversiones",
+    "description": "Rompecabezas del 15 en línea: mueve fichas y mira dónde estás en el mapa de las 720 posiciones de un tablero 2×3 y por qué 14 y 15 no se intercambian.",
+    "intro": [
+      "Mueve las fichas de un pequeño 15 de 2×3: pulsa una ficha junto a la casilla vacía y se desliza.",
+      "A la derecha está el mapa de las 720 posiciones, con un punto blanco para ti. El mapa se divide en dos partes de 360 y ningún movimiento lleva de una a otra. La segunda pestaña tiene un tablero 4×4 y un recuento de inversiones que indica la mitad sin mapa."
+    ],
+    "features": [
+      "Mapa de las 720 posiciones del tablero 2×3 y tu camino en él",
+      "Cuántos movimientos faltan para resolver",
+      "El botón «Sacar e intercambiar 1 y 2» te lleva a la otra parte del mapa",
+      "Pestaña 4×4: inversiones, fila de la casilla vacía y su suma"
+    ],
+    "facts": [
+      [
+        "Tableros",
+        "2×3 con mapa y 4×4"
+      ],
+      [
+        "Posiciones 2×3",
+        "720: dos partes de 360"
+      ],
+      [
+        "Formato",
+        "en el navegador, sin instalación"
+      ],
+      [
+        "Idiomas",
+        "7, entre ellos español"
       ]
     ]
   }

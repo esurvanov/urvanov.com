@@ -9,4 +9,4 @@
 .s-rich.bk .bk-art :is(.rv-del, .rv-add, .rv-q).sm { font-size: 11px; }
 /* wide: одна широкая схема без узкой версии — отступ сверху 8px и прокрутка вбок на любом экране */
 .s-rich.bk .bk-art.bk-art-wide, .s-rich.bk .bk-chapter > h2 + .bk-art.bk-art-wide { margin-top: 8px; }
-@media (max-width: 640px) { .s-rich.bk .bk-art.bk-art-wide { overflow-x: auto; padding: 14px; } }
+@media (max-width: 640px) { .s-rich.bk .bk-art.bk-art-wide { overflow-x: auto; padding: 14px; } .s-rich.bk .bk-art.bk-art-wide > svg { min-width: 600px; } }

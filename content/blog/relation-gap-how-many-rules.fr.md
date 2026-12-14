@@ -1,7 +1,7 @@
 ---
 title: Combien de règles faut-il à un jeu : le jeu « pas et montée » en demande deux, le comptable n'a besoin que d'une entrée — l'écart de relations
 date: 2026-11-02
-updated: 2026-11-18
+updated: 2026-12-15
 description: Comment compter honnêtement et vite les règles d'un jeu, et si les deux réponses peuvent différer. Lecture pas à pas de l'article de Bartholdi, Bridson, Mikhailov et Nicholson sur l'écart de relations (arXiv 2610.23637) : un jeu à deux mouvements où le joueur a besoin de deux règles et le comptable d'une seule entrée, avec schémas, formules et calculs.
 tags: recherche, mathématiques, théorie des groupes, topologie, IA en mathématiques
 category: research
@@ -239,6 +239,8 @@ Un jeu à deux mouvements, un pas et une montée, demande deux règles si on les
   <b-cap>Le fil du raisonnement : le jeu, un joueur à deux règles, un comptable à une entrée, l'écart « deux contre un ».</b-cap>
 
   <b-callout icon="shield-check">**Une réserve.** Le théorème A est démontré complètement et indépendamment d'OpenAI. Le corollaire B, un contre-exemple au problème D2 de Wall, s'appuie sur un preprint d'OpenAI du 6 octobre 2026, et les auteurs le qualifient eux-mêmes de conditionnel. L'article n'a pas encore été vérifié de manière indépendante.</b-callout>
+
+  Une question ouverte semblable peut être travaillée dès maintenant : combien de coups demande la rangée de cartes la plus emmêlée. Rejoignez <a href="/peoples-proof/#fr">People's Proof</a>, où la réponse se cherche avec ses agents d'IA.
 </b-chapter>
 
 <b-chapter id="formal" icon="boxes-route" title="Formellement : le même chemin dans le langage de l'article">

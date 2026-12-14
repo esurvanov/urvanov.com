@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Модель: агент перебирает расклады, программа проверяет</title>
+<meta name="description" content="Модель задачи для ИИ-агента: агент ищет путь для каждого расклада ряда карт, программа проверяет каждый путь. Ошибки агента ловит проверка, ответ не меняется.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0e0c;--deep:#171714;--ink:#f0ede3;--mut:#9a968a;--a:#8b9bff;--w:#e38b5f;--line:#2d2c27;--btn:#211f1b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif}
+.bar{background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.bar a{color:var(--mut);text-decoration:none;font-size:15px;display:inline-flex;gap:8px;align-items:center}
+.bar a:hover{color:var(--ink)}.bar a:focus{outline:none}.bar a:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+.embed .bar{display:none}
+.in{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,40px) max(5vw,16px)}
+.embed .in{padding:14px 16px}
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(16px,4vw,48px);align-items:start}
+@media(max-width:860px){.play{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(26px,3.2vw,40px);line-height:1.05;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+.embed h1{font-size:clamp(20px,2.6vw,28px)}
+.sub{color:var(--mut);font-size:15px;margin:0 0 10px}
+.lab{font-size:13px;color:var(--mut);margin:12px 0 4px;font-weight:600}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.card{width:clamp(34px,4.4vw,46px);height:clamp(46px,6vw,62px);border-radius:6px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:clamp(17px,2vw,22px);transition:transform .2s}
+.card.sw{background:var(--a)}
+.path{display:flex;gap:4px;flex-wrap:wrap;min-height:28px;font-size:13px;font-weight:700}
+.path span{padding:3px 7px;border-radius:4px;background:var(--btn);color:var(--mut)}
+.path span.on{background:var(--a);color:var(--bg)}
+.path span.badm{background:var(--w);color:var(--bg)}
+.msg{min-height:26px;font-weight:700;font-size:15px;margin-top:8px}
+.ok{color:var(--a)}.bad{color:var(--w)}
+.res{display:flex;gap:clamp(14px,3vw,32px);align-items:flex-start;flex-wrap:wrap;margin-top:10px}
+.res div{font-size:14px;color:var(--mut);max-width:150px;line-height:1.25}
+.num{display:block;font-size:clamp(30px,4.2vw,48px);line-height:1;font-weight:800;letter-spacing:-.02em;color:var(--ink);margin-bottom:4px}
+.res .r .num{color:var(--w)}.res .d .num{color:var(--a)}
+.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+button{font:inherit;color:var(--ink);background:var(--btn);border:0;border-radius:4px;min-height:44px;padding:0 14px;cursor:pointer;font-weight:600;display:inline-flex;gap:8px;align-items:center}
+button:hover{background:#2d2c27}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.act .go{background:var(--ink);color:var(--bg)}
+.act .go:hover{background:#fff}
+.seg{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.seg>span{font-size:14px;color:var(--mut);margin-right:4px}
+.seg button{padding:0 12px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.gridw{border-radius:6px;background:var(--bg);padding:12px}
+canvas{display:block;width:100%;height:auto;cursor:pointer}
+.leg{display:flex;gap:14px;align-items:center;justify-content:center;font-size:13.5px;color:var(--mut);margin-top:8px;flex-wrap:wrap}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.done{margin-top:10px;font-size:15px;color:var(--ink);min-height:48px}
+.done b{color:var(--a)}
+/* Встроено в статью: заголовок и пояснение уже есть в тексте статьи, остаётся сама модель */
+.embed h1,.embed .sub{display:none}
+.embed .lab{margin-top:6px}
+.embed .num{font-size:28px}
+.embed .res{gap:14px;margin-top:4px}
+.embed .res div{max-width:130px;font-size:12.5px}
+.embed .act{margin-top:8px}
+.embed .play{gap:20px}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:clamp(16px,3vw,28px)}
+.foot a{color:var(--ink);background:var(--btn);border-radius:4px;padding:10px 14px;text-decoration:none;font-weight:600;font-size:15px}
+.foot a:hover{background:#2d2c27}
+.foot a b{color:var(--a)}
+</style>
+</head>
+<body>
+<header class="bar"><a id="t-back" href="/ru/materials/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span id="t-backt">Материалы</span></a></header>
+<main class="in">
+  <div class="play">
+    <div>
+      <h1 id="t-title">Агент ищет, программа проверяет</h1>
+      <p class="sub" id="t-sub"></p>
+      <div class="lab" id="t-cur"></div>
+      <div class="row" id="cards"></div>
+      <div class="lab" id="t-pathl"></div>
+      <div class="path" id="path"></div>
+      <div class="msg" id="msg"></div>
+      <div class="res">
+        <div><b class="num" id="cnt">0</b><span id="t-cnt"></span></div>
+        <div class="r"><b class="num" id="rej">0</b><span id="t-rej"></span></div>
+        <div class="d"><b class="num" id="far">0</b><span id="t-far"></span></div>
+      </div>
+      <div class="act">
+        <button class="go" id="run"></button>
+        <button id="step"></button>
+        <button id="reset"></button>
+      </div>
+      <div class="act">
+        <div class="seg" id="nseg"><span id="t-n"></span></div>
+      </div>
+      <div class="act">
+        <div class="seg" id="eseg"><span id="t-e"></span></div>
+      </div>
+    </div>
+    <div>
+      <div class="gridw"><canvas id="grid" width="760" height="300"></canvas></div>
+      <div class="leg">
+        <span><i style="background:#3a3832"></i><span id="t-l0"></span></span>
+        <span><i style="background:var(--a)"></i><span id="t-l1"></span></span>
+        <span><i style="background:var(--w)"></i><span id="t-l2"></span></span>
+        <span><i style="background:var(--ink)"></i><span id="t-l3"></span></span>
+      </div>
+      <div class="done" id="done"></div>
+    </div>
+  </div>
+  <nav class="foot">
+    <a id="t-art" href="/ru/blog/what-to-give-ai-agent/"></a>
+    <a id="t-pp" href="/peoples-proof/#ru"></a>
+  </nav>
+</main>
+<script>
+(function(){
+var q=new URLSearchParams(location.search),LS=['ru','en','es','fr','ka','th','vi'],L=q.get('lang');if(LS.indexOf(L)<0){L=(navigator.language||'').slice(0,2).toLowerCase();if(LS.indexOf(L)<0)L='en'}var en=L!=='ru';
+function pl(k,a,b,c){var x=k%10,y=k%100;return k+' '+(x===1&&y!==11?a:x>=2&&x<=4&&(y<12||y>14)?b:c)}
+var D={en:{doc:'Model: an agent searches card arrangements, a program checks',first:function(k){return 'starts with '+k},
+ back:'Materials',backH:'/materials/',title:'The agent searches, a program checks',
+ sub:'A row of cards and three moves. For every arrangement the agent proposes a way to sort the row; the checking program replays the moves and accepts the result only if the row ends up 1, 2, 3… In this model a simple program plays the agent and, if you ask it to, makes mistakes on purpose.',
+ cur:'Arrangement being checked',pathl:'Moves the agent proposed',
+ mv:['swap 1–2','pairs from 1st','pairs from 2nd'],
+ cnt:'arrangements checked',rej:'rejected by the check and redone',far:'moves for the most tangled so far',
+ run:'Run the agent',pause:'Pause',step:'One arrangement slowly',reset:'Start over',n:'Cards',e:'The agent errs',
+ ev:['never','1 in 10','1 in 3'],
+ l0:'not checked yet',l1:'accepted',l2:'rejected, redone',l3:'most tangled',
+ ok:function(k){return 'Accepted: the row is sorted in '+k+(k===1?' move':' moves')},bad:'Rejected: the row is not sorted. The agent redoes it',
+ done:function(N,n,d,r){return 'All '+N+' arrangements of '+n+' cards are checked: the most tangled one needs <b>'+d+(d===1?' move':' moves')+'</b>. '+(r?'The check caught '+r+(r===1?' mistake':' mistakes')+', and the answer did not change. ':'')+'In the real task it is the same, only 15 cards already have 1.3 trillion arrangements.'},
+ pick:'Click any square to check that arrangement slowly.',
+ art:'Which tasks to give an AI agent',artH:'/blog/what-to-give-ai-agent/',pp:"The real task with no answer yet: <b>People's Proof</b>",ppH:'/peoples-proof/'
+},ru:{first:function(k){return 'первая карта '+k},
+ back:'Материалы',backH:'/ru/materials/',title:'Агент ищет, программа проверяет',
+ sub:'Ряд карт и три хода. Для каждого расклада агент предлагает, как собрать ряд; программа проверки повторяет его ходы и принимает результат, только если ряд стал 1, 2, 3… В модели агента изображает простая программа и, если попросить, нарочно ошибается.',
+ cur:'Расклад на проверке',pathl:'Ходы, которые предложил агент',
+ mv:['обмен 1–2','пары с 1-й','пары со 2-й'],
+ cnt:'раскладов проверено',rej:'отклонено проверкой и переделано',far:'ходов у самого запутанного пока',
+ run:'Запустить агента',pause:'Пауза',step:'Один расклад медленно',reset:'Сначала',n:'Карт',e:'Агент ошибается',
+ ev:['никогда','1 раз из 10','1 раз из 3'],
+ l0:'ещё не проверен',l1:'принят',l2:'отклонён, переделан',l3:'самый запутанный',
+ ok:function(k){return 'Принято: ряд собран за '+pl(k,'ход','хода','ходов')},bad:'Отклонено: ряд не собран. Агент переделывает',
+ done:function(N,n,d,r){return 'Все '+N+' раскладов '+n+' карт проверены: самому запутанному нужно <b>'+pl(d,'ход','хода','ходов')+'</b>. '+(r?'Проверка поймала '+pl(r,'ошибку','ошибки','ошибок')+' агента, ответ от этого не изменился. ':'')+'В настоящей задаче так же, только у 15 карт уже 1,3 триллиона раскладов.'},
+ pick:'Нажмите на любой квадрат, чтобы медленно проверить этот расклад.',
+ art:'Какие задачи давать ИИ-агенту',artH:'/ru/blog/what-to-give-ai-agent/',pp:"Настоящая задача без ответа: <b>People's Proof</b>",ppH:'/peoples-proof/#ru'
+}
+,es:{back:'Materiales',doc:'Modelo: un agente busca órdenes de cartas, un programa comprueba',title:'El agente busca, un programa comprueba',
+ sub:'Una fila de cartas y tres movimientos. Para cada orden el agente propone cómo ordenar la fila; el programa de comprobación repite sus movimientos y acepta el resultado solo si la fila queda 1, 2, 3… En este modelo el agente es un programa sencillo que, si se lo pides, se equivoca a propósito.',
+ cur:'Orden en comprobación',pathl:'Movimientos que propuso el agente',mv:['cambiar 1–2','pares desde la 1.ª','pares desde la 2.ª'],
+ cnt:'órdenes comprobados',rej:'rechazados por la comprobación y rehechos',far:'movimientos del más enredado hasta ahora',
+ run:'Lanzar el agente',pause:'Pausa',step:'Un orden despacio',reset:'Empezar de nuevo',n:'Cartas',e:'El agente se equivoca',ev:['nunca','1 de cada 10','1 de cada 3'],
+ l0:'aún sin comprobar',l1:'aceptado',l2:'rechazado, rehecho',l3:'el más enredado',
+ ok:function(k){return 'Aceptado: la fila queda ordenada en '+k+(k===1?' movimiento':' movimientos')},bad:'Rechazado: la fila no está ordenada. El agente lo rehace',
+ done:function(N,n,d,r){return 'Los '+N+' órdenes de '+n+' cartas están comprobados: el más enredado necesita <b>'+d+(d===1?' movimiento':' movimientos')+'</b>. '+(r?'La comprobación detectó '+r+(r===1?' error':' errores')+' y la respuesta no cambió. ':'')+'En la tarea real es igual, solo que 15 cartas ya tienen 1,3 billones de órdenes.'},
+ pick:'Pulsa cualquier cuadrado para comprobar ese orden despacio.',first:function(k){return 'empieza por '+k},art:'Para qué sirven los agentes de IA',pp:"La tarea real, aún sin respuesta: <b>People's Proof</b>"}
+,fr:{back:'Ressources',doc:'Modèle : un agent cherche des ordres de cartes, un programme vérifie',title:'L’agent cherche, un programme vérifie',
+ sub:'Une rangée de cartes et trois coups. Pour chaque ordre, l’agent propose comment trier la rangée ; le programme de vérification rejoue ses coups et n’accepte le résultat que si la rangée devient 1, 2, 3… Dans ce modèle, l’agent est un simple programme qui, si vous le demandez, se trompe exprès.',
+ cur:'Ordre en cours de vérification',pathl:'Coups proposés par l’agent',mv:['échange 1–2','paires dès la 1re','paires dès la 2e'],
+ cnt:'ordres vérifiés',rej:'rejetés par la vérification et refaits',far:'coups pour le plus embrouillé jusqu’ici',
+ run:'Lancer l’agent',pause:'Pause',step:'Un ordre lentement',reset:'Recommencer',n:'Cartes',e:'L’agent se trompe',ev:['jamais','1 fois sur 10','1 fois sur 3'],
+ l0:'pas encore vérifié',l1:'accepté',l2:'rejeté, refait',l3:'le plus embrouillé',
+ ok:function(k){return 'Accepté : la rangée est triée en '+k+(k===1?' coup':' coups')},bad:'Rejeté : la rangée n’est pas triée. L’agent recommence',
+ done:function(N,n,d,r){return 'Les '+N+' ordres de '+n+' cartes sont vérifiés : le plus embrouillé demande <b>'+d+(d===1?' coup':' coups')+'</b>. '+(r?'La vérification a attrapé '+r+(r===1?' erreur':' erreurs')+', et la réponse n’a pas changé. ':'')+'Dans la vraie tâche c’est pareil, sauf que 15 cartes ont déjà 1 300 milliards d’ordres.'},
+ pick:'Cliquez sur un carré pour vérifier cet ordre lentement.',first:function(k){return 'commence par '+k},art:'À quoi servent les agents IA',pp:"La vraie tâche, encore sans réponse : <b>People's Proof</b>"}
+,vi:{back:'Tài liệu',doc:'Mô hình: tác nhân tìm cách xếp thẻ, chương trình kiểm tra',title:'Tác nhân tìm, chương trình kiểm tra',
+ sub:'Một hàng thẻ và ba nước đi. Với mỗi cách xếp, tác nhân đề xuất cách sắp lại hàng; chương trình kiểm tra lặp lại các nước đó và chỉ chấp nhận nếu hàng thành 1, 2, 3… Trong mô hình này, tác nhân là một chương trình đơn giản và nếu bạn muốn, nó sẽ cố tình mắc lỗi.',
+ cur:'Cách xếp đang kiểm tra',pathl:'Các nước tác nhân đề xuất',mv:['đổi 1–2','cặp từ thẻ 1','cặp từ thẻ 2'],
+ cnt:'cách xếp đã kiểm tra',rej:'bị kiểm tra từ chối và làm lại',far:'nước cho cách xếp rối nhất đến giờ',
+ run:'Chạy tác nhân',pause:'Tạm dừng',step:'Một cách xếp, chậm',reset:'Làm lại từ đầu',n:'Số thẻ',e:'Tác nhân mắc lỗi',ev:['không bao giờ','1 lần trong 10','1 lần trong 3'],
+ l0:'chưa kiểm tra',l1:'được chấp nhận',l2:'bị từ chối, làm lại',l3:'rối nhất',
+ ok:function(k){return 'Chấp nhận: hàng đã xếp xong sau '+k+' nước'},bad:'Từ chối: hàng chưa được xếp. Tác nhân làm lại',
+ done:function(N,n,d,r){return 'Đã kiểm tra cả '+N+' cách xếp của '+n+' thẻ: cách rối nhất cần <b>'+d+' nước</b>. '+(r?'Bước kiểm tra đã bắt được '+r+' lỗi, và đáp án không đổi. ':'')+'Bài toán thật cũng vậy, chỉ là 15 thẻ đã có 1,3 nghìn tỷ cách xếp.'},
+ pick:'Bấm vào ô vuông bất kỳ để kiểm tra chậm cách xếp đó.',first:function(k){return 'thẻ đầu là '+k},art:'Tác nhân AI dùng để làm gì',pp:"Bài toán thật chưa có lời giải: <b>People's Proof</b>"}
+,th:{back:'สื่อ',doc:'โมเดล: เอเจนต์ค้นหาการจัดเรียงไพ่ โปรแกรมตรวจสอบ',title:'เอเจนต์ค้นหา โปรแกรมตรวจสอบ',
+ sub:'ไพ่หนึ่งแถวกับการเดินสามแบบ สำหรับทุกการจัดเรียง เอเจนต์เสนอวิธีเรียงแถว โปรแกรมตรวจสอบจะทำตามการเดินนั้นซ้ำ และยอมรับผลก็ต่อเมื่อแถวกลายเป็น 1, 2, 3… ในโมเดลนี้ เอเจนต์คือโปรแกรมง่าย ๆ ที่จงใจทำผิดได้ถ้าคุณสั่ง',
+ cur:'การจัดเรียงที่กำลังตรวจ',pathl:'การเดินที่เอเจนต์เสนอ',mv:['สลับ 1–2','คู่จากใบที่ 1','คู่จากใบที่ 2'],
+ cnt:'การจัดเรียงที่ตรวจแล้ว',rej:'ถูกการตรวจปฏิเสธและทำใหม่',far:'จำนวนการเดินของแบบที่ยุ่งที่สุดตอนนี้',
+ run:'เริ่มเอเจนต์',pause:'หยุดชั่วคราว',step:'ตรวจหนึ่งแบบช้า ๆ',reset:'เริ่มใหม่',n:'จำนวนไพ่',e:'เอเจนต์ทำผิด',ev:['ไม่เคย','1 ใน 10 ครั้ง','1 ใน 3 ครั้ง'],
+ l0:'ยังไม่ได้ตรวจ',l1:'ยอมรับ',l2:'ปฏิเสธ ทำใหม่',l3:'ยุ่งที่สุด',
+ ok:function(k){return 'ยอมรับ: แถวเรียงเสร็จใน '+k+' การเดิน'},bad:'ปฏิเสธ: แถวยังไม่เรียง เอเจนต์ทำใหม่',
+ done:function(N,n,d,r){return 'ตรวจครบทั้ง '+N+' การจัดเรียงของไพ่ '+n+' ใบ: แบบที่ยุ่งที่สุดต้องเดิน <b>'+d+' ครั้ง</b> '+(r?'การตรวจจับข้อผิดพลาดได้ '+r+' ครั้ง และคำตอบไม่เปลี่ยน ':'')+'งานจริงก็เหมือนกัน เพียงแต่ไพ่ 15 ใบมีการจัดเรียงถึง 1.3 ล้านล้านแบบ'},
+ pick:'คลิกช่องสี่เหลี่ยมใดก็ได้เพื่อตรวจการจัดเรียงนั้นช้า ๆ',first:function(k){return 'ใบแรกคือ '+k},art:'เอเจนต์ AI มีไว้ทำอะไร',pp:"งานจริงที่ยังไม่มีคำตอบ: <b>People's Proof</b>"}
+,ka:{back:'მასალები',doc:'მოდელი: აგენტი ეძებს ბარათების განლაგებებს, პროგრამა ამოწმებს',title:'აგენტი ეძებს, პროგრამა ამოწმებს',
+ sub:'ბარათების რიგი და სამი სვლა. ყოველი განლაგებისთვის აგენტი გვთავაზობს, როგორ დალაგდეს რიგი; შემმოწმებელი პროგრამა იმეორებს მის სვლებს და შედეგს მხოლოდ მაშინ იღებს, თუ რიგი გახდა 1, 2, 3… ამ მოდელში აგენტს მარტივი პროგრამა თამაშობს და, თუ სთხოვთ, განზრახ ცდება.',
+ cur:'შესამოწმებელი განლაგება',pathl:'აგენტის შემოთავაზებული სვლები',mv:['გაცვლა 1–2','წყვილები 1-დან','წყვილები 2-დან'],
+ cnt:'შემოწმებული განლაგება',rej:'შემოწმებამ უარყო და გადაკეთდა',far:'სვლა ყველაზე არეულისთვის ჯერჯერობით',
+ run:'აგენტის გაშვება',pause:'პაუზა',step:'ერთი განლაგება ნელა',reset:'თავიდან',n:'ბარათები',e:'აგენტი ცდება',ev:['არასოდეს','10-დან 1-ხელ','3-დან 1-ხელ'],
+ l0:'ჯერ არ შემოწმებულა',l1:'მიღებულია',l2:'უარყოფილია, გადაკეთდა',l3:'ყველაზე არეული',
+ ok:function(k){return 'მიღებულია: რიგი დალაგდა '+k+' სვლით'},bad:'უარყოფილია: რიგი არ დალაგდა. აგენტი თავიდან აკეთებს',
+ done:function(N,n,d,r){return n+' ბარათის ყველა '+N+' განლაგება შემოწმებულია: ყველაზე არეულს სჭირდება <b>'+d+' სვლა</b>. '+(r?'შემოწმებამ დაიჭირა '+r+' შეცდომა და პასუხი არ შეცვლილა. ':'')+'ნამდვილ ამოცანაშიც ასეა, ოღონდ 15 ბარათს უკვე 1,3 ტრილიონი განლაგება აქვს.'},
+ pick:'დააჭირეთ ნებისმიერ კვადრატს, რომ ეს განლაგება ნელა შეამოწმოთ.',first:function(k){return 'პირველი ბარათი: '+k},art:'რისთვის არის საჭირო AI აგენტები',pp:"ნამდვილი ამოცანა, რომელსაც პასუხი ჯერ არ აქვს: <b>People's Proof</b>"}};
+var T=D[L];for(var k in D.en)if(!(k in T))T[k]=D.en[k];
+var P=L==='en'?'':'/'+L;T.backH=P+'/materials/';T.artH=P+'/blog/what-to-give-ai-agent/';T.ppH=L==='ru'?'/peoples-proof/#ru':'/peoples-proof/';
+document.documentElement.lang=L;if(L!=='ru')document.title=T.doc;
+window.addEventListener('pageshow',function(){var a=document.activeElement;if(a&&a.id==='t-back')a.blur()});
+function $(i){return document.getElementById(i)}
+['title','sub','cur','pathl','cnt','rej','far','step','reset','n','e','l0','l1','l2','l3','art'].forEach(function(k){$('t-'+k)?$('t-'+k).textContent=T[k]:0});
+$('t-backt').textContent=T.back;$('t-back').href=T.backH;$('step').textContent=T.step;$('reset').textContent=T.reset;
+$('t-art').href=T.artH;$('t-pp').innerHTML=T.pp;$('t-pp').href=T.ppH;
+if(window.self!==window.top){document.body.className='embed';$('t-art').style.display='none'}
+var css=getComputedStyle(document.documentElement);function cv(v){return css.getPropertyValue(v).trim()}
+var A=cv('--a'),W=cv('--w'),INK=cv('--ink');
+
+// Три хода ряда карт: обмен первых двух; обмен пар 1–2, 3–4…; обмен пар 2–3, 4–5…
+function app(p,m){var s=p.slice();if(m===0){s[0]=p[1];s[1]=p[0];return s}for(var i=m===1?0:1;i+1<s.length;i+=2){s[i]=p[i+1];s[i+1]=p[i]}return s}
+var n=+(q.get('n')||5);if(!(n>=4&&n<=7))n=5;
+var errP=[0,.1,1/3],err=1;
+var perms,idx,dist,par,acc,rj,cur,pos,rejected,far,running=false,anim=null,N;
+function build(){
+  // все расклады по частям: часть k — расклады с картой k+1 на первом месте
+  perms=[];(function rec(pre,rest){if(!rest.length){perms.push(pre);return}rest.forEach(function(x,i){rec(pre.concat([x]),rest.slice(0,i).concat(rest.slice(i+1)))})})([],Array.from({length:n},function(_,i){return i+1}));
+  N=perms.length;idx={};perms.forEach(function(p,i){idx[p.join(',')]=i});
+  // кратчайший путь от каждого расклада до 1, 2, 3…: обход в ширину от собранного ряда
+  dist=new Int16Array(N).fill(-1);par=new Int8Array(N).fill(-1);
+  var goal=idx[perms[0].join(',')],qq=[goal];dist[goal]=0;
+  for(var h=0;h<qq.length;h++){var u=qq[h];for(var m=0;m<3;m++){var v=idx[app(perms[u],m).join(',')];if(dist[v]<0){dist[v]=dist[u]+1;par[v]=m;qq.push(v)}}}
+}
+function proposal(i){var p=perms[i],out=[];while(dist[idx[p.join(',')]]>0){var m=par[idx[p.join(',')]];out.push(m);p=app(p,m)}return out}
+function check(i,moves){var p=perms[i];moves.forEach(function(m){p=app(p,m)});return p.every(function(x,k){return x===k+1})}
+// агент: предлагает кратчайший путь; иногда портит один ход
+function agent(i){var mv=proposal(i),bad=-1;if(mv.length&&Math.random()<errP[err]){bad=Math.floor(Math.random()*mv.length);mv[bad]=(mv[bad]+1+Math.floor(Math.random()*2))%3}return{mv:mv,bad:bad}}
+// одна проверка: агент предлагает, программа принимает или отклоняет, отклонённое агент переделывает
+function work(i){var r;for(var t=0;t<50;t++){r=agent(i);if(check(i,r.mv))break;rejected++;rj[i]=1}accept(i,r.mv.length);return r}
+function accept(i,len){if(!acc[i]){acc[i]=1;pos++}far=Math.max(far,len)}
+function nextTodo(){while(cur<N&&acc[cur])cur++;return cur<N?cur:-1}
+function start(){stop();build();acc=new Uint8Array(N);rj=new Uint8Array(N);rejected=0;far=0;pos=0;cur=0;drawCards(perms[N-1],-1);$('path').innerHTML='';msg(T.pick,'');stats();draw()}
+function stats(){$('cnt').textContent=pos;$('rej').textContent=rejected;$('far').textContent=far;
+  $('done').innerHTML=pos>=N?T.done(N,n,far,rejected):'';}
+function msg(t,c){$('msg').textContent=t;$('msg').className='msg '+(c||'')}
+function drawCards(p,hi){var h='';p.forEach(function(x,k){h+='<div class="card'+(hi>=0&&swapped(hi,k)?' sw':'')+'">'+x+'</div>'});$('cards').innerHTML=h}
+function swapped(m,k){if(m===0)return k<2;if(m===1)return k<n-n%2;return k>=1&&k<1+2*Math.floor((n-1)/2)}
+function drawPath(mv,on,bad){$('path').innerHTML=mv.map(function(m,k){return '<span class="'+(k===bad&&on>=k?'badm':k<=on?'on':'')+'">'+T.mv[m]+'</span>'}).join('')}
+// сетка: столбец — часть (какая карта первая), квадрат — расклад
+var cv2=$('grid'),ctx=cv2.getContext('2d'),G;
+function layout(){var per=N/n,ppr=n<=5?n:Math.ceil(n/2),cols=Math.ceil(Math.sqrt(per)),rows=Math.ceil(per/cols),gap=14,cw=(760-gap*(ppr-1))/ppr,s=cw/cols,bh=26+rows*s,H=Math.ceil(Math.ceil(n/ppr)*(bh+gap));if(cv2.height!==H)cv2.height=H;G={per:per,ppr:ppr,cols:cols,rows:rows,s:s,cw:cw,gap:gap,bh:bh,H:H}}
+function org(part){return[(part%G.ppr)*(G.cw+G.gap),Math.floor(part/G.ppr)*(G.bh+G.gap)]}
+function cell(i){var part=Math.floor(i/G.per),j=i%G.per,o=org(part);return[o[0]+(j%G.cols)*G.s,o[1]+24+Math.floor(j/G.cols)*G.s]}
+function draw(){layout();ctx.clearRect(0,0,760,G.H);ctx.font='700 15px Manrope,sans-serif';ctx.textAlign='center';
+  for(var k=0;k<n;k++){var o=org(k);ctx.fillStyle=cv('--mut');ctx.fillText(T.first(k+1),o[0]+G.cols*G.s/2,o[1]+15)}
+  var done=pos>=N;
+  for(var i=0;i<N;i++){var c=cell(i);ctx.fillStyle=done&&dist[i]===far?INK:rj[i]?W:acc[i]?A:'#3a3832';var pad=G.s>8?1.2:.4;ctx.fillRect(c[0]+pad,c[1]+pad,G.s-2*pad,G.s-2*pad)}}
+function tick(){if(!running)return;var b=Math.max(1,Math.ceil(N/240)),last=null;for(var k=0;k<b;k++){var i=nextTodo();if(i<0)break;last=i;var r=work(i)}
+  if(last!=null){drawCards(perms[last],-1);drawPath(r.mv,r.mv.length,-1);msg(T.ok(r.mv.length),'ok')}
+  stats();draw();if(pos>=N){stop();return}requestAnimationFrame(tick)}
+function stop(){running=false;$('run').textContent=T.run;if(anim){clearTimeout(anim);anim=null}}
+$('run').onclick=function(){if(running){stop();return}if(pos>=N)start();running=true;$('run').textContent=T.pause;tick()};
+// медленная проверка одного расклада: ходы применяются по одному
+function slow(i){stop();var r=agent(i),p=perms[i],k=-1;drawCards(p,-1);drawPath(r.mv,-1,r.bad);msg('','');
+  (function next(){k++;if(k<r.mv.length){p=app(p,r.mv[k]);drawCards(p,r.mv[k]);drawPath(r.mv,k,r.bad);anim=setTimeout(next,420);return}
+    anim=null;if(check(i,r.mv)){accept(i,r.mv.length);msg(T.ok(r.mv.length),'ok')}
+    else{rejected++;rj[i]=1;msg(T.bad,'bad')}stats();draw()})()}
+$('step').onclick=function(){if(pos>=N)start();slow(nextTodo())};
+cv2.onclick=function(e){var b=cv2.getBoundingClientRect(),x=(e.clientX-b.left)*760/b.width,y=(e.clientY-b.top)*G.H/b.height;
+  var cx=Math.floor(x/(G.cw+G.gap)),cy=Math.floor(y/(G.bh+G.gap)),part=cy*G.ppr+cx,xx=x-cx*(G.cw+G.gap),yy=y-cy*(G.bh+G.gap)-24,j=Math.floor(yy/G.s)*G.cols+Math.floor(xx/G.s);
+  if(cx>=G.ppr||part<0||part>=n||xx>G.cols*G.s||yy<0||j<0||j>=G.per)return;slow(part*G.per+j)};
+$('reset').onclick=start;
+function seg(id,vals,cur,lab,on){var s=$(id);vals.forEach(function(v,k){var b=document.createElement('button');b.textContent=lab(v,k);b.setAttribute('aria-pressed',k===cur);b.onclick=function(){[].forEach.call(s.querySelectorAll('button'),function(c,j){c.setAttribute('aria-pressed',j===k)});on(v,k)};s.appendChild(b)})}
+seg('nseg',[4,5,6,7],n-4,function(v){return v},function(v){n=v;start()});
+seg('eseg',T.ev,err,function(v){return v},function(v,k){err=k});
+start();
+// ?run=1 — запустить агента сразу (для ссылки «посмотреть, как работает»)
+if(q.get('run'))$('run').onclick();
+})();
+</script>
+</body>
+</html>

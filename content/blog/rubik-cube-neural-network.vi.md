@@ -1,7 +1,7 @@
 ---
 title: AI giải Rubik vượt hơn 1.000 đội ở 4×4×4 và 5×5×5: học từ các lần xáo trộn, tìm kiếm bằng mặt trận rộng và giữ lời giải ngắn nhất của nhiều mạng
 date: 2026-10-22
-updated: 2026-11-18
+updated: 2026-12-15
 description: Mạng nơ-ron CayleyPy giải Rubik bằng ít nước đi nhất như thế nào: khối Rubik có bao nhiêu tổ hợp, vì sao vét cạn là bất khả, la bàn học từ các lần xáo trộn ngẫu nhiên ra sao, và vì sao mặt trận tìm kiếm rộng cùng một đội mạng lại quan trọng. Kết quả trên 3×3×3, 4×4×4 và 5×5×5, giải thích bằng sơ đồ bài báo arXiv 2502.13266.
 tags: AI, nghiên cứu, mạng nơ-ron, Rubik, AI giải Rubik, tìm đường
 category: research
@@ -257,6 +257,8 @@ AI giải Rubik hoạt động qua ba bước: mạng nơ-ron học từ các l�
     <node t="Đội">ngắn nhất trong các đáp án</node>
   </b-step-chain>
   <b-callout icon="shield-check">**Lưu ý.** Đường đi ngắn nhất của các khối lớn chưa biết, nên bộ giải được so sánh với các lời giải tốt nhất đã biết, không phải với mức tối ưu.</b-callout>
+
+  Một câu hỏi mở tương tự có thể giải ngay bây giờ: hàng bài rối nhất cần bao nhiêu nước đi. Hãy tham gia <a href="/peoples-proof/#vi">People's Proof</a>, nơi mọi người tìm câu trả lời cùng các tác tử AI của mình.
 </b-chapter>
 
 <b-chapter id="formal" icon="boxes-route" title="Dạng hình thức: cùng con đường bằng ngôn ngữ của bài báo">

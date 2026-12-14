@@ -1,7 +1,7 @@
 ---
 title: Qué disposición de bolas en un anillo tarda más en desenredarse: probablemente el «espejo» — fuerza bruta, IA y la conjetura del número de pares
 date: 2026-10-22
-updated: 2026-11-08
+updated: 2026-12-15
 description: Cuántos movimientos necesita la disposición más enredada de bolas en un anillo con giro e intercambio, y qué es el diámetro de un grafo de Cayley. Cómo la fuerza bruta, una red neuronal con beam search, una competición de Kaggle y las demostraciones convergieron en n(n−1)/2: el artículo CayleyPy RL (arXiv 2502.18663) explicado con diagramas.
 tags: IA, investigación, redes neuronales, matemáticas, grafos de Cayley, búsqueda de caminos
 category: research
@@ -194,6 +194,8 @@ La disposición que más tarda en desenredarse es, muy probablemente, el «espej
 
   Tras el artículo, uno de sus autores, Grigorii Antiufeev, publicó una demostración de que el espejo no se puede desenredar más rápido que el número de pares (<a href="https://arxiv.org/abs/2601.08715" target="_blank" rel="noopener">arXiv 2601.08715</a>, un preprint de 2026). Queda abierto un punto: si alguna disposición está aún más lejos.
   <b-callout icon="shield-check">**Advertencia.** «Techo = número de pares» es una conjetura: solo están demostradas las cotas. La cota inferior de exactamente el número de pares es un preprint que aún no ha pasado revisión por pares.</b-callout>
+
+  Una pregunta abierta parecida se puede trabajar ahora mismo: cuántos movimientos necesita la fila de cartas más enredada. Únete a <a href="/peoples-proof/#es">People's Proof</a>, donde la respuesta se busca junto con agentes de IA.
 </b-chapter>
 
 <b-chapter id="formal" icon="boxes-route" title="Formalmente: el mismo camino en el lenguaje del artículo">

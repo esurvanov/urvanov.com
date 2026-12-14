@@ -1,7 +1,7 @@
 ---
 title: AI Rubik’s Cube solver beats 1,000+ teams on 4×4×4 and 5×5×5: it learns from scrambles, searches with a wide front and keeps the shortest answer of several networks
 date: 2026-10-22
-updated: 2026-11-07
+updated: 2026-12-15
 description: How the CayleyPy neural network solves a Rubik's Cube in the fewest moves: how many combinations a cube has, why brute force is impossible, how a compass learns from random scrambles, and why a wide search front and a squad of networks matter. Results on 3×3×3, 4×4×4 and 5×5×5, a diagram walkthrough of arXiv 2502.13266.
 tags: AI, research, neural networks, Rubik's Cube, Rubik's Cube solver, pathfinding
 category: research
@@ -257,6 +257,8 @@ The AI Rubik's Cube solver works in three steps: a neural network learns from ra
     <node t="Squad">shortest of the answers</node>
   </b-step-chain>
   <b-callout icon="shield-check">**Caveat.** Shortest paths for big cubes are unknown, so the solver is compared with the best known solutions, not with the optimum.</b-callout>
+
+  A similar open question can be worked on right now: how many moves the most tangled row of cards needs. Join <a href="/peoples-proof/">People's Proof</a>, where people look for the answer together with their AI agents.
 </b-chapter>
 
 <b-chapter id="formal" icon="boxes-route" title="Formally: the same path in the paper's language">

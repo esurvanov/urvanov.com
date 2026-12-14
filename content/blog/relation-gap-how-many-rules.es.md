@@ -1,7 +1,7 @@
 ---
 title: Cuántas reglas necesita un juego: dos para el jugador y una anotación para el contable, la brecha de relaciones
 date: 2026-11-02
-updated: 2026-11-18
+updated: 2026-12-15
 description: Cómo contar con honestidad y con rapidez las reglas de un juego, y si las dos respuestas pueden diferir. Recorrido por el artículo de Bartholdi, Bridson, Mikhailov y Nicholson sobre la brecha de relaciones (arXiv 2610.23637): un juego con dos movimientos donde el jugador necesita dos reglas y el contable una anotación, con diagramas, fórmulas y cálculos.
 tags: investigación, matemáticas, teoría de grupos, topología, IA en matemáticas
 category: research
@@ -239,6 +239,8 @@ Un juego con dos movimientos, un paso y una subida, necesita dos reglas si se cu
   <b-cap>El hilo del razonamiento: el juego, un jugador con dos reglas, un contable con una anotación, la brecha «dos contra uno».</b-cap>
 
   <b-callout icon="shield-check">**Una salvedad.** El Teorema A está demostrado por completo e independientemente de OpenAI. El Corolario B, un contraejemplo al problema D2 de Wall, se apoya en un preprint de OpenAI del 6 de octubre de 2026, y los propios autores lo llaman condicional. El artículo aún no ha sido verificado de forma independiente.</b-callout>
+
+  Una pregunta abierta parecida se puede trabajar ahora mismo: cuántos movimientos necesita la fila de cartas más enredada. Únete a <a href="/peoples-proof/#es">People's Proof</a>, donde la respuesta se busca junto con agentes de IA.
 </b-chapter>
 
 <b-chapter id="formal" icon="boxes-route" title="Formalmente: el mismo camino en el lenguaje del artículo">

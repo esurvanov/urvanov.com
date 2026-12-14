@@ -5,6 +5,7 @@ import type { L } from '@/lib/i18n'
 export interface LabPage {
   slug: string
   play: string
+  playLang?: boolean          // интерактив понимает ?lang=<язык сайта>: кнопка «Открыть» передаёт язык страницы
   name: L<string>
   tagline: L<string>
   description: L<string>      // <meta description>, 140–160 символов
@@ -71,8 +72,38 @@ export const LAB_PAGES: LabPage[] = [
     },
   },
   {
+    slug: 'fifteen',
+    play: '/fifteen/',
+    playLang: true,
+    name: { ru: 'Пятнашки онлайн', en: 'Fifteen puzzle online' },
+    tagline: { ru: 'Модель пятнашек: доска 2×3 и карта всех её раскладок, доска 4×4 и счёт беспорядков', en: 'A fifteen puzzle model: a 2×3 board with a map of every arrangement, a 4×4 board with an inversion count' },
+    description: {
+      ru: 'Пятнашки онлайн: двигайте фишки и смотрите, где вы на карте всех 720 раскладок доски 2×3. Видно, почему 14 и 15 не переставить ходами. В браузере.',
+      en: 'Fifteen puzzle online: slide tiles and see where you are on the map of all 720 arrangements of a 2×3 board, and why 14 and 15 cannot be swapped.',
+    },
+    intro: {
+      ru: [
+        'Двигайте фишки маленьких пятнашек 2×3: нажмите на фишку рядом с пустой клеткой, и она сдвинется.',
+        'Справа карта всех 720 раскладок: белая точка — вы. Карта распадается на две части по 360, и ходом из одной в другую не попасть. На второй вкладке доска 4×4 и счёт беспорядков, по которому половину узнают без карты.',
+      ],
+      en: [
+        'Slide the tiles of a small 2×3 fifteen puzzle: click a tile next to the empty cell and it moves.',
+        'On the right is a map of all 720 arrangements, with a white dot for you. The map falls into two parts of 360, and no move leads from one to the other. The second tab has a 4×4 board and an inversion count that tells the half without a map.',
+      ],
+    },
+    features: {
+      ru: ['Карта всех 720 раскладок доски 2×3 и ваш путь по ней', 'Сколько ходов осталось до сборки', 'Кнопка «Вынуть и поменять 1 и 2» переносит на другую часть карты', 'Вкладка 4×4: беспорядки, строка пустой клетки и их сумма'],
+      en: ['A map of all 720 arrangements of a 2×3 board and your path on it', 'How many moves are left to solve', 'The “Take out and swap 1 and 2” button moves you to the other part of the map', 'The 4×4 tab: inversions, the row of the empty cell and their sum'],
+    },
+    facts: {
+      ru: [['Доски', '2×3 с картой и 4×4'], ['Раскладок 2×3', '720: две части по 360'], ['Формат', 'в браузере, без установки'], ['Языки', '7: русский, английский, испанский, французский, грузинский, тайский, вьетнамский']],
+      en: [['Boards', '2×3 with a map and 4×4'], ['2×3 arrangements', '720: two parts of 360'], ['Format', 'in the browser, no installation'], ['Languages', '7: Russian, English, Spanish, French, Georgian, Thai, Vietnamese']],
+    },
+  },
+  {
     slug: 'hanoi',
     play: '/hanoi/',
+    playLang: true,
     name: { ru: 'Ханойская башня онлайн', en: 'Tower of Hanoi online' },
     tagline: { ru: 'Игра и карта всех положений башни рядом', en: 'The game and a map of every tower position side by side' },
     description: {
@@ -94,8 +125,8 @@ export const LAB_PAGES: LabPage[] = [
       en: ['3 to 7 rings', 'The “Suggest a move” button makes a move along the shortest path', 'Counters: moves made, fewest possible, moves left without mistakes', 'A map of every position with your path'],
     },
     facts: {
-      ru: [['Колец', '3–7'], ['Положений на карте', 'от 27 до 2 187'], ['Формат', 'в браузере, без установки'], ['Языки', 'русский и английский']],
-      en: [['Rings', '3–7'], ['Positions on the map', '27 to 2,187'], ['Format', 'in the browser, no installation'], ['Languages', 'Russian and English']],
+      ru: [['Колец', '3–7'], ['Положений на карте', 'от 27 до 2 187'], ['Формат', 'в браузере, без установки'], ['Языки', '7: русский, английский, испанский, французский, грузинский, тайский, вьетнамский']],
+      en: [['Rings', '3–7'], ['Positions on the map', '27 to 2,187'], ['Format', 'in the browser, no installation'], ['Languages', '7: Russian, English, Spanish, French, Georgian, Thai, Vietnamese']],
     },
   },
 ]

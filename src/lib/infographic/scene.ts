@@ -7,6 +7,7 @@ import * as K from './marks'
 import * as F from './flat'
 import { bounds, legendRow } from './frame'
 import { type Lang, A, M, S2, esc, f, txt } from './palette'
+import { type XLang, trScene } from './tr'
 
 export type L = (ru: string, en: string) => string
 
@@ -127,16 +128,17 @@ export interface Scene {
   draw: (c: Canvas, l: L) => void
 }
 
-export function renderScene(sc: Scene, lang: Lang, o: { legend?: boolean } = {}): string {
+/** x — язык страницы из новых (es, fr, ka, th, vi): подписи берутся из словаря tr.ts по английскому тексту */
+export function renderScene(sc: Scene, lang: Lang, o: { legend?: boolean } = {}, x?: XLang): string {
   const c = new Canvas(lang)
-  const l: L = (ru, en) => (lang === 'ru' ? ru : en)
+  const l: L = (ru, en) => (lang === 'ru' ? ru : x ? trScene(en, x) : en)
   sc.draw(c, l)
   const body = c.render()
   const [vx, vy, vw, vh0] = sc.viewBox ?? (() => { const [x0, y0, x1, y1] = bounds(body); return [x0 - 12, y0 - 12, x1 - x0 + 24, y1 - y0 + 24] })()
   let vh = vh0
-  const legend = sc.legend !== false && o.legend !== false ? legendRow(body, vx + vw / 2, vy + vh + 14, lang) : ''
+  const legend = sc.legend !== false && o.legend !== false ? legendRow(body, vx + vw / 2, vy + vh + 14, lang, x) : ''
   if (legend) vh += 26
-  const label = lang === 'ru' ? sc.ru : sc.en
+  const label = lang === 'ru' ? sc.ru : x ? trScene(sc.en, x) : sc.en
   const style = sc.style ?? 'width:100%;height:auto;display:block;margin-top:10px'
   const extra = Object.entries(sc.attrs ?? {}).map(([k, v]) => ` ${k}="${v}"`).join('')
   // Декоративная сцена (aria-hidden — подпись рядом текстом) не объявляет себя картинкой с подписью

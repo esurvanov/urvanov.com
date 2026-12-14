@@ -1,7 +1,7 @@
 ---
 title: Cách xếp bóng trên vòng nào gỡ lâu nhất: nhiều khả năng là “gương” — vét cạn, AI và giả thuyết về số cặp
 date: 2026-10-22
-updated: 2026-11-18
+updated: 2026-12-15
 description: Cách xếp rối nhất của các quả bóng trên vòng có phép xoay và phép đổi chỗ cần bao nhiêu nước đi, và đường kính của đồ thị Cayley là gì. Vét cạn, mạng nơ-ron với beam search, cuộc thi Kaggle và các chứng minh cùng hội tụ về n(n−1)/2 — bài báo CayleyPy RL (arXiv 2502.18663) được giải thích bằng sơ đồ.
 tags: AI, nghiên cứu, mạng nơ-ron, toán học, đồ thị Cayley, tìm đường
 category: research
@@ -194,6 +194,8 @@ Cách xếp gỡ lâu nhất nhiều khả năng là “gương” — vòng bó
 
   Sau bài báo, một trong các tác giả, Grigorii Antiufeev, đã đăng một chứng minh rằng gương không thể gỡ nhanh hơn số cặp (<a href="https://arxiv.org/abs/2601.08715" target="_blank" rel="noopener">arXiv 2601.08715</a>, bản preprint năm 2026). Còn một điều chưa rõ: liệu có cách xếp nào còn xa hơn nữa không.
   <b-callout icon="shield-check">**Lưu ý.** “Trần = số cặp” là một giả thuyết: chỉ có các cận được chứng minh. Cận dưới đúng bằng số cặp là một preprint chưa qua bình duyệt.</b-callout>
+
+  Một câu hỏi mở tương tự có thể giải ngay bây giờ: hàng bài rối nhất cần bao nhiêu nước đi. Hãy tham gia <a href="/peoples-proof/#vi">People's Proof</a>, nơi mọi người tìm câu trả lời cùng các tác tử AI của mình.
 </b-chapter>
 
 <b-chapter id="formal" icon="boxes-route" title="Dạng hình thức: cùng con đường bằng ngôn ngữ của bài báo">

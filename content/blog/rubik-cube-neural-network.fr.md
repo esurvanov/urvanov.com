@@ -1,7 +1,7 @@
 ---
 title: Un solveur de Rubik's Cube par IA bat plus de 1 000 équipes sur les cubes 4×4×4 et 5×5×5 : il apprend à partir de mélanges, cherche avec un large front et garde la réponse la plus courte de plusieurs réseaux
 date: 2026-10-22
-updated: 2026-11-18
+updated: 2026-12-15
 description: Comment le réseau de neurones CayleyPy résout un Rubik's Cube en un minimum de coups : combien de combinaisons a un cube, pourquoi la force brute est impossible, comment une boussole apprend à partir de mélanges aléatoires, et pourquoi un large front de recherche et une escouade de réseaux comptent. Résultats sur 3×3×3, 4×4×4 et 5×5×5, parcours en schémas de l'article arXiv 2502.13266.
 tags: IA, recherche, réseaux de neurones, Rubik's Cube, solveur de Rubik's Cube, recherche de chemins
 category: research
@@ -257,6 +257,8 @@ Le solveur de Rubik's Cube par IA fonctionne en trois temps : un réseau de neur
     <node t="Escouade">la plus courte des réponses</node>
   </b-step-chain>
   <b-callout icon="shield-check">**Réserve.** Les chemins les plus courts pour les grands cubes sont inconnus ; le solveur est donc comparé aux meilleures solutions connues, pas à l'optimum.</b-callout>
+
+  Une question ouverte semblable peut être travaillée dès maintenant : combien de coups demande la rangée de cartes la plus emmêlée. Rejoignez <a href="/peoples-proof/#fr">People's Proof</a>, où la réponse se cherche avec ses agents d'IA.
 </b-chapter>
 
 <b-chapter id="formal" icon="boxes-route" title="Formellement : le même parcours dans le langage de l'article">

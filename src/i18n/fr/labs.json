@@ -94,7 +94,40 @@
       ],
       [
         "Langues",
-        "russe et anglais"
+        "7, dont le français"
+      ]
+    ]
+  },
+  "fifteen": {
+    "name": "Taquin en ligne",
+    "tagline": "Modèle du taquin : plateau 2×3 avec la carte de toutes ses positions, plateau 4×4 avec le décompte des inversions",
+    "description": "Taquin en ligne : déplacez les pièces et voyez où vous êtes sur la carte des 720 positions d’un plateau 2×3, et pourquoi 14 et 15 ne s’échangent pas.",
+    "intro": [
+      "Déplacez les pièces d’un petit taquin 2×3 : cliquez sur une pièce voisine de la case vide et elle glisse.",
+      "À droite, la carte des 720 positions, avec un point blanc pour vous. La carte se divise en deux parties de 360, et aucun coup ne mène de l’une à l’autre. Le second onglet propose un plateau 4×4 et un décompte des inversions qui indique la moitié sans carte."
+    ],
+    "features": [
+      "Carte des 720 positions du plateau 2×3 et votre chemin",
+      "Combien de coups restent avant la solution",
+      "Le bouton « Retirer et échanger 1 et 2 » mène à l’autre partie de la carte",
+      "Onglet 4×4 : inversions, rangée de la case vide et leur somme"
+    ],
+    "facts": [
+      [
+        "Plateaux",
+        "2×3 avec carte et 4×4"
+      ],
+      [
+        "Positions 2×3",
+        "720 : deux parties de 360"
+      ],
+      [
+        "Format",
+        "dans le navigateur, sans installation"
+      ],
+      [
+        "Langues",
+        "7, dont le français"
       ]
     ]
   }

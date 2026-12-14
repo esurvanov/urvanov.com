@@ -1,7 +1,7 @@
 ---
 title: How many rules does a game need: the step-and-lift game needs two rules, while an accountant needs one entry — the relation gap
 date: 2026-11-02
-updated: 2026-11-13
+updated: 2026-12-15
 description: How to count the rules of a game honestly and quickly, and whether the two answers can differ. A walkthrough of the paper by Bartholdi, Bridson, Mikhailov and Nicholson on the relation gap (arXiv 2610.23637): a game with two moves where the player needs two rules and the accountant needs one entry, with diagrams, formulas and calculations.
 tags: research, mathematics, group theory, topology, AI in mathematics
 category: research
@@ -239,6 +239,8 @@ A game with two moves, a step and a lift, needs two rules if counted honestly, l
   <b-cap>The line of reasoning: the game, a player with two rules, an accountant with one entry, the gap “two against one”.</b-cap>
 
   <b-callout icon="shield-check">**A caveat.** Theorem A is proved completely and independently of OpenAI. Corollary B, a counterexample to Wall's D2 problem, relies on an OpenAI preprint of 6 October 2026, and the authors themselves call it conditional. The paper has not been independently verified yet.</b-callout>
+
+  A similar open question can be worked on right now: how many moves the most tangled row of cards needs. Join <a href="/peoples-proof/">People's Proof</a>, where people look for the answer together with their AI agents.
 </b-chapter>
 
 <b-chapter id="formal" icon="boxes-route" title="Formally: the same path in the language of the paper">

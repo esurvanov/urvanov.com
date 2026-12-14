@@ -1,5 +1,5 @@
 // Проверка стиля статей про доступ (ru, en): фразы про свои усилия, взгляд со стороны, пояснения о происхождении мнения, голый текст после подзаголовка
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 
 const files = [
   'content/blog/claude-code-access-regions-vpn-bans.md',
@@ -43,6 +43,12 @@ for (const f of files) {
       console.log(`${f}:${i + 1}: голый текст сразу после тега (нужна пустая строка)`); bad++
     }
   })
+}
+// Цепочка карточек <b-hchain> в начале статьи не нужна (владелец, 2026-12-14): у статей с этой даты — сразу первая глава
+for (const f of readdirSync('content/blog').filter((x) => x.endsWith('.md'))) {
+  const s = readFileSync(`content/blog/${f}`, 'utf8'), d = /^date: (\S+)/m.exec(s)?.[1] ?? ''
+  const h = s.indexOf('<b-hchain'), c = s.indexOf('<b-chapter')
+  if (d >= '2026-12-14' && h >= 0 && (c < 0 || h < c)) { console.log(`content/blog/${f}: цепочка <b-hchain> в начале статьи`); bad++ }
 }
 console.log(bad ? `check-blog-style: нарушений ${bad}` : 'check-blog-style: ок')
 process.exit(bad ? 1 : 0)
