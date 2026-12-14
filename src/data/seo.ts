@@ -165,6 +165,22 @@ export const LABS = [
       ],
     },
   },
+  // Страница лежит в этом репозитории: public/cayley-graph/index.html
+  {
+    path: '/cayley-graph/',
+    title: 'Граф головоломки X, E, O',
+    titleEn: 'Graph of the X, E, O puzzle',
+    long: 'Все расстановки ряда из n карт как точки графа: связь — один ход X, E или O. Две раскладки, пять раскрасок, подсветка пути до порядка и конструктор объёмного вида из 11 шагов. Ряды из 4–7 карт, до 5 040 точек, прямо в браузере.',
+    longEn: 'Every order of a row of n cards as a point of a graph: a link is one move X, E or O. Two layouts, five colourings, the path back to sorted order and an 11-step builder of 3D views. Rows of 4–7 cards, up to 5,040 points, in the browser. Interface in Russian.',
+    source: {
+      ru: 'Модель открытой задачи проекта People\'s Proof: за сколько ходов собирается любой ряд',
+      en: 'A model of the open problem of the People\'s Proof project: how many moves sort any row',
+      links: [
+        { href: 'https://github.com/esurvanov/peoples-proof', ru: 'People\'s Proof на GitHub', en: 'People\'s Proof on GitHub' },
+        { href: 'https://github.com/cayleypy/cayleypy', ru: 'Библиотека CayleyPy', en: 'CayleyPy library' },
+      ],
+    },
+  },
 ]
 
 interface Base {

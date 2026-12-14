@@ -22,7 +22,7 @@ function* pagesOf(dir, rel = '') {
     const full = join(dir, name)
     if (statSync(full).isDirectory()) {
       // игры, мастерская методов и ассеты копируются в dist отдельно и своих правил не имеют
-      if (rel === '' && /^(assets|games|methods-lab|berezovka|sibiria|severny-razlom|skhodka|zhitie|work-programmer|malenkie-bombery|age-of-empires|ekho-razloma|decks|embed|blog-media|og|models)$/.test(name)) continue
+      if (rel === '' && /^(assets|games|methods-lab|cayley-graph|berezovka|sibiria|severny-razlom|skhodka|zhitie|work-programmer|malenkie-bombery|age-of-empires|ekho-razloma|decks|embed|blog-media|og|models)$/.test(name)) continue
       yield* pagesOf(full, `${rel}/${name}`)
     } else if (name === 'index.html') yield { path: rel || '/', file: full }
   }

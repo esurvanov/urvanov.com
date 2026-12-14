@@ -14,10 +14,55 @@
       "Chạy trong trình duyệt, không cần cài đặt"
     ],
     "facts": [
-      ["Phương pháp", "60"],
-      ["Định dạng", "3D trong trình duyệt, không cần cài đặt"],
-      ["Ngôn ngữ", "Tiếng Nga và tiếng Anh"],
-      ["Nguồn đề bài", "Project Euler+ trên HackerRank"]
+      [
+        "Phương pháp",
+        "60"
+      ],
+      [
+        "Định dạng",
+        "3D trong trình duyệt, không cần cài đặt"
+      ],
+      [
+        "Ngôn ngữ",
+        "Tiếng Nga và tiếng Anh"
+      ],
+      [
+        "Nguồn đề bài",
+        "Project Euler+ trên HackerRank"
+      ]
+    ]
+  },
+  "cayley-graph": {
+    "name": "Đồ thị trò đố X, E, O",
+    "tagline": "Mọi cách xếp một hàng thẻ dưới dạng đồ thị: bố cục, cách tô màu, hình 3D",
+    "description": "Đồ thị của trò đố X, E, O: mọi cách xếp một hàng 4–7 thẻ, hai bố cục, năm cách tô màu, đường về thứ tự đúng và bộ dựng hình 3D. Chạy ngay trong trình duyệt.",
+    "intro": [
+      "Một hàng n thẻ và ba nước đi được phép: X, E và O. Mỗi cách xếp hàng là một điểm của đồ thị, mỗi nước đi là một liên kết giữa hai điểm.",
+      "Trang vẽ toàn bộ đồ thị cho các hàng 4–7 thẻ và cho biết cần bao nhiêu nước đi từ một cách xếp bất kỳ về thứ tự đúng. Số lớn nhất như vậy là đường kính của đồ thị; tìm nó cho mọi n là bài toán mở của dự án People's Proof."
+    ],
+    "features": [
+      "Hai bố cục điểm: theo khoảng cách tới thứ tự đúng và bố cục Coxeter",
+      "Năm cách tô màu và mười kiểu làm nổi bật, gồm đường về thứ tự đúng và các điểm xa nhất",
+      "Bộ dựng: hình 3D được ghép từ 11 bước — phễu, đinh ốc, hình trụ, quả cầu, hình xuyến",
+      "Cài đặt được lưu trong trình duyệt"
+    ],
+    "facts": [
+      [
+        "Độ dài hàng",
+        "4–7 thẻ"
+      ],
+      [
+        "Số điểm của đồ thị",
+        "từ 24 đến 5 040"
+      ],
+      [
+        "Định dạng",
+        "trong trình duyệt, không cần cài đặt"
+      ],
+      [
+        "Ngôn ngữ",
+        "tiếng Nga"
+      ]
     ]
   }
 }

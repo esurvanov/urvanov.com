@@ -1,0 +1,2266 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Как ищется диаметр</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: 5 блоков сверху вниз: ряд → игра, связанная с графом → карта объектов (она же переключатель подсветки) → хранение при больших n → проверка и луч. Текст только в подписях. */
+:root{
+  --bg:#f5f7fa; --panel:#ffffff; --fg:#17202b; --muted:#5d6b7a; --line:#d7dee6; --cell:#e4e9ef;
+  --accent:#1f6fb2; --x:#d9622b; --e:#2a7fc4; --o:#2f9a6a; --warn:#c8372d; --ok:#2f9a6a; --wait:#b7791f; --cl:62%; --cfg:#17202b;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --panel:#18212b; --fg:#e6ecf2; --muted:#93a1b0; --line:#2b3745; --cell:#243140;
+  --accent:#5aa7e6; --x:#f0884f; --e:#5aa7e6; --o:#52c08f; --warn:#ff7a6e; --ok:#52c08f; --wait:#e0aa4a; --cl:48%; --cfg:#f2f6fa; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --panel:#18212b; --fg:#e6ecf2; --muted:#93a1b0; --line:#2b3745; --cell:#243140;
+  --accent:#5aa7e6; --x:#f0884f; --e:#5aa7e6; --o:#52c08f; --warn:#ff7a6e; --ok:#52c08f; --wait:#e0aa4a; --cl:48%; --cfg:#f2f6fa; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.4 var(--sans);
+  padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-size:24px;margin:0;font-weight:600}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+h2{margin:0;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+h2 svg{width:20px;height:20px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.gbar{position:sticky;top:0;z-index:5;gap:8px;padding:10px 14px}
+.grow{display:grid;grid-template-columns:132px 1fr;gap:6px 12px;align-items:center}
+.glab{font-size:13px;font-weight:600;color:var(--muted)}
+@media (max-width:560px){.grow{grid-template-columns:1fr}}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.lab{font-size:12px;color:var(--muted)}
+/* ряд карточек */
+.rowbox{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.cards{position:relative;--cw:clamp(34px,10vw,56px);--gap:6px;height:var(--cw)}
+.cards.n6{width:calc(6*var(--cw) + 5*var(--gap))}
+.cards.n4{width:calc(4*var(--cw) + 3*var(--gap))}
+.cards.n5{width:calc(5*var(--cw) + 4*var(--gap))}
+.cards.n7{width:calc(7*var(--cw) + 6*var(--gap))}
+.segs{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.lseg{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px}
+.lseg label{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.lseg input[type=range]{width:120px;accent-color:var(--accent)}
+.lseg b{font-family:var(--mono);color:var(--fg);min-width:34px;display:inline-block}
+.pies{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.pie{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.pie svg{width:44px;height:44px;flex:none}
+.pie b{font-family:var(--mono);color:var(--fg);font-size:13px}
+#gstat{width:max-content;max-width:100%;padding:4px 10px;border-radius:8px;background:color-mix(in srgb,var(--bg) 80%,transparent)} #gstat .pie{gap:6px} #gstat .pie svg{width:20px;height:20px} #gstat .pie svg text{display:none}
+body.vscr #gstat{position:fixed;left:12px;bottom:10px;z-index:39}
+@media (max-width:760px){body.vscr #gstat{bottom:auto;top:calc(45vh - 40px)}}
+.xp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mr{display:inline-flex;gap:2px}
+.mr i{display:grid;place-items:center;width:20px;height:22px;border-radius:4px;font:600 11px var(--mono);color:var(--cfg);font-style:normal}
+.xl{font-size:12px;color:var(--muted)}
+.xl b{color:var(--fg)}
+.nl{font:600 9px var(--mono);fill:var(--cfg);pointer-events:none;text-anchor:middle}
+svg#ring{cursor:pointer}
+.lb{font:600 12px var(--mono);min-width:28px;height:28px;border-radius:6px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;padding:0 6px}
+.lb[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.lb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body.fsv{overflow:hidden}
+.fsv canvas#cv.fs,.fsv svg.ch.fs{position:fixed!important;inset:0;width:100vw!important;height:100vh!important;max-width:none;aspect-ratio:auto!important;z-index:1000;border-radius:0!important;border:0!important;background:var(--bg)}
+#fs-close{display:none;position:fixed;top:10px;right:10px;z-index:1001}
+.fsv #fs-close{display:inline-block}
+canvas#cv{width:100%;height:auto;aspect-ratio:640/420;display:block;touch-action:none;cursor:grab;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.seg button{font:600 13px var(--sans);color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+#vchain{align-self:center;font:600 14px var(--mono);color:var(--fg)}
+#vwin,#swin{position:fixed;right:0;top:0;bottom:0;z-index:40;width:min(436px,100vw);box-sizing:border-box;overflow:auto;background:var(--panel);border-left:1.5px solid var(--accent);padding:14px;display:flex;flex-direction:column;gap:10px}
+#vwin[hidden],#swin[hidden],body.fsv #vwin,body.fsv #swin{display:none}
+body.vscr{overflow:hidden}
+body.vscr.mclosed canvas#cv,body.vscr.mclosed svg#ring,body.vscr.mclosed svg#tile{width:100vw!important;height:100vh!important}
+.gline button svg.bg{width:18px;height:18px;align-self:center;fill:none;stroke:var(--fg);stroke-width:2;stroke-linecap:round} .gline button .vh1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.vscr .gbar{position:fixed;left:10px;top:10px;z-index:41;padding:0;border:0;background:none}
+body.vscr canvas#cv,body.vscr svg#ring,body.vscr svg#tile{position:fixed;left:0;top:0;width:calc(100vw - min(436px,100vw))!important;height:100vh!important;max-width:none;aspect-ratio:auto!important;z-index:39;border-radius:0;border:0;background:var(--bg)}
+@media (max-width:760px){#vwin,#swin{left:0;top:45vh;width:auto;border-left:0;border-top:1.5px solid var(--accent)}
+  body.vscr canvas#cv,body.vscr svg#ring,body.vscr svg#tile{width:100vw!important;height:45vh!important}}
+#swin .vh{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 14px var(--sans)}
+#swin .grow{grid-template-columns:1fr}
+#swin{overflow-y:auto}
+#swin .cards,#swin .slots{--cw:34px;--gap:4px} #swin .btns{gap:6px}
+#swin .modes{grid-template-columns:1fr 1fr} #swin .modes .glab{grid-column:1/-1;margin-top:6px}
+#swin .mode{display:grid;grid-template-columns:44px 1fr;column-gap:8px;row-gap:0;align-items:center;text-align:left;padding:5px 8px} #swin .mode svg{grid-row:1/3;width:44px} #swin .mode b{align-self:end} #swin .mode .s{align-self:start}
+#swin .lseg label svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+#swin .lseg label{width:100%} #swin .lseg label span{flex:0 0 40%} #swin .lseg input[type=range]{flex:1;width:auto;min-width:0}
+.gline{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.gline .gs{font:600 13px var(--mono);color:var(--fg)}
+.gline .sp{flex:1}
+#vwin .vh{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 14px var(--sans)}
+#vwin .fx{font:600 18px var(--mono);color:var(--fg);display:flex;align-items:center;gap:8px}
+#vwin .fx .q{font:600 12px var(--sans);color:var(--muted);border:1.5px solid var(--line);border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;cursor:help}
+#vwin .vc{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+#vwin .vc .arr{color:var(--muted);font:600 13px var(--sans)}
+#vwin .vr{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--accent);border-radius:8px;padding:3px 4px 3px 6px;font:700 13px var(--mono)}
+#vwin .vr.id{border-color:var(--line);padding-right:6px}
+#vwin .vr button{font:600 13px var(--sans);border:0;background:none;color:var(--muted);cursor:pointer;padding:0 2px}
+#vwin .vr button:hover{color:var(--fg)}
+#vwin svg.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#vwin .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#vwin .tiles button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;font:600 12px var(--sans);color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;cursor:pointer}
+#vwin .tiles button b{font:700 14px var(--mono);color:var(--accent)}
+#vwin .tiles button:hover:not(:disabled){border-color:var(--accent)}
+#vwin .vs{font-size:12px;color:var(--muted)}
+#vwin .dm{font:700 10px var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 3px}
+#vwin .dims{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:28px;padding-top:30px}
+#vwin .dims svg.arc{position:absolute;left:0;top:0;width:100%;height:34px;overflow:visible;fill:none;stroke:var(--accent);stroke-width:2}
+#vwin .dims svg.arc text{fill:var(--muted);stroke:none;font:600 10px var(--sans)}
+#vwin .dcard{border:1.5px solid var(--line);border-radius:8px;padding:6px;text-align:center;font:700 14px var(--mono);color:var(--muted)}
+#vwin .dcard small{display:block;font:500 11px var(--sans)}
+#vwin .dcard.on{border-color:var(--accent);color:var(--fg)}
+#vwin .grp{display:flex;flex-direction:column;gap:4px}
+#vwin .grp .gh{font:700 12px var(--mono);color:var(--fg)}
+#vwin .grp .gh span{font:500 12px var(--sans);color:var(--muted)}
+#vwin button:disabled{opacity:.45;cursor:not-allowed}
+#vwin .pl{display:inline-block;font:700 11px var(--mono);border:1.5px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--muted)}
+#vwin .pl.on{border-color:var(--accent);color:var(--fg)}
+#vwin .fx .sp{flex:1}
+#vwin .fx .cnt{font:600 12px var(--mono);color:var(--muted)}
+#vwin .grp .gh{display:flex;align-items:center;gap:6px;font:600 13px var(--mono);color:var(--muted)}
+#vwin .tiles{grid-template-columns:repeat(4,1fr)}
+#vwin .tiles button{padding:6px 2px;font-size:11px}
+#seg{display:grid;grid-template-columns:repeat(5,1fr)}
+#seg button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px}
+#seg button b{font:700 14px var(--mono)}
+#seg button small{font:500 10px var(--sans);color:var(--muted);white-space:nowrap}
+#lay,#camseg{display:grid;grid-template-columns:1fr 1fr}
+.gline button{display:inline-flex;align-items:baseline;gap:8px}
+.gline button span{font:600 12px var(--mono);color:var(--muted)}
+/* панель экранов: тонкие линии, вкладки с подчёркиванием, цепочка шагов столбиком */
+.gline button{border-width:1px;border-radius:10px;background:transparent}
+.gline button:hover{border-color:var(--accent)}
+#vwin,#swin{padding:18px 20px;gap:16px;border-left-color:var(--line);box-shadow:-16px 0 40px rgba(0,0,0,.3)}
+#swin[data-st="g"] [data-st]:not([data-st="g"]),#swin[data-st="l"] [data-st]:not([data-st="l"]),#swin[data-st="m"] [data-st]:not([data-st="m"]),#swin[data-st="c"] [data-st]:not([data-st="c"]),#swin[data-st="h"] [data-st]:not([data-st="h"]),#swin[data-st="v"] [data-st]:not([data-st="v"]){display:none}
+/* всё меню слева: колонка значков #rail видна всегда, раздел открывается рядом с ней, граф — правее */
+#rail{position:fixed;left:0;top:0;bottom:0;width:66px;z-index:42;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;padding:12px 0;background:var(--panel);border-right:1px solid var(--line)}
+#rail button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;border-radius:0;background:none;padding:9px 0 8px;margin:0;font:500 9.5px var(--sans);color:var(--muted);cursor:pointer}
+#rail button:hover{color:var(--fg)}
+#rail button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#rail button[aria-pressed="true"]{color:var(--accent);box-shadow:inset 2px 0 0 var(--accent);background:var(--bg)}
+#vwin,#swin{left:66px;right:auto;width:min(370px,calc(100vw - 66px));border-left:0;border-right:1px solid var(--line);box-shadow:16px 0 40px rgba(0,0,0,.3)}
+#vwin .vh,#swin .vh{align-items:center;border-bottom:0;min-height:24px} .vh .vt{font:700 16px var(--sans);color:var(--fg)} #vwin .vh .seg,#swin .vh .seg{display:none}
+body.vscr canvas#cv,body.vscr svg#ring,body.vscr svg#tile,#pvbig{left:436px!important}
+body.vscr.mclosed canvas#cv,body.vscr.mclosed svg#ring,body.vscr.mclosed svg#tile{left:66px!important;width:calc(100vw - 66px)!important}
+body.vscr .gbar{left:446px} body.vscr.mclosed .gbar{left:76px} body.vscr #gstat{left:448px} body.vscr.mclosed #gstat{left:78px}
+.gline button svg.bg{display:none}
+#swin #lay{display:flex;flex-direction:column;gap:2px}
+#swin #lay button{display:grid;grid-template-columns:20px 106px 1fr 10px;align-items:center;gap:8px;width:100%;height:auto;border:0;border-radius:8px;background:none;box-shadow:none;padding:7px 8px;text-align:left;font:500 14px var(--sans);color:var(--fg);cursor:pointer}
+#swin #lay button:hover{background:var(--bg)}
+#swin #lay button svg{grid-column:1;grid-row:1;width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#swin #lay button::after{content:attr(data-f);grid-column:3;grid-row:1;font:500 11px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#swin #lay button::before{content:'';grid-column:4;grid-row:1;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--muted)}
+#swin #lay button[aria-pressed="true"]{font-weight:700}
+#swin #lay button[aria-pressed="true"] svg{stroke:var(--accent)}
+#swin #lay button[aria-pressed="true"]::before{background:var(--accent);border-color:var(--accent)}
+#swin #lay{display:grid;grid-template-columns:1fr auto;align-items:center}
+#swin #lay .ey{display:block;width:auto;border:0;background:none;padding:4px 2px 4px 8px;line-height:0;color:var(--muted);cursor:pointer}
+#swin #lay .ey::before,#swin #lay .ey::after{content:none}
+#swin #lay .ey:hover,#swin #lay .ey[aria-pressed="true"]{color:var(--accent);background:none}
+#swin #lay .ey svg,#swin #lay .ey[aria-pressed="true"] svg{stroke:currentColor}
+#pvbig canvas.lc{position:absolute;left:0;top:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#pvbig.lay{padding:0}
+#pvbig.lay .ph{position:absolute;top:16px;left:0;right:0;justify-content:center;pointer-events:none}
+#pvbig.lay .ph>*{pointer-events:auto}
+#pvbig .lbot{position:absolute;left:0;right:0;bottom:14px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 12px;pointer-events:none}
+#pvbig .lbot>*{pointer-events:auto}
+#pvbig .lbot{background:color-mix(in srgb,var(--bg) 82%,transparent);padding-top:10px;padding-bottom:10px;bottom:0}
+#pvbig .lhow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 26px}
+#pvbig .lhow div{display:flex;align-items:center;gap:8px;font:500 13px var(--sans);color:var(--fg)}
+#pvbig .lhow div.dim{opacity:.4}
+#pvbig .lhow div.on b{color:var(--accent)}
+#pvbig .lhow div.on span{font-weight:700}
+#pvbig .lhow .lkey i{font:700 13px var(--mono);font-style:normal} #pvbig .lhow i.mx{color:var(--x)} #pvbig .lhow i.me{color:var(--e)} #pvbig .lhow i.mo{color:var(--o)}
+#pvbig .lhow b{font:700 12px var(--mono);color:var(--muted)}
+#pvbig .lhow svg{width:44px;height:32px;max-height:none;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#pvbig .lhow svg .d{fill:var(--accent);stroke:none}
+#pvbig .lhow svg path.mx{stroke:var(--x);stroke-width:2.2} #pvbig .lhow svg path.me{stroke:var(--e);stroke-width:2.2} #pvbig .lhow svg path.mo{stroke:var(--o);stroke-width:2.2}
+#pvbig .lhow svg text{stroke:none;font:700 9px var(--mono)} #pvbig .lhow svg text.mx{fill:var(--x)} #pvbig .lhow svg text.me{fill:var(--e)} #pvbig .lhow svg text.mo{fill:var(--o)}
+#pvbig .lbot .lctl{flex-wrap:wrap;justify-content:center;max-width:100%}
+#pvbig canvas.lc:active{cursor:grabbing}
+#pvbig .llg{display:flex;align-items:center;gap:10px;font:700 13px var(--mono)}
+#pvbig .llg i{font:500 12px var(--sans);color:var(--muted)}
+#pvbig .lctl{display:flex;align-items:center;gap:12px;font:600 13px var(--mono);color:var(--fg)}
+#pvbig .lctl input{width:min(34vw,360px);accent-color:var(--accent)}
+#pvbig .lctl button{min-width:34px;font:600 14px var(--sans);color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:10px;padding:5px 10px;cursor:pointer}
+#swin .vnote{font:500 13px var(--sans);color:var(--muted);padding:10px 0}
+#row-cam:not([hidden])+.vnote{display:none}
+#vwin .vh .lb,#swin .vh .lb{border:0;background:none;height:auto;padding:0 0 6px;font:500 20px/1 var(--sans);color:var(--muted)}
+#vwin .vh .lb:hover,#swin .vh .lb:hover{color:var(--fg)}
+#vwin .fx{font:600 16px var(--mono);gap:4px 10px;align-items:baseline;flex-wrap:wrap}
+#vwin .fx .pl,#vwin .fx .cnt{border:0;padding:0;font:500 12px var(--sans);color:var(--muted)}
+#vwin .fx .lb{border:0;background:none;height:auto;min-width:0;padding:0;font:500 12px var(--sans);color:var(--accent)}
+#vwin .vc{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0;margin-left:9px;border-left:1.5px solid var(--line)}
+#vwin .vc .arr{display:none}
+#vwin .vr,#vwin .vr.id{position:relative;display:flex;border:0;border-radius:0;padding:5px 0 5px 16px;font:600 13px var(--mono);gap:8px}
+#vwin .vr::before{content:'';position:absolute;left:-5.5px;top:50%;width:8px;height:8px;margin-top:-5px;border-radius:50%;background:var(--panel);border:1.5px solid var(--accent)}
+#vwin .vr.id::before{border-color:var(--muted)}
+#vwin .vr svg.ic{width:20px;height:20px;color:var(--muted)}
+#vwin .vr .dm{margin-left:auto;border:0;padding:0;font:500 11px var(--sans)}
+#vwin .vr.id .dm{margin-right:20px}
+#vwin .vr button{width:12px;padding:0;font-size:14px;opacity:.55}
+#vwin .vr:hover button{opacity:1}
+#vwin .vr{cursor:pointer}
+#vwin .vr:hover{color:var(--accent)}
+#vwin .vr[aria-pressed="true"]{color:var(--accent)}
+#vwin .vr[aria-pressed="true"]::before{background:var(--accent)}
+#vwin .grp{gap:8px}
+#vwin .grp .gh{font:600 11px var(--sans);letter-spacing:.07em;text-transform:uppercase;gap:5px}
+#vwin .grp .gh .pl{border:0;padding:0;font:inherit;color:inherit}
+#vwin .grp .gh .pl.on{color:var(--fg)}
+#vwin .tiles{gap:8px}
+#vwin .tiles button{border-width:1px;border-radius:10px;background:transparent;padding:10px 2px 8px;gap:3px;font:500 11px var(--sans);color:var(--muted);transition:border-color .12s,background .12s}
+#vwin .tiles button svg.ic{color:var(--fg)}
+#vwin .tiles button b{font:700 12px var(--mono)}
+#vwin .tiles button:hover:not(:disabled){background:var(--bg);color:var(--fg)}
+#swin .glab{font:600 11px var(--sans);letter-spacing:.07em;text-transform:uppercase}
+/* конструктор: три зоны — формула (одна строка), цепочка (своя прокрутка), плитки шагов (прижаты к низу, не сдвигаются) */
+#vwin{overflow:hidden}
+#vwin .vh,#vwin .fx,#vwin .pal{flex:none}
+#vwin .fx{flex-wrap:nowrap}
+#vwin .fx .ft{flex:1 1 auto;min-width:0;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+#vwin .fx .sp{display:none}
+#vwin .fx .pl,#vwin .fx .cnt,#vwin .fx .lb{flex:none;white-space:nowrap}
+#vwin .vc{flex:1 1 0;min-height:88px;overflow-y:auto;scrollbar-width:thin;margin-left:0;border-left:0;padding-left:9px}
+#vwin .vr,#vwin .vr.id{border-left:1.5px solid var(--line)}
+#vwin .vr,#vwin .vr.id{padding-top:3px;padding-bottom:3px}
+#vwin .pal{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:14px}
+#vwin .tiles button{padding:7px 2px 6px;gap:1px}
+#vwin .tiles button svg.ic{width:22px;height:22px}
+/* плитки шагов: группы — вкладками, у плиток постоянная высота зоны (два ряда) и своя прокрутка */
+#vwin .pal{border-top:0;padding-top:0}
+#vwin .ptabs{display:flex;gap:18px;border-bottom:1px solid var(--line)}
+#vwin .ptabs .gh{white-space:nowrap;display:flex;align-items:center;gap:5px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:0 0 8px;margin-bottom:-1px;cursor:pointer;font:600 11px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+#vwin .ptabs .gh .pl{border:0;padding:0;font:inherit;color:inherit}
+#vwin .ptabs .gh[aria-pressed="true"]{border-bottom-color:var(--accent);color:var(--fg)}
+#vwin .ptabs .gh .n{font:500 11px var(--sans);letter-spacing:0;opacity:.7}
+#vwin .grp[hidden]{display:none}
+#vwin .pal{gap:8px}
+#vwin .pf{font:500 13px var(--sans);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:0}
+#vwin .pf:focus{outline:none;border-color:var(--accent)}
+#vwin .plist{height:176px;overflow-y:auto;scrollbar-width:thin}
+#vwin .pal .tiles{display:flex;flex-direction:column;gap:0}
+#vwin .pal .tiles button{flex-direction:row;align-items:center;gap:10px;padding:5px 8px;border:0;border-radius:8px;text-align:left;font:500 13px var(--sans);color:var(--fg)}
+#vwin .pal .tiles button[hidden]{display:none}
+#vwin .pal .tiles button svg.ic{width:20px;height:20px;color:var(--muted)}
+#vwin .pal .tiles button b{width:12px;font:700 13px var(--mono)}
+#vwin .pal .tiles button .f{margin-left:auto;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 11px var(--mono);font-style:normal;color:var(--muted)}
+#vwin .pal .none{font:500 12px var(--sans);color:var(--muted);padding:6px 8px}
+#vwin .pal .tiles .row{display:flex;align-items:center}
+#vwin .pal .tiles .row[hidden]{display:none}
+#vwin .pal .tiles button[data-add]{flex:1;min-width:0;display:grid;grid-template-columns:20px 14px 78px 1fr;justify-items:start}
+#vwin .pal .tiles button .f{margin-left:0;max-width:100%;justify-self:stretch;text-align:left}
+#vwin .pal .tiles button.ey{flex:none;width:30px;padding:5px;justify-content:center;color:var(--muted)}
+#vwin .pal .tiles button.ey:hover,#vwin .pal .tiles button.ey[aria-pressed="true"]{color:var(--accent)}
+#vwin .pv{flex:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;background:var(--bg)}
+#vwin .pv .ph{display:flex;justify-content:space-between;align-items:center;font:600 13px var(--sans)}
+#vwin .pv .ph button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px;padding:0 2px}
+#vwin .pv svg{width:100%;height:auto;color:var(--muted)}
+#vwin .pv svg text{fill:var(--muted);font:500 10px var(--sans)}
+#vwin .pv .pfm{font:500 11px var(--mono);color:var(--muted)}
+/* показ сути шага: вместо картинки графа, слева от панели */
+#pvbig{position:fixed;left:0;top:0;width:calc(100vw - min(436px,100vw));height:100vh;z-index:40;box-sizing:border-box;padding:24px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#pvbig[hidden]{display:none}
+#pvbig .ph{display:flex;align-items:center;gap:16px;font:600 20px var(--sans);color:var(--fg)}
+#pvbig .ph button{font:600 13px var(--sans);color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer}
+#pvbig .ph button:hover{border-color:var(--accent)}
+#pvbig .pg{width:min(100%,960px);cursor:grab;touch-action:none;user-select:none}
+#pvbig .pg:active{cursor:grabbing}
+#pvbig svg{display:block;width:100%;height:auto;max-height:66vh;color:var(--muted)}
+#pvbig svg text{fill:var(--muted);font:500 7px var(--sans)}
+#pvbig .pfm{font:600 16px var(--mono);color:var(--fg);text-align:center}
+#pvbig .kind{font:600 12px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+#vwin .pk{display:flex;gap:14px;flex-wrap:wrap}
+#vwin .pk button{border:0;background:none;padding:0;cursor:pointer;font:500 12px var(--sans);color:var(--muted)}
+#vwin .pk button[aria-pressed="true"]{color:var(--accent);font-weight:700}
+#pvbig .ph .fg{display:flex;gap:4px}
+#pvbig .ph .fg button{padding:5px 7px;line-height:0}
+#pvbig .ph .fg button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+#pvbig .ph .fg svg{width:18px;height:18px;max-height:none;color:inherit;fill:none;stroke:currentColor;stroke-width:1.6}
+@media (max-width:760px){#pvbig{width:100vw;height:45vh;padding:10px;gap:6px} #pvbig .ph{font-size:15px} #pvbig .pfm{font-size:12px}}
+@media (max-width:760px){#vwin{overflow:auto} #vwin .vc{flex:none;max-height:132px}}
+#swin .grow{gap:8px}
+#swin .grow .seg button{border-width:1px;border-radius:10px;background:transparent}
+#swin .grow .seg button:hover{border-color:var(--accent)}
+#swin .grow .seg button[aria-pressed="true"]{box-shadow:none;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cd{position:absolute;top:0;left:0;width:var(--cw);height:var(--cw);border-radius:8px;display:grid;place-items:center;
+  font:500 20px var(--mono);color:var(--cfg);background:hsl(calc(var(--v)*42) 62% var(--cl));
+  transform:translateX(calc(var(--i)*(var(--cw) + var(--gap))));transition:transform .35s ease, box-shadow .3s}
+.cd.hit{box-shadow:0 0 0 3px var(--hit)}
+.slots{display:flex;gap:var(--gap,6px);--cw:clamp(34px,10vw,56px)}
+.slots span{width:var(--cw);text-align:center;font:500 12px var(--mono);color:var(--muted);border-top:2px solid var(--line);padding-top:2px}
+.pair{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.arr{font-size:22px;color:var(--muted);align-self:center}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;display:flex;align-items:center;gap:6px;background:var(--bg)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+/* кнопки игры */
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{background:var(--bg);color:var(--fg);border:1.5px solid var(--c,var(--line));border-radius:8px;padding:8px 10px;cursor:pointer;
+  font:600 14px var(--sans);display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.btn:hover{background:var(--panel)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.mode:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn svg{width:96px;height:14px}
+.btn.plain{justify-content:center;align-items:center}
+/* карта объектов */
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px}
+.mode{border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);padding:8px 6px;cursor:pointer;
+  display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;font:inherit;min-width:0}
+.mode b{font-size:13px}
+.mode .s{font-size:11px;color:var(--muted)}
+.mode svg{width:100%;max-width:96px;height:auto}
+.mode[aria-pressed="true"]{border-color:var(--accent);background:var(--panel);box-shadow:0 0 0 2px var(--accent) inset}
+svg.ch{width:100%;height:auto;display:block}
+svg#ring line,svg#tile line,svg#ring circle,svg#tile circle{vector-effect:non-scaling-stroke}
+/* при приближении точки и цифры растут медленнее картинки, иначе на больших графах всё сливается */
+svg#ring circle.nd,svg#ring text.nl,svg#ring text.tx,svg#tile circle{transform-box:fill-box;transform-origin:center;transform:scale(var(--zs,1))}
+svg#ring,svg#tile{touch-action:none}
+.tx{fill:var(--muted);font:11px var(--mono)}
+.tx.b{fill:var(--fg);font-size:12px}
+.read{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:30px}
+.step{display:inline-grid;place-items:center;min-width:28px;height:26px;padding:0 6px;border-radius:6px;color:var(--panel);font:600 13px var(--mono)}
+/* хранение */
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.card{flex:1 1 112px;border:1px solid var(--line);border-radius:8px;padding:10px 8px;background:var(--bg);display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;min-width:0}
+.card b{font-size:13px}
+.card .s{font-size:12px;color:var(--muted)}
+.card svg{width:100%;max-width:118px;height:auto;display:block}
+.arrow{align-self:center;color:var(--muted);font-size:18px;flex:none}
+.funnel{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.num{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--bg);display:flex;flex-direction:column;gap:2px}
+.num .v{font:500 20px var(--mono)}
+.num .l{font-size:12px;color:var(--muted)}
+.op{font:600 13px var(--mono);color:var(--panel);background:var(--accent);border-radius:999px;padding:3px 9px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600}
+td.ok{color:var(--ok)} td.bad{color:var(--warn)} td.q{color:var(--wait)}
+@media (prefers-reduced-motion:reduce){.cd{transition:none}}
+</style>
+
+<div class="wrap">
+  <h1>Как ищется диаметр</h1>
+  <section class="gbar" aria-label="Граф: настройки и вид">
+    <div class="gline"><div class="seg"><button type="button" id="sopen" aria-pressed="false" title="что выбрано сейчас: длина ряда, раскладка, шаги Конструктора; нажать — открыть или закрыть последний раздел меню слева"><svg class="bg" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg><b class="vh1">Меню</b><span id="gsum"></span></button></div></div>
+  </section>
+  <div id="swin" role="dialog" aria-label="Настройки графа" hidden>
+    <div class="vh"><div class="seg" id="stabs"></div><button type="button" class="lb" id="sclose" title="закрыть панель и вернуться на страницу; настройки останутся" aria-label="закрыть панель">×</button></div>
+    <div class="grow" data-st="g"><span class="glab">Длина ряда n · точек в графе</span><div class="seg" id="seg"></div></div>
+    <div class="grow" data-st="g"><span class="glab" title="какие связи между точками нарисованы: по ходу, которым связь получена, и по её длине на картинке">Какие связи видны</span><div class="lseg" id="lseg"></div></div>
+    <div class="grow" data-st="g"><span class="glab" title="показать не весь граф, а его часть: ближние слои или сектор круга">Какая часть графа видна</span><div class="lseg" id="lseg2"></div></div>
+    <div class="grow" data-st="l"><span class="glab" title="раскладка ставит каждую вершину графа на место; шаги Конструктора двигают уже расставленные точки">Вершина → место · 2</span><div class="seg" id="lay"></div></div>
+    <div class="lseg" id="lseg3" data-st="l"></div>
+    <div class="grow" data-st="m"><span class="glab" title="ряд карточек — перестановка, в которой ты сейчас; кнопки делают ход, и точка на графе переходит по связи этого хода">Ряд и ходы · граф двигается вместе</span><div class="rowbox"><div class="cards n4" id="play"></div><div class="slots" id="s-play"></div></div><div class="btns" id="btns"></div></div>
+    <div class="grow" data-st="h"><span class="glab" title="показать или скрыть связи, полученные ходом X, E или O">Связи каких ходов видны</span><div class="seg" id="mseg"></div></div>
+    <div class="grow" data-st="c"><div class="modes" id="modes"></div></div>
+    <div class="grow" data-st="h"><div class="modes" id="modes2"></div></div>
+    <div class="lseg" data-st="v"><label title="насколько ярко нарисованы связи между точками; 1 — как обычно"><span>яркость связей</span><input type="range" id="e-bri" min="0.3" max="5" step="0.1" value="1"><b id="e-bri-t">× 1.0</b></label><label title="насколько ярко нарисованы точки графа; 1 — как обычно"><span>яркость точек</span><input type="range" id="n-bri" min="0.1" max="3" step="0.1" value="1"><b id="n-bri-t">× 1.0</b></label></div>
+    <div class="grow" id="row-cam" data-st="v" hidden><span class="glab">Автоповорот</span><div class="seg" id="camseg"></div></div>
+    <div class="vnote" data-st="v">Автоповорот появится, когда в Конструкторе есть хотя бы один шаг</div>
+  </div>
+  <div id="vwin" role="dialog" aria-label="Конструктор вида" hidden></div>
+
+  <section>
+    <h2><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10"/></svg>Нажми кнопку: ряд и граф двигаются вместе</h2>
+    <svg class="ch" id="ring" viewBox="0 0 640 420" role="img" aria-label="Граф перестановок, кольца по расстоянию"></svg>
+    <svg class="ch" id="tile" viewBox="0 0 640 420" role="img" aria-label="Граф как мозаика из зеркальных многоугольников" hidden></svg>
+    <canvas id="cv" width="1280" height="840" hidden aria-label="Граф перестановок в 3D, вращается перетаскиванием"></canvas>
+    <div id="gstat" aria-label="Сколько связей и точек видно на картинке"></div>
+    <div class="lab" id="hint">клик по точке — выбрать перестановку</div>
+    <div class="read" id="read"></div>
+    <div class="xp" id="explain"></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  function el(tag,attrs,parent,text){
+    var e=document.createElementNS(NS,tag);
+    for(var k in attrs){e.setAttribute(k,attrs[k]);}
+    if(text!==undefined){e.textContent=text;}
+    if(parent){parent.appendChild(e);}
+    return e;
+  }
+  function col(v){return 'hsl('+(v*42)+' 62% var(--cl))';}
+  var MCOL=['var(--x)','var(--e)','var(--o)'], MNAME=['X','E','O'];
+
+  /* ---------- блок 1: статичные ряды ---------- */
+  function staticRow(boxId,slotsId,vals){
+    var box=document.getElementById(boxId), sl=document.getElementById(slotsId);
+    vals.forEach(function(v,i){
+      var c=document.createElement('div'); c.className='cd'; c.textContent=v;
+      c.style.setProperty('--v',v); c.style.setProperty('--i',i); box.appendChild(c);
+      var s=document.createElement('span'); s.textContent=i; sl.appendChild(s);
+    });
+  }
+
+  /* ---------- граф и игра (n = 4 или 5) ---------- */
+  var N=5, perms=[], rankOf={}, M=0, MV=[], nb=[], dist=[], par=[], pm=[], D=0, layers=[];
+  var px=[], py=[], edges=[], edgeOf={}, nodes=[], brk=null, curMark=null, cards=[];
+  var state=0, trail=[0], trailMoves=[], busy=false;
+  var diamAll=true, DALL={};
+  /* все кратчайшие дороги до далёких точек: рёбра и вершины, лежащие на хотя бы одной из них; число дорог */
+  function diamAllData(){
+    if(DALL[N]){return DALL[N];}
+    var ne=new Uint8Array(edges.length), nn=new Uint8Array(M), cnt=new Float64Array(M), i, k, m, v;
+    cnt[0]=1; for(k=1;k<=D;k++){layers[k].forEach(function(u){nb[u].forEach(function(w){if(dist[w]===k-1){cnt[u]+=cnt[w];}});});}
+    var total=0, stack=[], seen=new Uint8Array(M);
+    layers[D].forEach(function(u){total+=cnt[u]; if(!seen[u]){seen[u]=1;stack.push(u);}});
+    while(stack.length){v=stack.pop(); nn[v]=1; nb[v].forEach(function(w){if(dist[w]===dist[v]-1){var ed=edgeOf[edgeKeyOf(v,w)]; if(ed){ne[ed.j]=1;} if(!seen[w]){seen[w]=1;stack.push(w);}}});}
+    DALL[N]={ne:ne,nn:nn,total:total};
+    return DALL[N];
+  }
+  var far=0, farIdx=0, pathNodes=[], pathMoves=[], selNodes=[], selPathMoves=[], layerK=1, mode='plain', nodeR=6.5, sc=1, big=false;
+  var SC={4:1,5:0.7,6:0.55,7:0.5,8:0.45}, RR={4:6.5,5:5.2,6:2.6,7:1.6,8:1.0};
+  var nlabels=[], ringEls=[], proj3=null, downX=0, downY=0;
+  var CX=320,CY=210,RMAX=178;
+  var ring=document.getElementById('ring'), play=document.getElementById('play'), sp=document.getElementById('s-play'), btns=document.getElementById('btns');
+  var modesBox=document.getElementById('modes'), readBox=document.getElementById('read'), seg=document.getElementById('seg');
+  var cv=document.getElementById('cv'), hint=document.getElementById('hint'), exBox=document.getElementById('explain');
+  var view='2d', yaw=0.6, pitch=0.35, zoom=1, panX=0, panY=0, auto=false, dragging=false, P3={}, drawPending=false;
+  var eBlk=[], eOp=[], eW=[], nOp=[], nRr=[], nCol=[], nHue=[], branch=[], groups=[], desc=[];
+  var fold={key:'x4',t:0,anim:null}, FC={};
+  var show=[true,true,true], showH=true, showV=true, selMoves=[false,false,false];
+  var eOpPrev=[], eWPrev=[], eDashPrev=[], ePosV=[], nOpPrev=[], nRPrev=[], nFillPrev=[], nPosV=[], nlOpPrev=[], posVer=1, egrp=null, edgesHidden=false;
+  var sched={raf:0,fast:false,render:false,tm:0};
+  var ov={play:true,x:false,e:false,o:false,dip:false,layer:false,center:false,diam:false,far:false,path:false}, BASES={dist:1,struct:1,fold:1,cox:1,tile:1};
+  var layoutMode='ring', pxR=[], pyR=[], ringTxt=[], layBtn=null, layRing=null;
+  var centerSel=0, ctrBtns=[], cutL=99, strG=1, angG=[], vb={x:0,y:0,w:640,h:420}, panMoved=false, sCut=null, sStr=null, tCut=null, tStr=null, cutCnt=0;
+  var eLen=[], lenMin=0, lenMax=99, lenCap=99, visCnt=0, hideLone=false, loneCnt=0;
+  function ap(p,m){var q=p.slice();m.forEach(function(pr){var t=q[pr[0]];q[pr[0]]=q[pr[1]];q[pr[1]]=t;});return q;}
+  function hue(k){return Math.round(215-185*k/D);}
+  function rad(k){return k===0?0:k*RMAX/D;}
+  function edgeKeyOf(a,b){return Math.min(a,b)+'-'+Math.max(a,b);}
+  function movesFor(n){
+    var X=[[0,1]], E=[], O=[];
+    for(var i=0;i+1<n;i+=2){E.push([i,i+1]);}
+    for(var j=1;j+1<n;j+=2){O.push([j,j+1]);}
+    return [X,E,O];
+  }
+  function buildGraph(n){
+    N=n; MV=movesFor(n); sc=SC[n]; nodeR=RR[n]; big=(n>=6);
+    fold.t=0; if(fold.anim){clearInterval(fold.anim);fold.anim=null;}
+    perms=[]; var base=[]; for(var z=0;z<n;z++){base.push(z);}
+    (function gen(cur,rest){
+      if(!rest.length){perms.push(cur);return;}
+      for(var i=0;i<rest.length;i++){gen(cur.concat(rest[i]),rest.slice(0,i).concat(rest.slice(i+1)));}
+    })([],base);
+    rankOf={}; perms.forEach(function(p,i){rankOf[p.join('')]=i;});
+    M=perms.length;
+    nb=perms.map(function(p){return MV.map(function(m){return rankOf[ap(p,m).join('')];});});
+    dist=[];par=[];pm=[]; for(var i0=0;i0<M;i0++){dist.push(-1);par.push(-1);pm.push(-1);}
+    dist[0]=0; var queue=[0];
+    for(var h=0;h<queue.length;h++){
+      var u=queue[h];
+      for(var m=0;m<3;m++){var v=nb[u][m]; if(dist[v]<0){dist[v]=dist[u]+1;par[v]=u;pm[v]=m;queue.push(v);}}
+    }
+    D=0; for(var iD=0;iD<M;iD++){if(dist[iD]>D){D=dist[iD];}}
+    layers=[]; for(var k=0;k<=D;k++){layers.push([]);}
+    dist.forEach(function(d,i){layers[d].push(i);});
+    branch=[]; for(var i1=0;i1<M;i1++){branch.push(-1);}
+    queue.forEach(function(u2){if(u2===0){return;} branch[u2]=(par[u2]===0)?pm[u2]:branch[par[u2]];});
+    desc=new Array(M); desc[0]=0;
+    for(var i4=1;i4<M;i4++){var dc=0; for(var m4=0;m4<3;m4++){if(dist[nb[i4][m4]]===dist[i4]-1){dc++;}} desc[i4]=dc;}
+    var ang=new Array(M); ang[0]=0;
+    layers[1].forEach(function(id,j){ang[id]=j*2*Math.PI/layers[1].length-Math.PI/2;});
+    for(var kk=2;kk<=D;kk++){
+      var order=layers[kk].map(function(id){
+        var sx=0,sy=0;
+        nb[id].forEach(function(v2){if(dist[v2]===kk-1){sx+=Math.cos(ang[v2]);sy+=Math.sin(ang[v2]);}});
+        return {id:id,mean:Math.atan2(sy,sx)};
+      }).sort(function(a,b){return a.mean-b.mean;});
+      var step=2*Math.PI/order.length, sx2=0, sy2=0;
+      order.forEach(function(o,idx){sx2+=Math.cos(o.mean-idx*step);sy2+=Math.sin(o.mean-idx*step);});
+      var off=Math.atan2(sy2,sx2);
+      order.forEach(function(o,idx){ang[o.id]=off+idx*step;});
+    }
+    angG=ang.slice();
+    px=perms.map(function(p,i){return CX+rad(dist[i])*Math.cos(ang[i]);});
+    py=perms.map(function(p,i){return CY+rad(dist[i])*Math.sin(ang[i]);});
+
+    while(ring.firstChild){ring.removeChild(ring.firstChild);}
+    ringEls=[]; nlabels=[]; ringTxt=[];
+    for(var rk=1;rk<=D;rk++){
+      var cc=el('circle',{cx:CX,cy:CY,r:rad(rk),fill:'none','stroke-width':1,'stroke-dasharray':'3 4'},ring);
+      cc.style.stroke='var(--line)'; ringEls[rk]=cc;
+      if(D<=12||rk%5===0){ringTxt.push({t:el('text',{x:CX+rad(rk)*0.7071+4,y:CY-rad(rk)*0.7071-3,'class':'tx'},ring,rk),k:rk});}
+    }
+    egrp=el('g',{},ring); edgesHidden=false;
+    edges=[]; edgeOf={}; var seen={};
+    for(var a=0;a<M;a++){for(var mm=0;mm<3;mm++){
+      var b2=nb[a][mm], key=Math.min(a,b2)+'-'+Math.max(a,b2)+'-'+mm;
+      if(seen[key]){continue;} seen[key]=true;
+      var ln=el('line',{x1:px[a],y1:py[a],x2:px[b2],y2:py[b2]},egrp);
+      ln.style.stroke=MCOL[mm];
+      var ed={el:ln,a:a,b:b2,m:mm,j:edges.length,tree:((par[b2]===a&&pm[b2]===mm)||(par[a]===b2&&pm[a]===mm))}; edges.push(ed);
+      edgeOf[edgeKeyOf(a,b2)]=ed;
+    }}
+    pxR=px.slice(); pyR=py.slice();
+    var dr0=RMAX/D; eLen=new Array(edges.length); lenCap=1;
+    edges.forEach(function(e){var L0=Math.hypot(px[e.a]-px[e.b],py[e.a]-py[e.b])/dr0; eLen[e.j]=L0; if(L0>lenCap){lenCap=L0;}});
+    lenCap=Math.ceil(lenCap); lenMin=0; lenMax=lenCap; syncLseg();
+    cutL=D; if(sCut){syncV2();}
+    nodes=perms.map(function(p,i){
+      var c=el('circle',{cx:px[i],cy:py[i],r:i===0?nodeR+(big?3.5:2.5):nodeR,'class':'nd'},ring);
+      c.style.stroke='var(--panel)'; c.style.strokeWidth='1.2';
+      return c;
+    });
+    if(n<=5){
+      perms.forEach(function(p,i){
+        var t=el('text',{x:px[i],y:py[i]+(n===4?3.2:2.6),'class':'nl','font-size':(n===4?9:7)},ring,String(dist[i]));
+        nlabels.push(t);
+      });
+    }
+    brk=el('g',{},ring);
+    curMark=el('circle',{cx:px[0],cy:py[0],r:Math.max(10,nodeR+6.5),fill:'none','stroke-width':3,'class':'nd'},ring);
+    curMark.style.stroke='var(--fg)';
+
+    eOpPrev=[]; eWPrev=[]; eDashPrev=[]; nOpPrev=[]; nRPrev=[]; nFillPrev=[]; nlOpPrev=[]; posVer=1; ePosV=new Array(edges.length); nPosV=new Array(M);
+    for(var iq0=0;iq0<edges.length;iq0++){ePosV[iq0]=1;} for(var iq1=0;iq1<M;iq1++){nPosV[iq1]=1;}
+    farIdx=0; far=layers[D][0]; pathNodes=[]; pathMoves=[];
+    var cur=far; while(cur!==0){pathNodes.push(cur);pathMoves.push(pm[cur]);cur=par[cur];} pathNodes.push(0);
+
+    while(play.firstChild){play.removeChild(play.firstChild);}
+    while(sp.firstChild){sp.removeChild(sp.firstChild);}
+    play.className='cards n'+n; cards=[];
+    for(var v0=0;v0<n;v0++){
+      var cd=document.createElement('div'); cd.className='cd'; cd.textContent=v0; cd.style.setProperty('--v',v0);
+      play.appendChild(cd); cards.push(cd);
+      var sl=document.createElement('span'); sl.textContent=v0; sp.appendChild(sl);
+    }
+    state=0; trail=[0]; trailMoves=[]; layerK=1;
+    if(layoutMode!=='ring'||strG!==1){applyLayout();}
+    buildButtons(); layoutCards(0,null);
+  }
+
+  /* игра */
+  function layoutCards(flashMove,flashIds){
+    var p=perms[state];
+    cards.forEach(function(c,v){c.style.setProperty('--i',p.indexOf(v));});
+    if(flashIds){flashIds.forEach(function(v){
+      cards[v].style.setProperty('--hit',MCOL[flashMove]); cards[v].classList.add('hit');
+      setTimeout(function(){cards[v].classList.remove('hit');},450);
+    });}
+  }
+  function doMove(mi){
+    var before=perms[state], after=ap(before,MV[mi]);
+    var moved=[]; MV[mi].forEach(function(pr){moved.push(before[pr[0]],before[pr[1]]);});
+    state=rankOf[after.join('')]; trail.push(state); trailMoves.push(mi);
+    layoutCards(mi,moved); render();
+  }
+  function specSvg(mi){
+    var s=el('svg',{viewBox:'0 0 96 14'}), dx=80/(N-1);
+    for(var i=0;i<N;i++){var d=el('circle',{cx:8+i*dx,cy:7,r:3},s);d.style.fill='var(--muted)';}
+    MV[mi].forEach(function(p){
+      var x1=8+p[0]*dx, x2=8+p[1]*dx;
+      var r=el('rect',{x:x1-2,y:5,width:x2-x1+4,height:4,rx:2},s);r.style.fill=MCOL[mi];
+    });
+    return s;
+  }
+  function plain(label,fn){
+    var b=document.createElement('button'); b.type='button'; b.className='btn plain'; b.textContent=label;
+    b.addEventListener('click',fn); btns.appendChild(b); return b;
+  }
+  function buildButtons(){
+    while(btns.firstChild){btns.removeChild(btns.firstChild);}
+    MV.forEach(function(mv,mi){
+      var b=document.createElement('button'); b.type='button'; b.className='btn'; b.style.setProperty('--c',MCOL[mi]);
+      var t=document.createElement('span'); t.innerHTML='Ход <b style="color:'+MCOL[mi]+'">'+MNAME[mi]+'</b>';
+      b.appendChild(t); b.appendChild(specSvg(mi));
+      b.addEventListener('click',function(){if(!busy){doMove(mi);}});
+      btns.appendChild(b);
+    });
+    plain('К порядку',function(){
+      if(busy||state===0){return;}
+      busy=true;
+      (function stepBack(){
+        if(state===0){busy=false;return;}
+        doMove(pm[state]);
+        setTimeout(stepBack,big?380:650);
+      })();
+    });
+    plain('На самую далёкую',function(){
+      if(busy){return;}
+      state=layers[D][0]; trail=[state]; trailMoves=[]; layoutCards(0,null); render();
+    });
+    plain('Сброс',function(){
+      if(busy){return;}
+      state=0; trail=[0]; trailMoves=[]; layoutCards(0,null); render();
+    });
+  }
+  function updateSeg(){
+    Array.prototype.forEach.call(seg.children,function(b){b.setAttribute('aria-pressed',(+b.dataset.n===N)?'true':'false');});
+  }
+  var SEGL={4:'24 точки',5:'120 точек',6:'720 точек',7:'5 040 точек',8:'40 320 точек'};
+  [4,5,6,7].forEach(function(n){
+    var b=document.createElement('button'); b.type='button'; b.dataset.n=n; b.title='n = '+n+': в графе '+SEGL[n]; b.appendChild(document.createElement('b')).textContent='n = '+n; b.appendChild(document.createElement('small')).textContent=SEGL[n].replace(/\s*точ\S*/,'');
+    b.addEventListener('click',function(){
+      if(busy||n===N){return;}
+      buildGraph(n); updateSeg(); if(typeof updChain==='function'){updChain();} render();
+    });
+    seg.appendChild(b);
+  });
+
+  /* карта объектов = режимы подсветки */
+  function mini(kind){
+    var s=el('svg',{viewBox:'0 0 96 40'});
+    function dotAt(x,y,r,fill){var c=el('circle',{cx:x,cy:y,r:r},s);c.style.fill=fill;return c;}
+    function line(x1,y1,x2,y2,stroke,w){var l=el('line',{x1:x1,y1:y1,x2:x2,y2:y2,'stroke-width':w||2},s);l.style.stroke=stroke;return l;}
+    if(kind==='play'){
+      line(14,28,40,12,'var(--x)');line(40,12,64,26,'var(--e)');line(64,26,84,10,'var(--o)');
+      dotAt(14,28,5,'var(--accent)');dotAt(40,12,4,'var(--cell)');dotAt(64,26,4,'var(--cell)');dotAt(84,10,6,'var(--fg)');
+    }else if(kind==='x'||kind==='e'||kind==='o'){
+      var mi0={x:0,e:1,o:2}[kind], pts=[[16,26],[44,10],[72,28],[84,10]];
+      pts.forEach(function(p,i,arr){if(i<3){line(p[0],p[1],arr[i+1][0],arr[i+1][1],MCOL[mi0],2.6);}});
+      pts.forEach(function(p){dotAt(p[0],p[1],4,'var(--muted)');});
+    }else if(kind==='dist'){
+      [0,1,2,3].forEach(function(k){dotAt(14+k*22,20,5+k*0.5,'hsl('+(215-185*k/3)+' 60% var(--cl))');});
+      line(20,20,30,20,'var(--muted)',1.5);line(42,20,52,20,'var(--muted)',1.5);line(64,20,74,20,'var(--muted)',1.5);
+    }else if(kind==='layer'){
+      var c1=el('circle',{cx:48,cy:20,r:8,fill:'none','stroke-width':1.5},s);c1.style.stroke='var(--line)';
+      var c2=el('circle',{cx:48,cy:20,r:16,fill:'none','stroke-width':3},s);c2.style.stroke='var(--accent)';
+      dotAt(48,20,3,'var(--fg)');
+    }else if(kind==='center'){
+      dotAt(48,20,9,'var(--accent)');
+      [0,1,2,3,4].forEach(function(i){var a=i*1.26;dotAt(48+24*Math.cos(a),20+14*Math.sin(a),3,'var(--cell)');});
+    }else if(kind==='diam'){
+      dotAt(14,20,6,'var(--accent)');dotAt(82,20,6,'var(--warn)');
+      line(20,20,76,20,'var(--fg)',2);line(20,14,20,26,'var(--fg)',1.5);line(76,14,76,26,'var(--fg)',1.5);
+    }else if(kind==='far'){
+      [[22,12],[40,26],[58,10],[76,26],[48,20]].forEach(function(p,i){dotAt(p[0],p[1],i<4?5:3,i<4?'var(--warn)':'var(--cell)');});
+    }else if(kind==='dip'){
+      [[22,10,0],[50,20,1],[28,31,2]].forEach(function(p){line(p[0]-12,p[1],p[0]+12,p[1],MCOL[p[2]],2.4);dotAt(p[0]-12,p[1],3.6,MCOL[p[2]]);dotAt(p[0]+12,p[1],3.6,MCOL[p[2]]);});
+    }else if(kind==='tile'){
+      var hp=el('polygon',{points:'63,20 55.5,33 40.5,33 33,20 40.5,7 55.5,7',fill:'none','stroke-width':2},s); hp.style.stroke='var(--fg)';
+      dotAt(63,20,3.5,MCOL[0]);dotAt(40.5,33,3.5,MCOL[1]);dotAt(40.5,7,3.5,MCOL[2]);dotAt(33,20,3.5,'var(--warn)');
+    }else if(kind==='cox'){
+      line(18,32,48,8,'var(--muted)',1.5);line(48,8,78,32,'var(--e)',2);line(18,32,78,32,'var(--o)',2);
+      dotAt(18,32,6,MCOL[0]);dotAt(48,8,6,MCOL[1]);dotAt(78,32,6,MCOL[2]);
+    }else if(kind==='fold'){
+      [[14,10],[30,10],[14,30],[30,30]].forEach(function(p){dotAt(p[0],p[1],4,'var(--muted)');});
+      line(42,20,60,20,'var(--fg)',2);line(55,15,60,20,'var(--fg)',2);line(55,25,60,20,'var(--fg)',2);
+      dotAt(78,20,9,'var(--accent)');
+    }else if(kind==='struct'){
+      dotAt(48,20,5,'var(--fg)');
+      [[18,10,0],[78,12,1],[50,35,2]].forEach(function(p){line(48,20,p[0],p[1],MCOL[p[2]],2);dotAt(p[0],p[1],5,MCOL[p[2]]);});
+    }else if(kind==='path'){
+      [0,1,2].forEach(function(i){var r=el('rect',{x:10+i*28,y:10,width:22,height:20,rx:5},s);r.style.fill=MCOL[i];});
+      el('text',{x:90,y:25,'class':'tx b','text-anchor':'end'},s,'…');
+    }
+    return s;
+  }
+  var modeDefs=[
+    {id:'play',name:'Игра',sub:'где ты, соседи, путь'},
+    {id:'x',name:'Ход X',sub:'рёбра'},
+    {id:'e',name:'Ход E',sub:'рёбра'},
+    {id:'o',name:'Ход O',sub:'рёбра'},
+    {id:'dist',name:'Расстояние',sub:'ходов до порядка'},
+    {id:'struct',name:'Структура',sub:'ветки от центра'},
+    {id:'fold',name:'Склейка',sub:'классы по подгруппе'},
+    {id:'cox',name:'Коксетер',sub:'зеркала и выбросы'},
+    {id:'tile',name:'Мозаика',sub:'многоугольники и швы'},
+    {id:'dip',name:'Диполи',sub:'вкл/выкл по типам'},
+    {id:'layer',name:'Слой',sub:'одно расстояние'},
+    {id:'center',name:'Центр',sub:'откуда меряют'},
+    {id:'diam',name:'Диаметр',sub:'самая длинная дорога'},
+    {id:'far',name:'Далёкие',sub:'до кого дальше всего'},
+    {id:'path',name:'Путь',sub:'как дойти до порядка'}
+  ];
+  var mbtn={};
+  modeDefs.forEach(function(md){
+    var b=document.createElement('button'); b.type='button'; b.className='mode'; b.setAttribute('aria-pressed','false');
+    b.appendChild(mini(md.id));
+    var nm=document.createElement('b'); nm.textContent=md.name; b.appendChild(nm);
+    var sb=document.createElement('span'); sb.className='s'; sb.textContent=md.sub; b.appendChild(sb);
+    b.addEventListener('click',function(){
+      var id=md.id;
+      if(BASES[id]){mode=(mode===id)?'plain':id;}
+      else if(id==='layer'){
+        if(!ov.layer){ov.layer=true; layerK=1;}
+        else if(layerK<D){layerK++;}
+        else{ov.layer=false; layerK=1;}
+      }
+      else{ov[id]=!ov[id];}
+      render();
+    });
+    modesBox.appendChild(b); mbtn[md.id]=b;
+  });
+  function chip(html,color){
+    var s=document.createElement('span'); s.className='chip';
+    var d=document.createElement('span'); d.className='dot'; d.style.setProperty('--c',color);
+    s.appendChild(d); var t=document.createElement('span'); t.innerHTML=html; s.appendChild(t); return s;
+  }
+  function stepBadge(mi){var s=document.createElement('span'); s.className='step'; s.style.background=MCOL[mi]; s.textContent=MNAME[mi]; return s;}
+
+  function setHid(e,f){if(f){e.setAttribute('hidden','');}else{e.removeAttribute('hidden');}}
+  function applyVis(){
+    setHid(tile,mode!=='tile'||view==='3d'); setHid(ring,(mode==='tile'&&view!=='3d')||view==='3d'); setHid(cv,view!=='3d');
+  }
+  function applyLayout(fast){
+    if(layoutMode==='cox'){
+      var tl=ensureTile();
+      if(!tl.ok){layoutMode='ring'; if(hint){hint.textContent='при n = '+N+' группа конечна: раскладка по Коксетеру недоступна';} }
+    }
+    var vis=(layoutMode==='ring');
+    ringEls.forEach(function(c){if(c){c.style.opacity=vis?'':'0';}});
+    ringTxt.forEach(function(o){o.t.style.opacity=vis?'':'0';});
+    var i;
+    if(layoutMode==='cox'){
+      var tl2=ensureTile(), Rmax=0, cp=centerPolar(tl2,centerSel);
+      for(i=0;i<M;i++){if(cp.Rv[i]>Rmax){Rmax=cp.Rv[i];}}
+      px=[]; py=[]; var phs=cp.phi;
+      for(i=0;i<M;i++){var q0=cp.Rv[i]/(Rmax||1), rc=(q0>0)?RMAX*Math.pow(q0,strG):0, ph0=isFinite(phs[i])?phs[i]:0; /* центр: расстояние 0 или угол без значения — точка остаётся в центре */ px.push(CX+rc*Math.cos(ph0)); py.push(CY+rc*Math.sin(ph0));}
+    }else{
+      px=[]; py=[]; var ags=angG;
+      for(i=0;i<M;i++){var rr0=RMAX*Math.pow(dist[i]/D,strG); px.push(CX+rr0*Math.cos(ags[i])); py.push(CY+rr0*Math.sin(ags[i]));}
+      ringEls.forEach(function(c,k){if(c){c.setAttribute('r',RMAX*Math.pow(k/D,strG));}});
+      ringTxt.forEach(function(o){var rk2=RMAX*Math.pow(o.k/D,strG); o.t.setAttribute('x',CX+rk2*0.7071+4); o.t.setAttribute('y',CY-rk2*0.7071-3);});
+    }
+    PC={key:'',arr:null};
+    if(layBtn){layBtn.setAttribute('aria-pressed',layoutMode==='cox'?'true':'false'); layRing.setAttribute('aria-pressed',layoutMode==='cox'?'false':'true');}
+    if(fast){edgesHidden=true; if(egrp){egrp.style.visibility='hidden';} placeNodes();}
+    else{edgesHidden=false; if(egrp){egrp.style.visibility='';} placeAll();}
+  }
+  function permMul(g,p){var q=new Array(p.length);for(var i=0;i<p.length;i++){q[i]=g[p[i]];}return q;}
+  function invPerm(p){var q=new Array(p.length);for(var i=0;i<p.length;i++){q[p[i]]=i;}return q;}
+  function groupFrom(gens){
+    var id=perms[0].slice(), seen={}, q=[id]; seen[id.join('')]=true;
+    for(var h=0;h<q.length;h++){
+      gens.forEach(function(g){var r=permMul(g,q[h]), k=r.join(''); if(!seen[k]){seen[k]=true;q.push(r);}});
+    }
+    return q;
+  }
+  function foldData(){
+    var key=N+'|'+fold.key; if(FC[key]){return FC[key];}
+    var cls=new Array(M), order, i;
+    if(fold.key==='inv'){
+      order=2;
+      for(i=0;i<M;i++){var j=rankOf[invPerm(perms[i]).join('')]; cls[i]=Math.min(i,j);}
+    }else{
+      var gens=(fold.key==='x4')?[ap(perms[0],MV[0]),ap(perms[0],MV[1])]:[ap(perms[0],MV[1]),ap(perms[0],MV[2])];
+      var H=groupFrom(gens); order=H.length;
+      for(i=0;i<M;i++){
+        var m0=i;
+        for(var hi=0;hi<H.length;hi++){var j2=rankOf[permMul(H[hi],perms[i]).join('')]; if(j2<m0){m0=j2;}}
+        cls[i]=m0;
+      }
+    }
+    var mem={}; for(i=0;i<M;i++){if(!mem[cls[i]]){mem[cls[i]]=[];} mem[cls[i]].push(i);}
+    var rep={}, e=0, nCls=0;
+    Object.keys(mem).forEach(function(c){
+      var L=mem[c], best=L[0]; L.forEach(function(v){if(dist[v]<dist[best]){best=v;}});
+      rep[c]=best; nCls++; if(dist[best]>e){e=dist[best];}
+    });
+    FC[key]={cls:cls,mem:mem,rep:rep,e:e,nCls:nCls,order:order};
+    return FC[key];
+  }
+  function fx(i){if(fold.t>0){var fd=foldData(), r=fd.rep[fd.cls[i]]; return px[i]+(px[r]-px[i])*fold.t;} return px[i];}
+  function fy(i){if(fold.t>0){var fd=foldData(), r=fd.rep[fd.cls[i]]; return py[i]+(py[r]-py[i])*fold.t;} return py[i];}
+  function setNodePos(i){
+    nodes[i].setAttribute('cx',fx(i)); nodes[i].setAttribute('cy',fy(i));
+    if(nlabels.length){nlabels[i].setAttribute('x',fx(i)); nlabels[i].setAttribute('y',fy(i)+(N===4?3.2:2.6));}
+    nPosV[i]=posVer;
+  }
+  function setEdgePos(e){
+    e.el.setAttribute('x1',fx(e.a)); e.el.setAttribute('y1',fy(e.a)); e.el.setAttribute('x2',fx(e.b)); e.el.setAttribute('y2',fy(e.b));
+    ePosV[e.j]=posVer;
+  }
+  function placeNodes(){
+    posVer++;
+    for(var i=0;i<nodes.length;i++){if(nOp[i]>0.01){setNodePos(i);}}
+    curMark.style.display=ov.play?'':'none'; curMark.setAttribute('cx',fx(state)); curMark.setAttribute('cy',fy(state));
+  }
+  function placeAll(){
+    placeNodes();
+    if(!edgesHidden){edges.forEach(function(e){if(eOp[e.j]>0.01){setEdgePos(e);}});}
+  }
+  var nBri=1; function nShow(op){return (nBri<=1)?op*nBri:1-Math.pow(1-Math.min(1,op),nBri*nBri);} /* яркость точек: ниже 1 гасит все, выше 1 поднимает приглушённые */
+  var eBri=1; /* яркость связей: множитель видимой непрозрачности, на счёт видимых связей не влияет */
+  /* яркость выше 1 поднимает и те связи, что на больших графах скрыты (op = 0), кроме отсечённых настройками */
+  function eShow(op,j){var od=1-Math.pow(1-Math.min(1,op),eBri*eBri); if(eBri>1&&!eBlk[j]){od=Math.max(od,Math.min(0.3,0.12*(eBri-1)));} return od;} /* кривая круче прямого умножения: сдвиг ползунка на 0.4 уже заметен */
+  function putEdge(e,op,w,dash){
+    var od=eShow(op,e.j); if(eOpPrev[e.j]!==od){e.el.style.opacity=od; eOpPrev[e.j]=od;}
+    if(eWPrev[e.j]!==w){e.el.setAttribute('stroke-width',w); eWPrev[e.j]=w;}
+    if(eDashPrev[e.j]!==dash){e.el.setAttribute('stroke-dasharray',dash); eDashPrev[e.j]=dash;}
+    eOp[e.j]=op; eW[e.j]=w;
+    if(op>0.01 && !edgesHidden && ePosV[e.j]!==posVer){setEdgePos(e);}
+  }
+  /* события ползунков склеиваются: не больше одной перерисовки за кадр; во время перетаскивания линии не двигаются */
+  function flush(){
+    sched.raf=0;
+    var f=sched.fast, r=sched.render; sched.fast=false; sched.render=false;
+    if(f){applyLayout(true);}
+    if(r){render();}
+    requestDraw();
+  }
+  function kick(){if(!sched.raf){sched.raf=requestAnimationFrame(flush);}}
+  function scheduleFast(){
+    sched.fast=true; kick();
+    if(sched.tm){clearTimeout(sched.tm);} sched.tm=setTimeout(finalizeLayout,250);
+  }
+  function scheduleRender(){sched.render=true; kick();}
+  function finalizeLayout(){
+    if(sched.tm){clearTimeout(sched.tm); sched.tm=0;}
+    sched.fast=false; sched.render=false; sched.raf=0;
+    applyLayout(false); render(); requestDraw();
+  }
+  function foldAnim(target){
+    if(fold.anim){clearInterval(fold.anim);}
+    var steps=big?6:16, k=0, from=fold.t;
+    fold.anim=setInterval(function(){
+      k++; fold.t=from+(target-from)*k/steps; placeAll(); requestDraw();
+      if(k>=steps){clearInterval(fold.anim);fold.anim=null;fold.t=target;placeAll();requestDraw();render();}
+    },big?70:45);
+  }
+  function fmtBytes(b){return (b>=1e12)?((b/1e12).toFixed(2).replace('.',',')+' ТБ'):(Math.round(b/1e9)+' ГБ');}
+  function foldMem16(key){
+    var f16=20922789888000, cls16=(key==='x4')?f16/4:(key==='dih')?f16/32:(f16+46206736)/2;
+    return fmtBytes(cls16/4);
+  }
+
+  function ordOf(g){var k=1, x=g, id0=perms[0].join(''); while(x.join('')!==id0&&k<600){x=permMul(g,x);k++;} return k;}
+  function pmulS(a,b,L){var r=[],i,j;for(i=0;i<L;i++){r.push(0);}for(i=0;i<a.length;i++){if(!a[i]){continue;}for(j=0;j<b.length&&i+j<L;j++){r[i+j]+=a[i]*b[j];}}return r;}
+  function pinvS(a,L){var r=[1],k,j;for(k=1;k<L;k++){var s2=0;for(j=1;j<=k&&j<a.length;j++){s2+=a[j]*r[k-j];}r.push(-s2);}return r;}
+  function polyS(c,L){var r=[],i;for(i=0;i<L;i++){r.push(i<c.length?c[i]:0);}return r;}
+  function dihS(m,L){var ones=[],i;for(i=0;i<m;i++){ones.push(1);}return pmulS(polyS([1,1],L),polyS(ones,L),L);}
+  function coxGrowth(mxe,mxo,meo,L){
+    if(mxe===2&&mxo===3&&meo===4){return pmulS(pmulS(polyS([1,1],L),polyS([1,1,1,1],L),L),polyS([1,1,1,1,1,1],L),L);}
+    var terms=[[1,0,polyS([1],L)],[-1,1,polyS([1,1],L)],[-1,1,polyS([1,1],L)],[-1,1,polyS([1,1],L)],[1,mxe,dihS(mxe,L)],[1,mxo,dihS(mxo,L)],[1,meo,dihS(meo,L)]];
+    var tot=polyS([],L);
+    terms.forEach(function(t){
+      var inv=pinvS(t[2],L), sh=polyS([],L), i, j;
+      for(i=0;i<L-t[1];i++){sh[i+t[1]]=inv[i];}
+      for(j=0;j<L;j++){tot[j]+=t[0]*sh[j];}
+    });
+    return pinvS(tot,L);
+  }
+  function cycleThrough(s0,a,b){
+    var arr=[s0], cur=s0, t=0, guard=4*N+30;
+    do{cur=nb[cur][(t%2===0)?a:b]; arr.push(cur); t++;}while(!(cur===s0&&t%2===0)&&t<guard);
+    return arr;
+  }
+  function coxCycles(){
+    var nodeSet={}, edgeSet={}, info=[];
+    [[0,1],[0,2],[1,2]].forEach(function(pr){
+      var arr=cycleThrough(state,pr[0],pr[1]), i;
+      for(i=0;i<arr.length-1;i++){
+        nodeSet[arr[i]]=true;
+        var ed=edgeOf[edgeKeyOf(arr[i],arr[i+1])]; if(ed){edgeSet[ed.j]=pr[0]*3+pr[1];}
+      }
+      info.push({a:pr[0],b:pr[1],len:arr.length-1});
+    });
+    return {nodeSet:nodeSet,edgeSet:edgeSet,info:info};
+  }
+  function descHue(d){return d===3?5:(d===2?40:210);}
+
+  /* ---------- мозаика: граф как кусок гиперболической мозаики из зеркальных многоугольников ---------- */
+  var tileL=9, TLc={}, TCOL=[40,170,280], tileSeg=-1, segA=360, sSegA=null, tSegA=null, len3=60, sLen3=null, tLen3=null;
+  function l3ok(pos,a,b){if(len3>=60){return true;} var dx=pos[3*a]-pos[3*b], dy=pos[3*a+1]-pos[3*b+1], dz=pos[3*a+2]-pos[3*b+2]; return Math.sqrt(dx*dx+dy*dy+dz*dz)*D<=len3+1e-9;}
+  /* сегмент по углу: 0° — сверху, по часовой; видны точки с углом от 0 до segA */
+  function segOkArr(){
+    var ok=new Uint8Array(M), i;
+    if(segA>=360){ok.fill(1);return ok;}
+    for(i=0;i<M;i++){var a=Math.atan2(py[i]-CY,px[i]-CX)*180/Math.PI+90; a=((a%360)+360)%360; ok[i]=(i===0||a<=segA+1e-9)?1:0;}
+    return ok;
+  }
+  var tile=document.getElementById('tile');
+  function ip3(x,y){return x[0]*y[0]-x[1]*y[1]-x[2]*y[2];}
+  function mm3(A,B){var C=new Float64Array(9),i,j,k,s3;for(i=0;i<3;i++){for(j=0;j<3;j++){s3=0;for(k=0;k<3;k++){s3+=A[3*i+k]*B[3*k+j];}C[3*i+j]=s3;}}return C;}
+  function mv3(A,v){return [A[0]*v[0]+A[1]*v[1]+A[2]*v[2],A[3]*v[0]+A[4]*v[1]+A[5]*v[2],A[6]*v[0]+A[7]*v[1]+A[8]*v[2]];}
+  function reflM(n3){
+    var J=[1,-1,-1], R=new Float64Array(9), i, j;
+    for(i=0;i<3;i++){for(j=0;j<3;j++){R[3*i+j]=(i===j?1:0)+2*n3[i]*n3[j]*J[j];}}
+    return R;
+  }
+  function inv3(G){
+    var a=G[0][0],b=G[0][1],c=G[0][2],d=G[1][0],e=G[1][1],f=G[1][2],g=G[2][0],h=G[2][1],k=G[2][2];
+    var det=a*(e*k-f*h)-b*(d*k-f*g)+c*(d*h-e*g);
+    return [[(e*k-f*h)/det,(c*h-b*k)/det,(b*f-c*e)/det],[(f*g-d*k)/det,(a*k-c*g)/det,(c*d-a*f)/det],[(d*h-e*g)/det,(b*g-a*h)/det,(a*e-b*d)/det]];
+  }
+  function relDiff(A,B){var m=0,sm=0,i;for(i=0;i<9;i++){var df=Math.abs(A[i]-B[i]); if(df>m){m=df;} var ab=Math.abs(A[i]); if(ab>sm){sm=ab;}} return m/(sm||1);}
+  function ensureTile(){
+    if(TLc[N]){return TLc[N];}
+    var gX=ap(perms[0],MV[0]), gE=ap(perms[0],MV[1]), gO=ap(perms[0],MV[2]);
+    var mxe=ordOf(permMul(gX,gE)), mxo=ordOf(permMul(gX,gO)), meo=ordOf(permMul(gE,gO));
+    var th=Math.PI/mxo, chh0=Math.cos(Math.PI/meo)/Math.sin(th);
+    if(mxe!==2||!(1/mxe+1/mxo+1/meo<1-1e-9)||!(chh0>1)){TLc[N]={ok:false,mxe:mxe,mxo:mxo,meo:meo}; return TLc[N];}
+    var c=Math.log(chh0+Math.sqrt(chh0*chh0-1));
+    var nX=[0,0,1], nO=[0,Math.sin(th),-Math.cos(th)], nE=[-Math.sinh(c),-Math.cosh(c),0];
+    var ns=[nX,nE,nO], Rm=ns.map(reflM);
+    var G=ns.map(function(a){return ns.map(function(b){return ip3(a,b);});});
+    var Gi=inv3(G);
+    var fv=[0,1,2].map(function(i){var v=[0,0,0],j,k; for(j=0;j<3;j++){for(k=0;k<3;k++){v[k]+=Gi[i][j]*ns[j][k];}} return v;});
+    var q=[fv[0][0]+fv[1][0]+fv[2][0],fv[0][1]+fv[1][1]+fv[2][1],fv[0][2]+fv[1][2]+fv[2][2]];
+    if(q[0]<0){q=[-q[0],-q[1],-q[2]];}
+    if(!(ip3(q,q)>1e-9)){TLc[N]={ok:false,mxe:mxe,mxo:mxo,meo:meo}; return TLc[N];}
+    var qn=Math.sqrt(ip3(q,q)); q=[q[0]/qn,q[1]/qn,q[2]/qn];
+    function tang(v){var s4=ip3(v,q); return [v[0]-s4*q[0],v[1]-s4*q[1],v[2]-s4*q[2]];}
+    var t1=tang([0,1,0]), n1=Math.sqrt(-ip3(t1,t1)), e1=[t1[0]/n1,t1[1]/n1,t1[2]/n1];
+    var t2=tang([0,0,1]), s12=ip3(t2,e1); t2=[t2[0]+s12*e1[0],t2[1]+s12*e1[1],t2[2]+s12*e1[2]];
+    var n2=Math.sqrt(-ip3(t2,t2)), e2=[t2[0]/n2,t2[1]/n2,t2[2]/n2];
+    var Mv=new Array(M); Mv[0]=new Float64Array([1,0,0,0,1,0,0,0,1]);
+    var kk, v;
+    for(kk=1;kk<=D;kk++){layers[kk].forEach(function(u){Mv[u]=mm3(Mv[par[u]],Rm[pm[u]]);});}
+    var Rv=new Float64Array(M), phi=new Float64Array(M);
+    for(v=0;v<M;v++){
+      var pp=mv3(Mv[v],q), chv=ip3(q,pp), w=[pp[0]-chv*q[0],pp[1]-chv*q[1],pp[2]-chv*q[2]];
+      Rv[v]=Math.log(chv+Math.sqrt(Math.max(0,chv*chv-1)));
+      phi[v]=Math.atan2(-ip3(w,e2),-ip3(w,e1));
+    }
+    var cons=new Array(edges.length), seam=-1, nSeam=0;
+    edges.forEach(function(e){
+      var ok=(relDiff(Mv[e.b],mm3(Mv[e.a],Rm[e.m]))<1e-7)||(relDiff(Mv[e.a],mm3(Mv[e.b],Rm[e.m]))<1e-7);
+      cons[e.j]=ok;
+      if(!ok){nSeam++; var ml=Math.max(dist[e.a],dist[e.b]); if(seam<0||ml<seam){seam=ml;}}
+    });
+    var faces=[], v2;
+    for(v2=0;v2<M;v2++){
+      [[0,1],[0,2],[1,2]].forEach(function(pr,pi){
+        var arr=cycleThrough(v2,pr[0],pr[1]); arr.pop();
+        var mn=Math.min.apply(null,arr); if(mn!==v2){return;}
+        var ok2=true, ml2=0, i2;
+        for(i2=0;i2<arr.length;i2++){
+          var a1=arr[i2], b1=arr[(i2+1)%arr.length], ed=edgeOf[edgeKeyOf(a1,b1)];
+          if(!ed||!cons[ed.j]){ok2=false;}
+          if(dist[a1]>ml2){ml2=dist[a1];}
+        }
+        faces.push({pair:pi,nodes:arr,ok:ok2,ml:ml2});
+      });
+    }
+    TLc[N]={ok:true,mxe:mxe,mxo:mxo,meo:meo,Rv:Rv,phi:phi,cons:cons,seam:seam,nSeam:nSeam,faces:faces,Mv:Mv,q:q,fv:fv,Gi:Gi,cent:{}};
+    return TLc[N];
+  }
+  function basisAt(c){
+    function tg(v){var s5=ip3(v,c); return [v[0]-s5*c[0],v[1]-s5*c[1],v[2]-s5*c[2]];}
+    var t1=tg([0,1,0]); if(-ip3(t1,t1)<1e-6){t1=tg([0,0,1]);}
+    var n1=Math.sqrt(-ip3(t1,t1)), e1=[t1[0]/n1,t1[1]/n1,t1[2]/n1];
+    var t2=tg([0,0,1]), s12=ip3(t2,e1); t2=[t2[0]+s12*e1[0],t2[1]+s12*e1[1],t2[2]+s12*e1[2]];
+    if(-ip3(t2,t2)<1e-6){t2=tg([1,0,0]); s12=ip3(t2,e1); t2=[t2[0]+s12*e1[0],t2[1]+s12*e1[1],t2[2]+s12*e1[2]];}
+    var n2=Math.sqrt(-ip3(t2,t2));
+    return [e1,[t2[0]/n2,t2[1]/n2,t2[2]/n2]];
+  }
+  /* k: 0 — порядок, 1 — квадрат X–E, 2 — 12-угольник X–O, 3 — 2n-угольник E–O */
+  function centerPolar(tl,k){
+    if(k===0){return {Rv:tl.Rv,phi:tl.phi};}
+    if(tl.cent[k]){return tl.cent[k];}
+    var vi=({1:2,2:1,3:0})[k], f=tl.fv[vi].slice();
+    if(f[0]<0){f=[-f[0],-f[1],-f[2]];}
+    var nf=Math.sqrt(ip3(f,f)); f=[f[0]/nf,f[1]/nf,f[2]/nf];
+    var bs=basisAt(f), Rv2=new Float64Array(M), ph2=new Float64Array(M);
+    for(var v=0;v<M;v++){
+      var pp=mv3(tl.Mv[v],tl.q), chv=ip3(f,pp), w=[pp[0]-chv*f[0],pp[1]-chv*f[1],pp[2]-chv*f[2]];
+      Rv2[v]=Math.log(chv+Math.sqrt(Math.max(0,chv*chv-1)));
+      ph2[v]=Math.atan2(-ip3(w,bs[1]),-ip3(w,bs[0]));
+    }
+    tl.cent[k]={Rv:Rv2,phi:ph2};
+    return tl.cent[k];
+  }
+  function drawTile(){
+    while(tile.firstChild){tile.removeChild(tile.firstChild);}
+    var tl=ensureTile();
+    if(!tl.ok){
+      el('text',{x:320,y:200,'text-anchor':'middle','class':'tx b'},tile,'при n = '+N+' группа конечна: мозаика лежит на сфере');
+      el('text',{x:320,y:222,'text-anchor':'middle','class':'tx'},tile,'выбери n от 5 до 7');
+      return;
+    }
+    var L=Math.min(tileL,D), Rmax=0, i;
+    for(i=0;i<M;i++){if(dist[i]<=L&&tl.Rv[i]>Rmax){Rmax=tl.Rv[i];}}
+    var sc2=RMAX/(Rmax||1);
+    function TX(j){return CX+tl.Rv[j]*sc2*Math.cos(tl.phi[j]);}
+    function TY(j){return CY+tl.Rv[j]*sc2*Math.sin(tl.phi[j]);}
+    if(L<=12){
+      tl.faces.forEach(function(f){
+        if(f.ml>L){return;}
+        var prf=[[0,1],[0,2],[1,2]][f.pair]; if(!show[prf[0]]||!show[prf[1]]){return;}
+        var pts=f.nodes.map(function(vv){return TX(vv).toFixed(1)+','+TY(vv).toFixed(1);}).join(' ');
+        var pg=el('polygon',{points:pts},tile);
+        if(f.ok){pg.style.fill='hsl('+TCOL[f.pair]+' 60% var(--cl))'; pg.style.fillOpacity='0.3'; pg.style.stroke='none';}
+        else{pg.style.fill='none'; pg.style.stroke='var(--warn)'; pg.setAttribute('stroke-width',1.2); pg.setAttribute('stroke-dasharray','3 3');}
+      });
+    }
+    edges.forEach(function(e){
+      if(dist[e.a]>L||dist[e.b]>L){return;}
+      if(!show[e.m]){return;}
+      var ln=el('line',{x1:TX(e.a),y1:TY(e.a),x2:TX(e.b),y2:TY(e.b)},tile);
+      if(tl.cons[e.j]){ln.style.stroke=MCOL[e.m]; ln.style.opacity='0.85'; ln.setAttribute('stroke-width',1.3);}
+      else{ln.style.stroke='var(--warn)'; ln.style.opacity='0.9'; ln.setAttribute('stroke-width',2.4);}
+    });
+    var rn=(L>=14)?2:3.4;
+    for(i=0;i<M;i++){
+      if(dist[i]>L){continue;}
+      var c2=el('circle',{cx:TX(i),cy:TY(i),r:i===0?7:rn},tile);
+      c2.style.fill=(i===0)?'var(--accent)':'hsl('+descHue(desc[i])+' 70% var(--cl))'; c2.style.stroke='var(--panel)'; c2.style.strokeWidth='1';
+    }
+  }
+
+  var lseg=document.getElementById('lseg'), rMin=null, rMax=null, tMin=null, tMax=null, tCnt=null, pieE=null, pieN=null;
+  function setPie(pie,part,total,extra){
+    var C=2*Math.PI*17, f=total?part/total:0;
+    pie.fg.setAttribute('stroke-dasharray',(C*f).toFixed(2)+' '+(C*(1-f)).toFixed(2));
+    pie.tx.textContent=Math.round(100*f)+'%';
+    pie.bb.textContent=part+' из '+total+(extra||'');
+  }
+  function buildLseg(){
+    function mk(idn,labelText){
+      var lab=document.createElement('label'); var sp=document.createElement('span'); sp.textContent=labelText; lab.appendChild(sp);
+      var inp=document.createElement('input'); inp.type='range'; inp.id=idn; inp.min=0; inp.max=99; inp.step=0.5; lab.appendChild(inp);
+      var b=document.createElement('b'); lab.appendChild(b); lseg.appendChild(lab); return [inp,b];
+    }
+    var a=mk('len-min','связи не короче'); rMin=a[0]; tMin=a[1];
+    var c=mk('len-max','и не длиннее'); rMax=c[0]; tMax=c[1];
+    tCnt=document.createElement('div'); tCnt.className='pies'; document.getElementById('gstat').appendChild(tCnt);
+    function mkPie(title){
+      var w=document.createElement('div'); w.className='pie';
+      var sv=el('svg',{viewBox:'0 0 44 44'});
+      var bg=el('circle',{cx:22,cy:22,r:17,fill:'none','stroke-width':8},sv); bg.style.stroke='var(--warn)'; bg.style.opacity='0.35';
+      var fg=el('circle',{cx:22,cy:22,r:17,fill:'none','stroke-width':8,transform:'rotate(-90 22 22)','stroke-linecap':'butt'},sv); fg.style.stroke='var(--accent)';
+      var tx=el('text',{x:22,y:26,'text-anchor':'middle','class':'tx b','font-size':11},sv,'');
+      w.appendChild(sv);
+      var lab=document.createElement('span'); var t1=document.createElement('span'); t1.textContent=title+' '; var bb=document.createElement('b'); lab.appendChild(t1); lab.appendChild(bb); w.appendChild(lab);
+      return {w:w,fg:fg,tx:tx,bb:bb};
+    }
+    pieE=mkPie('связи'); pieN=mkPie('точки'); pieE.w.title='сколько связей видно на картинке из всех связей графа'; pieN.w.title='сколько точек осталось на картинке из всех точек графа'; tCnt.appendChild(pieE.w); tCnt.appendChild(pieN.w);
+    var hb=document.createElement('button'); hb.type='button'; hb.className='lb'; hb.id='hide-lone'; hb.textContent='скрыть точки без связей'; hb.style.minWidth='0'; hb.setAttribute('aria-pressed','false');
+    hb.addEventListener('click',function(){hideLone=!hideLone; hb.setAttribute('aria-pressed',hideLone?'true':'false'); render();});
+    lseg.appendChild(hb);
+    rMin.addEventListener('input',function(){lenMin=+rMin.value; if(lenMin>lenMax){lenMax=lenMin; rMax.value=lenMax;} scheduleRender();});
+    rMax.addEventListener('input',function(){lenMax=+rMax.value; if(lenMax<lenMin){lenMin=lenMax; rMin.value=lenMin;} scheduleRender();});
+  }
+  function syncLseg(){
+    if(!rMin){return;}
+    rMin.max=lenCap; rMax.max=lenCap; rMin.value=lenMin; rMax.value=lenMax;
+    tMin.textContent=lenMin.toFixed(1); tMax.textContent=(lenMax>=lenCap?'∞':lenMax.toFixed(1));
+    if(tCnt){
+      setPie(pieE,visCnt,edges.length,'');
+      var kept=M-loneCnt-cutCnt;
+      setPie(pieN,kept,M,(hideLone||cutL<D)?(' · исчезло '+(loneCnt+cutCnt)):'');
+      pieN.w.style.opacity=(hideLone||cutL<D)?'1':'0.45';
+    }
+  }
+  var lseg2=document.getElementById('lseg2');
+  function syncV2(){
+    if(!sCut){return;}
+    sCut.max=D; sCut.value=Math.min(cutL,D); tCut.textContent=(cutL>=D?'все':cutL); sStr.value=strG; tStr.textContent=strG.toFixed(2); ctrBtns.forEach(function(cb,k){cb.setAttribute('aria-pressed',k===centerSel?'true':'false'); if(k===3){cb.textContent=(2*N)+'-угольник';}});
+  }
+  function applyVB(){
+    var v=vb.x.toFixed(2)+' '+vb.y.toFixed(2)+' '+vb.w.toFixed(2)+' '+vb.h.toFixed(2);
+    ring.setAttribute('viewBox',v); tile.setAttribute('viewBox',v);
+    var zs=Math.min(1,Math.pow(vb.w/640,0.8)).toFixed(4); ring.style.setProperty('--zs',zs); tile.style.setProperty('--zs',zs);
+  }
+  function resetView(){vb={x:0,y:0,w:640,h:420}; applyVB();}
+  function fitView(){
+    var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,i,any=false;
+    for(i=0;i<M;i++){
+      if(!(nOp[i]>0.01)){continue;}
+      var xx=fx(i), yy=fy(i); any=true;
+      if(xx<x0){x0=xx;} if(xx>x1){x1=xx;} if(yy<y0){y0=yy;} if(yy>y1){y1=yy;}
+    }
+    if(!any){resetView(); return;}
+    var w=Math.max(x1-x0,(y1-y0)*640/420,30)*1.12, cx=(x0+x1)/2, cy=(y0+y1)/2;
+    vb={x:cx-w/2,y:cy-w*420/640/2,w:w,h:w*420/640}; applyVB();
+  }
+  function buildLseg2(){
+    function mk(idn,labelText,mn,mx,st,val){
+      var lab=document.createElement('label'); var sp=document.createElement('span'); sp.textContent=labelText; lab.appendChild(sp);
+      var inp=document.createElement('input'); inp.type='range'; inp.id=idn; inp.min=mn; inp.max=mx; inp.step=st; inp.value=val; lab.appendChild(inp);
+      var b=document.createElement('b'); lab.appendChild(b); lseg2.appendChild(lab); return [inp,b];
+    }
+    var a=mk('cut-l','показывать слои до',1,99,1,99); sCut=a[0]; tCut=a[1];
+    var c=mk('str-g','растяжение радиуса',0.3,1.6,0.05,1); sStr=c[0]; tStr=c[1];
+    var sa=mk('seg-a','сегмент: угол от 0° до',1,360,1,360); sSegA=sa[0]; tSegA=sa[1]; tSegA.textContent='360°';
+    var s3=mk('len-3d','длина в объёме не больше',0.5,60,0.5,60); sLen3=s3[0]; tLen3=s3[1]; tLen3.textContent='∞';
+    sLen3.addEventListener('input',function(){len3=+sLen3.value; tLen3.textContent=(len3>=60?'∞':len3.toFixed(1)); requestDraw();});
+    sSegA.addEventListener('input',function(){segA=+sSegA.value; tSegA.textContent=(segA>=360?'360°':segA+'°'); requestDraw();});
+    sCut.addEventListener('input',function(){cutL=+sCut.value; syncV2(); scheduleRender();});
+    sStr.addEventListener('input',function(){strG=+sStr.value; syncV2(); scheduleFast();});
+    sStr.addEventListener('change',finalizeLayout);
+  }
+  var mseg=document.getElementById('mseg');
+  function buildMseg(){
+    
+    [0,1,2].forEach(function(k){
+      var b=document.createElement('button'); b.type='button'; b.textContent=MNAME[k]; b.style.color=MCOL[k]; b.dataset.k=k;
+      b.setAttribute('aria-pressed','true'); b.title='показать или скрыть связи хода '+MNAME[k];
+      b.addEventListener('click',function(){show[k]=!show[k]; render();});
+      mseg.appendChild(b);
+    });
+  }
+  function updateMseg(){
+    Array.prototype.forEach.call(mseg.children,function(b){
+      if(b.dataset&&b.dataset.k!==undefined){b.setAttribute('aria-pressed',show[+b.dataset.k]?'true':'false');}
+    });
+  }
+  function subToggles(box){
+    var w2=document.createElement('div'); w2.className='seg';
+    [['наклонные',function(){showV=!showV;},function(){return showV;}],['горизонтальные',function(){showH=!showH;},function(){return showH;}]].forEach(function(o){
+      var b2=document.createElement('button'); b2.type='button'; b2.textContent=o[0];
+      b2.setAttribute('aria-pressed',o[2]()?'true':'false');
+      b2.addEventListener('click',function(){o[1](); render();});
+      w2.appendChild(b2);
+    });
+    box.appendChild(w2);
+  }
+
+  function miniRow(p){
+    var d=document.createElement('span'); d.className='mr';
+    p.forEach(function(v){var c=document.createElement('i'); c.textContent=v; c.style.background='hsl('+(v*42)+' 62% var(--cl))'; d.appendChild(c);});
+    return d;
+  }
+  function xlab(t){var sp=document.createElement('span'); sp.className='xl'; sp.innerHTML=t; return sp;}
+
+  function render(){
+    modeDefs.forEach(function(md){
+      var pr=BASES[md.id]?(mode===md.id):!!ov[md.id];
+      mbtn[md.id].setAttribute('aria-pressed',pr?'true':'false');
+    });
+    applyVis(); updateMseg();
+    if(mode!=='fold' && fold.t>0){if(fold.anim){clearInterval(fold.anim);fold.anim=null;} fold.t=0; placeAll();}
+    while(brk.firstChild){brk.removeChild(brk.firstChild);}
+    readBox.innerHTML=''; exBox.innerHTML='';
+    selMoves=[ov.x,ov.e,ov.o]; var isMv=(ov.x||ov.e||ov.o);
+    far=layers[D][Math.min(farIdx,layers[D].length-1)];
+    pathNodes=[]; pathMoves=[]; selNodes=[]; selPathMoves=[];
+    var cu1=far; while(cu1!==0){pathNodes.push(cu1); pathMoves.push(pm[cu1]); cu1=par[cu1];} pathNodes.push(0);
+    var cu2=state; while(cu2!==0){selNodes.push(cu2); selPathMoves.push(pm[cu2]); cu2=par[cu2];} selNodes.push(0);
+    var dSet={}, sSet={}; pathNodes.forEach(function(v){dSet[v]=1;});
+    var DA=(ov.diam&&diamAll)?diamAllData():null; if(DA){for(var qa=0;qa<M;qa++){if(DA.nn[qa]){dSet[qa]=1;}}} selNodes.forEach(function(v){sSet[v]=1;});
+    var nbSet={}; nb[state].forEach(function(v){nbSet[v]=true;});
+    var cyc=(mode==='cox')?coxCycles():null;
+    var anyEdgeOv=(isMv||ov.dip||ov.path||ov.diam);
+    edges.forEach(function(e){
+      var op=0.1, w=1.2*sc;
+      if(mode==='dist'){op=big?(e.tree?0.3:0):0.45;}
+      else if(mode==='struct'){op=e.tree?(big?0.45:0.85):(big?0:0.1); w=(e.tree?1.5:1)*sc;}
+      else if(mode==='fold'){op=big?(e.tree?0.2:0):0.35;}
+      else if(mode==='cox'){op=big?(e.tree?0.12:0):0.18;}
+      else{op=anyEdgeOv?(big?0:0.1):(big?(e.tree?0.2:0):0.22);}
+      var hz0=(dist[e.a]===dist[e.b]);
+      if(ov.dip){
+        var on0=show[e.m]&&(hz0?showH:showV);
+        if(on0){op=Math.max(op,big?0.55:0.92); w=Math.max(w,(hz0?2.6:1.5)*sc);}
+        else{op=big?0:Math.min(op,0.1);}
+      }
+      if(isMv && selMoves[e.m]){op=Math.max(op,big?0.55:0.95); w=Math.max(w,2.4*sc);}
+      if(cyc && cyc.edgeSet[e.j]!==undefined){op=1;w=Math.max(w,N===4?2.6:2.2);}
+      if(ov.play&&(e.a===state||e.b===state)&&!ov.dip){op=1;w=Math.max(w,N===4?3:2.6);}
+      var blk=(!show[e.m])||(eLen[e.j]<lenMin-1e-9)||(lenMax<lenCap&&eLen[e.j]>lenMax+1e-9)||(Math.max(dist[e.a],dist[e.b])>cutL);
+      eBlk[e.j]=blk; if(blk){op=0;}
+      putEdge(e,op,w,(ov.dip&&hz0)?'4 3':'none');
+    });
+    if(ov.play){
+      for(var t=0;t<trail.length-1;t++){
+        var ed=edgeOf[edgeKeyOf(trail[t],trail[t+1])];
+        if(ed&&!eBlk[ed.j]){putEdge(ed,1,N===4?3.6:3,eDashPrev[ed.j]||'none');}
+      }
+    }
+    [[ov.diam,pathNodes],[ov.path,selNodes]].forEach(function(pr){
+      if(!pr[0]){return;}
+      for(var q=0;q<pr[1].length-1;q++){
+        var ep=edgeOf[edgeKeyOf(pr[1][q],pr[1][q+1])];
+        if(ep&&!eBlk[ep.j]){putEdge(ep,1,N===4?3.6:3,eDashPrev[ep.j]||'none');}
+      }
+    });
+    if(DA){edges.forEach(function(e){if(DA.ne[e.j]&&!eBlk[e.j]){putEdge(e,1,N===4?3.6:3,eDashPrev[e.j]||'none');}});}
+    var hasVis=null; loneCnt=0; cutCnt=0;
+    if(hideLone){hasVis=new Uint8Array(M); edges.forEach(function(e){if(eOp[e.j]>0.01){hasVis[e.a]=1;hasVis[e.b]=1;}});}
+    var fdm=(mode==='fold')?foldData():null;
+    var emphOn=(ov.play||ov.center||ov.layer||ov.far||ov.diam||ov.path);
+    nodes.forEach(function(c,i){
+      var fill='hsl('+hue(dist[i])+' 60% var(--cl))', op=1, hh=-1;
+      if(mode==='struct'){if(i>0){fill='var('+['--x','--e','--o'][branch[i]]+')';} op=0.95;}
+      else if(mode==='fold'){fill='hsl('+((fdm.cls[i]*137.508)%360)+' 62% var(--cl))'; op=(fdm.cls[i]===fdm.cls[state])?1:(fold.t>0?0.6:0.8);}
+      else if(mode==='cox'){if(i>0){hh=descHue(desc[i]); fill='hsl('+hh+' 70% var(--cl))';} op=cyc.nodeSet[i]?1:0.8;}
+      else if(ov.dip){op=0.6;}
+      else if(isMv){op=0.55;}
+      if(ov.far && dist[i]===D){fill='var(--warn)';}
+      if(ov.diam && i===far){fill='var(--warn)';}
+      if(emphOn){
+        var inU=false;
+        if(ov.play && trail.indexOf(i)>=0){inU=true;}
+        if(ov.center && i===0){inU=true;}
+        if(ov.layer && dist[i]===layerK){inU=true;}
+        if(ov.far && dist[i]===D){inU=true;}
+        if((ov.diam&&dSet[i])||(ov.path&&sSet[i])){inU=true;}
+        op=inU?1:((ov.play&&!(ov.center||ov.layer||ov.far||ov.diam||ov.path))?0.4:0.22);
+      }
+      if(ov.play&&nbSet[i]&&!ov.dip){op=1;}
+      var rr=(i===0)?nodeR+(big?3.5:2.5):nodeR;
+      if(big && emphOn && op===1 && mode!=='dist' && mode!=='struct' && !isMv){rr=Math.max(rr,4.2);} /* крупнее — только выделенные среди приглушённых; без подсветки все точки обычного размера */
+      if(ov.play&&nbSet[i]&&!ov.dip){rr=Math.max(rr,nodeR+2.2);}
+      if(fdm && fdm.cls[i]===fdm.cls[state]){rr=Math.max(rr,nodeR+(big?2.6:2));}
+      if(cyc && cyc.nodeSet[i]){rr=Math.max(rr,nodeR+(big?2.4:2));}
+      if(dist[i]>cutL && i!==0){op=0; cutCnt++;}
+      else if(hasVis && !hasVis[i] && i!==0){op=0; loneCnt++;}
+      if(nRPrev[i]!==rr){c.setAttribute('r',rr); nRPrev[i]=rr;}
+      if(nFillPrev[i]!==fill){c.style.fill=fill; nFillPrev[i]=fill;}
+      var os=nShow(op); if(nOpPrev[i]!==os){c.style.opacity=os; nOpPrev[i]=os;}
+      nOp[i]=op; nRr[i]=rr;
+      if(op>0.01 && nPosV[i]!==posVer){setNodePos(i);}
+      nCol[i]=(fill==='var(--warn)')?3:((mode==='struct'&&i>0)?branch[i]:-1);
+      nHue[i]=fdm?((fdm.cls[i]*137.508)%360):hh;
+      if(nlabels.length && nlOpPrev[i]!==op){nlabels[i].style.opacity=op; nlOpPrev[i]=op;}
+    });
+    curMark.style.display=ov.play?'':'none'; curMark.setAttribute('cx',fx(state)); curMark.setAttribute('cy',fy(state));
+    ringEls.forEach(function(c,k){
+      if(!c){return;}
+      var on=(ov.layer&&k===layerK);
+      c.style.stroke=on?'var(--accent)':'var(--line)'; c.setAttribute('stroke-width',on?2.4:1); c.setAttribute('stroke-dasharray',on?'none':'3 4');
+    });
+    readBox.appendChild(chip('перестановка <b class="mono">'+perms[state].join(' ')+'</b> → расстояние <b class="mono">'+dist[state]+'</b> из <b class="mono">'+D+'</b>','var(--fg)'));
+
+    if(ov.play){
+      readBox.appendChild(chip('нажато: <b class="mono">'+trailMoves.length+'</b>','var(--muted)'));
+      trailMoves.slice(-10).forEach(function(m2){readBox.appendChild(stepBadge(m2));});
+    }
+    if(isMv){
+      [0,1,2].forEach(function(mi2){if(selMoves[mi2]){readBox.appendChild(chip('ход '+MNAME[mi2]+': рёбер <b class="mono">'+edges.filter(function(e){return e.m===mi2;}).length+'</b>',MCOL[mi2]));}});
+    }
+    if(mode==='dist'){
+      layers.forEach(function(Ls,k2){readBox.appendChild(chip('<span class="mono">'+k2+'</span> → <b class="mono">'+Ls.length+'</b>','hsl('+hue(k2)+' 60% 55%)'));});
+    }
+    if(ov.dip){
+      subToggles(exBox);
+      var cT=[0,0,0], cH=[0,0,0]; edges.forEach(function(e){cT[e.m]++; if(dist[e.a]===dist[e.b]){cH[e.m]++;}});
+      [0,1,2].forEach(function(k){exBox.appendChild(chip('диполей '+MNAME[k]+': <b class="mono">'+cT[k]+'</b>, горизонтальных <b class="mono">'+cH[k]+'</b>',MCOL[k]));});
+      exBox.appendChild(xlab('пунктир — горизонтальные диполи (оба конца на одном слое); в чистой мозаике их нет'));
+    }
+    if(mode==='tile'){
+      var tl3=ensureTile();
+      if(tl3.ok){
+        var Ls=Math.min(tileL,D);
+        exBox.appendChild(xlab('показать слои до:'));
+        for(var kt=2;kt<=D;kt++){
+          (function(k2){
+            var bt=document.createElement('button'); bt.type='button'; bt.className='lb'; bt.textContent=k2;
+            bt.setAttribute('aria-pressed',k2===Ls?'true':'false');
+            bt.addEventListener('click',function(){tileL=k2;render();});
+            exBox.appendChild(bt);
+          })(kt);
+        }
+        exBox.appendChild(xlab('сегмент:'));
+        [['весь',-1],['X',0],['E',1],['O',2]].forEach(function(sg){
+          var bs=document.createElement('button'); bs.type='button'; bs.className='lb'; bs.textContent=sg[0];
+          bs.setAttribute('aria-pressed',sg[1]===tileSeg?'true':'false');
+          bs.addEventListener('click',function(){tileSeg=sg[1]; if(sg[1]>=0){tileL=Math.min(20,D);} render();});
+          exBox.appendChild(bs);
+        });
+        var fo=0, fb=0; tl3.faces.forEach(function(f){if(f.ml<=Ls){if(f.ok){fo++;}else{fb++;}}});
+        exBox.appendChild(chip('квадрат X–E','hsl(40 60% 55%)'));
+        exBox.appendChild(chip('12-угольник X–O','hsl(170 60% 50%)'));
+        exBox.appendChild(chip((2*tl3.meo)+'-угольник E–O','hsl(280 60% 60%)'));
+        exBox.appendChild(chip('красное — шов: граф перестановок расходится с мозаикой','var(--warn)'));
+        exBox.appendChild(chip('правильных многоугольников: <b class="mono">'+fo+'</b>, со швом: <b class="mono">'+fb+'</b>','var(--accent)'));
+        exBox.appendChild(chip(tl3.seam<0?'швов нет':'первый шов на слое <b class="mono">'+tl3.seam+'</b>','var(--wait)'));
+        exBox.appendChild(xlab('радиус — расстояние в мозаике; цвет точки — число спусков (синий 1, жёлтый 2, красный 3)'));
+        if(view==='3d'){exBox.appendChild(xlab('в объёмных видах (в цепочке «Вид» есть шаги) мозаика ставится по текущей раскладке («Коксетер» или «По расстоянию»): работают центр, растяжение радиуса, слои и длина связей'));}
+      }
+    }
+    if(mode==='cox'){
+      var gX=ap(perms[0],MV[0]), gE=ap(perms[0],MV[1]), gO=ap(perms[0],MV[2]);
+      var mxe=ordOf(permMul(gX,gE)), mxo=ordOf(permMul(gX,gO)), meo=ordOf(permMul(gE,gO));
+      var dg=el('svg',{viewBox:'0 0 300 100'}); dg.style.width='min(100%,320px)'; dg.style.height='auto';
+      var pts=[[40,74],[150,22],[260,74]];
+      function dline(a,b,dash,lab,lx,ly){
+        var l=el('line',{x1:pts[a][0],y1:pts[a][1],x2:pts[b][0],y2:pts[b][1],'stroke-width':2.4},dg);
+        l.style.stroke=dash?'var(--muted)':'var(--fg)'; if(dash){l.setAttribute('stroke-dasharray','4 4');}
+        el('text',{x:lx,y:ly,'text-anchor':'middle','class':'tx b'},dg,lab);
+      }
+      dline(0,1,mxe===2,String(mxe),78,40);
+      dline(0,2,false,String(mxo),150,94);
+      dline(1,2,false,String(meo),222,40);
+      ['X','E','O'].forEach(function(nm,k){
+        var c0=el('circle',{cx:pts[k][0],cy:pts[k][1],r:15},dg); c0.style.fill=MCOL[k];
+        var t0=el('text',{x:pts[k][0],y:pts[k][1]+5,'text-anchor':'middle','font-size':14,'font-weight':600},dg,nm); t0.style.fill='var(--panel)';
+      });
+      exBox.appendChild(dg);
+      exBox.appendChild(chip('(X·E)<sup>'+mxe+'</sup> = 1','var(--ok)'));
+      exBox.appendChild(chip('(X·O)<sup>'+mxo+'</sup> = 1','var(--ok)'));
+      exBox.appendChild(chip('(E·O)<sup>'+meo+'</sup> = 1','var(--ok)'));
+      var cnt3=[0,0,0,0]; for(var iq=1;iq<M;iq++){cnt3[desc[iq]]++;}
+      exBox.appendChild(chip('1 спуск: <b class="mono">'+cnt3[1]+'</b>','hsl(210 70% 55%)'));
+      exBox.appendChild(chip('2 спуска: <b class="mono">'+cnt3[2]+'</b>','hsl(40 70% 50%)'));
+      exBox.appendChild(chip('3 спуска (выбросы): <b class="mono">'+cnt3[3]+'</b>','hsl(5 70% 55%)'));
+      var nmsC=['X','E','O'];
+      cyc.info.forEach(function(inf){
+        exBox.appendChild(chip('цикл '+nmsC[inf.a]+'–'+nmsC[inf.b]+' через выбранную точку: <b class="mono">'+inf.len+'</b> точек',MCOL[inf.a]));
+      });
+      var Cg=coxGrowth(mxe,mxo,meo,D+1), dev=-1, kk;
+      for(kk=0;kk<=D;kk++){if(layers[kk].length!==Cg[kk]){dev=kk;break;}}
+      var wrap=document.createElement('div'); wrap.className='tablewrap'; wrap.style.width='100%';
+      var tb=document.createElement('table');
+      function trow(label,vals,cls){
+        var tr=document.createElement('tr'), th=document.createElement('td'); th.textContent=label; tr.appendChild(th);
+        vals.forEach(function(v,idx){var td=document.createElement('td'); td.className='mono'+(cls?(' '+cls(idx)):''); td.textContent=v; tr.appendChild(td);});
+        tb.appendChild(tr);
+      }
+      var ks=[], sv=[], cv2=[], df=[], th3=[];
+      for(kk=0;kk<=D;kk++){
+        ks.push(kk); sv.push(layers[kk].length); cv2.push(Cg[kk]); df.push(layers[kk].length-Cg[kk]);
+        var c3=0; layers[kk].forEach(function(id){if(desc[id]===3){c3++;}}); th3.push(c3);
+      }
+      trow('слой',ks,null);
+      trow('граф перестановок',sv,null);
+      trow('группа Коксетера',cv2,function(i){return Cg[i]===layers[i].length?'ok':'bad';});
+      trow('разница',df,function(i){return df[i]===0?'ok':'bad';});
+      trow('с тремя спусками',th3,function(i){return th3[i]>0?'bad':'';});
+      wrap.appendChild(tb); exBox.appendChild(wrap);
+      if(mxo===3&&meo===4){exBox.appendChild(xlab('при n = 4 группа Коксетера конечна: 48 элементов, а у графа 24'));}
+      exBox.appendChild(xlab(dev<0?'слои совпадают во всех измеренных кольцах':'первое отличие на слое <b>'+dev+'</b>: у графа на <b>'+(Cg[dev]-layers[dev].length)+'</b> перестановок меньше, чем у группы Коксетера'));
+    }
+    if(mode==='fold'){
+      var ch=document.createElement('div'); ch.className='seg';
+      [['x4','порядок 4'],['dih','⟨E,O⟩ порядок 2n'],['inv','обращение']].forEach(function(o){
+        var b=document.createElement('button'); b.type='button'; b.textContent=o[1];
+        b.setAttribute('aria-pressed',o[0]===fold.key?'true':'false');
+        b.addEventListener('click',function(){
+          if(fold.anim){clearInterval(fold.anim);fold.anim=null;}
+          fold.key=o[0]; fold.t=0; placeAll(); requestDraw(); render();
+        });
+        ch.appendChild(b);
+      });
+      var ab=document.createElement('div'); ab.className='seg';
+      [[0,'Развёрнуто'],[1,'Склеено']].forEach(function(o){
+        var go=document.createElement('button'); go.type='button'; go.textContent=o[1];
+        go.setAttribute('aria-pressed',((fold.t>0.5?1:0)===o[0])?'true':'false');
+        go.addEventListener('click',function(){if((fold.t>0.5?1:0)!==o[0]){foldAnim(o[0]);}});
+        ab.appendChild(go);
+      });
+      exBox.appendChild(ch); exBox.appendChild(ab);
+      var fd4=fdm;
+      exBox.appendChild(chip((fold.key==='inv'?'в классе до <b class="mono">2</b>':'в классе ровно <b class="mono">'+fd4.order+'</b>')+' перестановок','var(--accent)'));
+      exBox.appendChild(chip('классов: <b class="mono">'+fd4.nCls+'</b> из <b class="mono">'+M+'</b>','var(--accent)'));
+      exBox.appendChild(chip('глубина e = <b class="mono">'+fd4.e+'</b>, диаметр D = <b class="mono">'+D+'</b>','var(--ok)'));
+      exBox.appendChild(chip('колец потеряно: <b class="mono">'+(D-fd4.e)+'</b>','var(--wait)'));
+      exBox.appendChild(chip('n = 16: память ≈ <b class="mono">'+foldMem16(fold.key)+'</b>','var(--warn)'));
+      var mem0=fd4.mem[fd4.cls[state]];
+      exBox.appendChild(xlab('класс выбранной точки (расстояние класса = <b>'+dist[fd4.rep[fd4.cls[state]]]+'</b>, наименьшее среди членов):'));
+      mem0.slice(0,12).forEach(function(v){
+        var w=document.createElement('span'); w.style.display='inline-flex'; w.style.gap='4px'; w.style.alignItems='center';
+        w.appendChild(miniRow(perms[v])); w.appendChild(xlab('d='+dist[v])); exBox.appendChild(w);
+      });
+      if(mem0.length>12){exBox.appendChild(xlab('и ещё '+(mem0.length-12)));}
+      if(fold.t===0){
+        mem0.forEach(function(v){
+          var ln3=el('line',{x1:px[v],y1:py[v],x2:px[fd4.rep[fd4.cls[state]]],y2:py[fd4.rep[fd4.cls[state]]],'stroke-width':1.6,'stroke-dasharray':'3 3'},brk);
+          ln3.style.stroke='var(--fg)';
+        });
+      }
+    }
+    if(mode==='struct'){
+      var cnt=[0,0,0]; branch.forEach(function(b){if(b>=0){cnt[b]++;}});
+      [0,1,2].forEach(function(m5){exBox.appendChild(chip('ветка <b>'+MNAME[m5]+'</b>: <b class="mono">'+cnt[m5]+'</b> точек',MCOL[m5]));});
+      exBox.appendChild(xlab('цвет — каким первым нажатием начинается дорога от порядка (по дереву обхода)'));
+    }
+    if(ov.center){
+      el('text',{x:fx(0),y:fy(0)-14,'text-anchor':'middle','class':'tx b'},brk,'порядок');
+      exBox.appendChild(xlab('исходный порядок — от него меряют'));
+      exBox.appendChild(miniRow(perms[0]));
+      exBox.appendChild(xlab('расстояние <b>0</b>'));
+    }
+    if(ov.layer){
+      readBox.appendChild(chip('слой <b class="mono">'+layerK+'</b>: <b class="mono">'+layers[layerK].length+'</b> перестановок','var(--accent)'));
+      for(var kq=1;kq<=D;kq++){
+        (function(kq2){
+          var lb=document.createElement('button'); lb.type='button'; lb.className='lb'; lb.textContent=kq2;
+          lb.setAttribute('aria-pressed',kq2===layerK?'true':'false');
+          lb.addEventListener('click',function(){layerK=kq2;render();});
+          readBox.appendChild(lb);
+        })(kq);
+      }
+    }
+    if(ov.diam){
+      el('text',{x:px[far]+9,y:py[far]-9,'class':'tx b'},brk,'D = '+D);
+      if(layers[D].length>1){
+        exBox.appendChild(xlab('далёкая точка:'));
+        layers[D].forEach(function(id2,k5){
+          var bf=document.createElement('button'); bf.type='button'; bf.className='lb'; bf.textContent=k5+1;
+          bf.setAttribute('aria-pressed',k5===Math.min(farIdx,layers[D].length-1)?'true':'false');
+          bf.addEventListener('click',function(){farIdx=k5; render();});
+          exBox.appendChild(bf);
+        });
+      }
+      var bAll=document.createElement('button'); bAll.type='button'; bAll.className='lb'; bAll.textContent=diamAll?'все дороги: вкл':'все дороги: выкл'; bAll.setAttribute('aria-pressed',diamAll?'true':'false'); bAll.addEventListener('click',function(){diamAll=!diamAll; render();}); exBox.appendChild(bAll);
+      if(diamAll){exBox.appendChild(xlab('кратчайших дорог до далёких точек: <b>'+diamAllData().total.toLocaleString('ru')+'</b>, далёких точек: <b>'+layers[D].length+'</b>'));}
+      exBox.appendChild(xlab('выбранная далёкая'));
+      exBox.appendChild(miniRow(perms[far]));
+      pathMoves.forEach(function(m4){exBox.appendChild(stepBadge(m4));});
+      exBox.appendChild(miniRow(perms[0]));
+      exBox.appendChild(xlab('= <b>'+D+'</b> нажатий в худшем случае'));
+    }
+    if(ov.far){
+      exBox.appendChild(xlab('все самые далёкие, расстояние <b>'+D+'</b>: '+layers[D].length+' шт.'));
+      layers[D].slice(0,30).forEach(function(id){exBox.appendChild(miniRow(perms[id]));});
+      if(layers[D].length>30){exBox.appendChild(xlab('и ещё '+(layers[D].length-30)));}
+    }
+    if(ov.path && state!==0){
+      el('text',{x:px[state]+9,y:py[state]-9,'class':'tx b'},brk,selPathMoves.length+' ходов до порядка');
+    }
+    if(ov.path){
+      if(state===0){exBox.appendChild(xlab('выберите точку кликом (например на краю): путь покажет дорогу от неё до порядка'));}
+      else{
+        exBox.appendChild(xlab('от выбранной точки до порядка, каждая следующая перестановка — одно нажатие:'));
+        selNodes.forEach(function(id,ix){
+          exBox.appendChild(miniRow(perms[id]));
+          if(ix<selPathMoves.length){exBox.appendChild(stepBadge(selPathMoves[ix]));}
+        });
+        exBox.appendChild(xlab('<b>'+selPathMoves.length+'</b> нажатий до порядка'));
+      }
+    }
+    visCnt=0; edges.forEach(function(e){if(eShow(eOp[e.j],e.j)>0.01){visCnt++;}}); syncLseg();
+    var gmap={}; groups=[];
+    edges.forEach(function(e){
+      var op=eShow(eOp[e.j],e.j); if(!(op>0.01)){return;}
+      var key=e.m+'|'+op+'|'+eW[e.j], g=gmap[key];
+      if(!g){g=gmap[key]={m:e.m,op:op,w:eW[e.j],idx:[]};groups.push(g);}
+      g.idx.push(e.j);
+    });
+    if(mode==='tile'){drawTile();}
+    requestDraw();
+  }
+
+  /* ---------- 3D: вложенные сферы, вращение перетаскиванием ---------- */
+  /* Вид = «Кольца» + цепочка шагов (модель quint/page_settings.qnt). morph — плавный переход от прежних мест к новым. */
+  var chain=[], morph={t:1,anim:null,from:null}, PC={key:'',arr:null};
+  /* Шаги: [название, формула, пояснение]. p = (x, y, z), y — вверх; ρ, θ — расстояние и угол от центра в плоскости xz;
+     k — число ходов от начала до точки, D — диаметр. Формулы те же, что в quint/page_settings.qnt. */
+  var STEPS={
+    L:['Поднять слои','(x, y, z) ↦ (x, y + k/D − ½, z)','высота растёт с числом ходов'],
+    T:['Закрутить','(ρ, θ, y) ↦ (ρ, θ + πk/D, y)','слой k повёрнут на угол πk/D'],
+    H:['Изогнуть седлом','(x, y, z) ↦ (x, y + (x² − z²)/2, z)','плоскость гнётся в седло'],
+    V:['Вытянуть винтом','(ρ, θ, y) ↦ (ρ, θ, y + θ/(2π))','за оборот подъём на 1, θ ∈ [0, 2π)'],
+    C:['Свернуть в цилиндр','(ρ, θ, y) ↦ ((1 + y)cos θ, 1 − 2ρ, (1 + y)sin θ)','расстояние от центра становится высотой'],
+    G:['Свернуть в глобус','(ρ, θ, y) ↦ r(sin φ cos θ, cos φ, sin φ sin θ)','φ = πρD/(D + 1), r = ¾ + y/2'],
+    O:['Свернуть в тор','(ρ, θ, y) ↦ ((R + a cos ψ)cos θ, a sin ψ, (R + a cos ψ)sin θ)','ψ = 2πρD/(D + 1), R = ⅔, a = (1 + y)/3'],
+    P:['Сплющить сверху','(x, y, z) ↦ (x, 0, z)','вид сверху: высота пропадает'],
+    Q:['Вид сбоку','(x, y, z) ↦ (x, 0, y)','вид сбоку: глубина пропадает, высота идёт по плоскости'],
+    E:['Высоту — в радиус','(ρ, θ, y) ↦ (ρ·eʸ, θ, 0)','чем выше точка, тем дальше от центра'],
+    U:['Развернуть по углу','(ρ, θ, y) ↦ (θ/π, 0, y)','угол — по одной оси, высота — по другой']
+  };
+  var TO2={P:1,Q:1,E:1,U:1};
+  /* Размерность картинки: «Кольца» — 2D; T её не меняет, P делает 2D, остальные шаги — 3D. */
+  function dimOf(c){return c.reduce(function(d,s){return TO2[s]?2:(s==='T'?d:3);},2);}
+  function fText(c){return 'f = '+(c.length?c.slice().reverse().join(' ∘ '):'id');}
+  /* Значки шагов: форма, в которую шаг переводит картинку. */
+  var ICON={
+    id:'<circle cx="13" cy="13" r="3"/><circle cx="13" cy="13" r="7"/><circle cx="13" cy="13" r="11"/>',
+    L:'<ellipse cx="13" cy="6" rx="11" ry="3.5"/><path d="M2 6 L13 23 L24 6"/>',
+    T:'<path d="M13 13 C13 11 15 11 15.5 13 C16 16 12 17.5 10 15 C7.5 12 10 7.5 14 8 C19 8.5 20.5 14 18 17.5 C15 21.5 7.5 21 5.5 16 C3.5 11 6 4.5 12 4"/>',
+    H:'<path d="M2 9 Q13 19 24 9"/><path d="M2 9 Q13 3 24 9" opacity=".5"/><path d="M6 21 Q13 13 20 21"/>',
+    V:'<path d="M4 22 C4 18 22 18 22 15 C22 12 4 12 4 9 C4 6 22 6 22 3"/>',
+    C:'<ellipse cx="13" cy="5" rx="9" ry="3"/><path d="M4 5 V21 M22 5 V21"/><path d="M4 21 A9 3 0 0 0 22 21"/>',
+    G:'<circle cx="13" cy="13" r="11"/><ellipse cx="13" cy="13" rx="4.5" ry="11"/><path d="M2 13 H24"/>',
+    P:'<path d="M13 3 V10 M10 7 L13 10 L16 7"/><path d="M2 17 L8 13 H24 L18 21 H2 Z"/>',
+    Q:'<path d="M3 13 H10 M7 10 L10 13 L7 16"/><path d="M13 3 V23 L20 19 V7 Z"/>',
+    E:'<circle cx="13" cy="13" r="3"/><circle cx="13" cy="13" r="10"/><path d="M13 10 V3 M10.5 5.5 L13 3 L15.5 5.5"/>',
+    U:'<path d="M3 8 Q8 3 13 8 T23 8"/><path d="M3 19 H23"/><path d="M13 11 V17 M10.5 14.5 L13 17 L15.5 14.5"/>',
+    O:'<ellipse cx="13" cy="13" rx="12" ry="7"/><path d="M7 12 Q13 16 19 12"/><path d="M9 13.5 Q13 10.5 17 13.5"/>'
+  };
+  /* Род шага — по чему его выбирают в списке */
+  var KIND={P:'линейные',Q:'линейные',L:'радиальные',E:'радиальные',T:'угловые',V:'угловые',U:'угловые',H:'изгибы',C:'изгибы',G:'изгибы',O:'изгибы'};
+  var KINDS=[['линейные','прямые остаются прямыми'],['радиальные','сдвиг точки зависит от её расстояния до центра'],['угловые','шаг меняет угол вокруг центра или зависит от него'],['изгибы','плоскость гнётся или сворачивается в поверхность']];
+  var SHORT={L:'воронка',T:'закрутка',H:'седло',V:'винт',C:'цилиндр',G:'глобус',O:'тор',P:'сверху',Q:'сбоку',E:'в радиус',U:'развёртка'};
+  function icon(k){var d=document.createElement('span'); d.innerHTML='<svg class="ic" viewBox="0 0 26 26" aria-hidden="true">'+ICON[k]+'</svg>'; return d.firstChild;}
+  function canAdd(c,k){return !TO2[k]||dimOf(c)===3;}
+  /* Места точек до подгонки под экран: «Кольца», затем шаги цепочки по порядку (f = f_m ∘ … ∘ f_1). */
+  /* Один шаг для одной точки: (x, y, z), k — ходов от начала, Dd — диаметр. Результат — в SP. */
+  var SP=[0,0,0];
+  function stepPt(s,x,y,z,k,Dd){
+    var rho=Math.hypot(x,z), th=Math.atan2(z,x);
+    if(s==='L'){y+=k/Dd-0.5;}
+    else if(s==='T'){th+=Math.PI*k/Dd; x=rho*Math.cos(th); z=rho*Math.sin(th);}
+    else if(s==='H'){y+=(x*x-z*z)/2;}
+    else if(s==='V'){y+=((th<0)?th+2*Math.PI:th)/(2*Math.PI);}
+    else if(s==='C'){var r1=1+y; x=r1*Math.cos(th); y=1-2*rho; z=r1*Math.sin(th);}
+    else if(s==='G'){var ph=Math.PI*rho*Dd/(Dd+1), r=0.75+0.5*y; x=r*Math.sin(ph)*Math.cos(th); y=r*Math.cos(ph); z=r*Math.sin(ph)*Math.sin(th);}
+    else if(s==='P'){y=0;}
+    else if(s==='Q'){z=y; y=0;}
+    else if(s==='E'){var e1=Math.exp(y); x=rho*e1*Math.cos(th); z=rho*e1*Math.sin(th); y=0;}
+    else if(s==='U'){x=th/Math.PI; z=y; y=0;}
+    else if(s==='O'){var ps=2*Math.PI*rho*Dd/(Dd+1), aa=(1+y)/3, ro=2/3+aa*Math.cos(ps); x=ro*Math.cos(th); y=aa*Math.sin(ps); z=ro*Math.sin(th);}
+    SP[0]=x; SP[1]=y; SP[2]=z;
+  }
+  function rawPos(c){
+    var a=new Float32Array(3*M), i;
+    for(i=0;i<M;i++){a[3*i]=(px[i]-CX)/RMAX; a[3*i+1]=0; a[3*i+2]=(py[i]-CY)/RMAX;}
+    c.forEach(function(s){
+      for(i=0;i<M;i++){stepPt(s,a[3*i],a[3*i+1],a[3*i+2],dist[i],D); a[3*i]=SP[0]; a[3*i+1]=SP[1]; a[3*i+2]=SP[2];}
+    });
+    return a;
+  }
+  /* Суть одного шага на пробной фигуре: слева она после уже собранной цепочки, справа — после ещё и шага k.
+     Фигура fig: 'polar' — четыре кольца и восемь лучей; 'grid' — квадратная сетка 9 × 9 линий. k точки = её расстояние от центра. */
+  function prevSvg(k,fig,yaw,pitch,base){
+    var Dp=4, NP=32, COL=['#58a6ff','#3fb950','#d29922','#f0883e'], before=[], after=[], j, t;
+    function line(fn,n,col){
+      var b=[], a=[], i, p, x, y, z, kk;
+      for(i=0;i<=n;i++){
+        p=fn(i/n); x=p[0]; y=0; z=p[1]; kk=Math.hypot(x,z)*(Dp+1);
+        base.forEach(function(q){stepPt(q,x,y,z,kk,Dp); x=SP[0]; y=SP[1]; z=SP[2];});
+        b.push([x,y,z]); if(k!=='id'){stepPt(k,x,y,z,kk,Dp);} else {SP[0]=x; SP[1]=y; SP[2]=z;} a.push([SP[0],SP[1],SP[2]]);
+      }
+      before.push({p:b,c:col}); after.push({p:a,c:col});
+    }
+    if(fig==='grid'){
+      for(j=-4;j<=4;j++){(function(c){
+        line(function(u){return [c,-0.8+1.6*u];},NP,'#58a6ff');
+        line(function(u){return [-0.8+1.6*u,c];},NP,'#f0883e');
+      })(j*0.2);}
+    }else{
+      for(t=0;t<8;t++){(function(an){line(function(u){return [(0.02+0.78*u)*Math.cos(an),(0.02+0.78*u)*Math.sin(an)];},16,null);})(2*Math.PI*t/8+0.2);}
+      for(j=1;j<=Dp;j++){(function(r,col){line(function(u){return [r*Math.cos(2*Math.PI*u),r*Math.sin(2*Math.PI*u)];},NP,col);})(j/(Dp+1),COL[j-1]);}
+    }
+    function isFlat(lines){return lines.every(function(r){return r.p.every(function(p){return Math.abs(p[1])<1e-6;});});}
+    var pt=(pitch===null)?((isFlat(before)&&isFlat(after))?Math.PI/2:0.5):pitch, c=Math.cos(yaw), sn=Math.sin(yaw), cp=Math.cos(pt), sp=Math.sin(pt);
+    function draw(lines,cx){
+      var lo=[1e9,1e9,1e9], hi=[-1e9,-1e9,-1e9], d3, rad=1e-6; lines.forEach(function(r){r.p.forEach(function(q){for(d3=0;d3<3;d3++){if(q[d3]<lo[d3]){lo[d3]=q[d3];} if(q[d3]>hi[d3]){hi[d3]=q[d3];}}});});
+      var m=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2]; lines.forEach(function(r){r.p.forEach(function(q){rad=Math.max(rad,Math.hypot(q[0]-m[0],q[1]-m[1],q[2]-m[2]));});});
+      var pr=lines.map(function(r){return r.p.map(function(p){var X0=p[0]-m[0], Y0=p[1]-m[1], Z0=p[2]-m[2], x1=X0*c+Z0*sn, z1=-X0*sn+Z0*c; return [x1,-(Y0*cp-z1*sp)];});});
+      var sc=58/rad, mx=0, my=0, out='';
+      pr.forEach(function(r,ri){
+        var d='', prev=null, col=lines[ri].c;
+        r.forEach(function(q){var X=cx+(q[0]-mx)*sc, Y=64+(q[1]-my)*sc; d+=((prev&&Math.hypot(X-prev[0],Y-prev[1])<40)?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1)+' '; prev=[X,Y];});
+        out+='<path d="'+d+'" fill="none" stroke="'+(col||'currentColor')+'" stroke-width="'+(col?(fig==='grid'?1:1.6):0.8)+'" stroke-linecap="round"'+(col?'':' opacity=".6"')+'/>';
+      });
+      return out;
+    }
+    if(k==='id'){return '<svg viewBox="0 0 300 140" role="img" aria-label="пробная фигура до всех шагов"><text x="150" y="136" text-anchor="middle">'+fText([])+'</text>'+draw(before,150)+'</svg>';}
+    return '<svg viewBox="0 0 300 140" role="img" aria-label="шаг '+k+': пробная фигура до и после"><text x="75" y="136" text-anchor="middle">'+fText(base)+'</text><text x="225" y="136" text-anchor="middle">'+fText(base.concat([k]))+'</text><path d="M138 64 H162 M156 58 L162 64 L156 70" fill="none" stroke="currentColor" stroke-width="1.6"/>'+draw(before,75)+draw(after,225)+'</svg>';
+  }
+  window.__viewRaw=function(c){return {D:D,dist:Array.prototype.slice.call(dist),pos:Array.prototype.slice.call(rawPos(c))};};
+  /* Подгонка под экран (не шаг): середина по высоте — в центр, всё — внутрь единичного шара. */
+  function chainPos(c){
+    var key=N+':'+c.join(','); if(PC.key===key&&PC.arr){return PC.arr;}
+    var a=rawPos(c), i, y;
+    if(c.length){
+      var lo=1e9, hi=-1e9, mr=0;
+      for(i=0;i<M;i++){y=a[3*i+1]; if(y<lo){lo=y;} if(y>hi){hi=y;}}
+      var mid=(lo+hi)/2;
+      for(i=0;i<M;i++){a[3*i+1]-=mid; mr=Math.max(mr,Math.hypot(a[3*i],a[3*i+1],a[3*i+2]));}
+      if(mr>1){for(i=0;i<3*M;i++){a[i]/=mr;}}
+    }
+    PC={key:key,arr:a}; return a;
+  }
+  function curPos(){
+    var tg=chainPos(chain), f=morph.from, t=morph.t;
+    if(!f||f.length!==tg.length||t>=1){return tg;}
+    var p=new Float32Array(tg.length), j; for(j=0;j<p.length;j++){p[j]=f[j]*(1-t)+tg[j]*t;}
+    return p;
+  }
+  function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function ensure3D(){
+    if(P3[N]){return P3[N];}
+    var rnd=mulberry(12345+N), dir=new Float32Array(3*M), pos=new Float32Array(3*M);
+    function put(i,x,y,z){var l=Math.sqrt(x*x+y*y+z*z)||1;dir[3*i]=x/l;dir[3*i+1]=y/l;dir[3*i+2]=z/l;}
+    var L1=layers[1], m1=L1.length;
+    L1.forEach(function(id,j){var zz=1-2*(j+0.5)/m1, r1=Math.sqrt(Math.max(0,1-zz*zz)), a=j*2.399963; put(id,r1*Math.cos(a),zz,r1*Math.sin(a));});
+    for(var k=2;k<=D;k++){
+      var Lk=layers[k], m=Lk.length;
+      var tx=new Float32Array(m), ty=new Float32Array(m), tz=new Float32Array(m);
+      var x=new Float32Array(m), y=new Float32Array(m), z=new Float32Array(m);
+      for(var j0=0;j0<m;j0++){
+        var id=Lk[j0], sx=0, sy=0, sz2=0;
+        nb[id].forEach(function(v){if(dist[v]===k-1){sx+=dir[3*v];sy+=dir[3*v+1];sz2+=dir[3*v+2];}});
+        var l=Math.sqrt(sx*sx+sy*sy+sz2*sz2);
+        if(l<1e-6){sx=rnd()-0.5;sy=rnd()-0.5;sz2=rnd()-0.5;l=Math.sqrt(sx*sx+sy*sy+sz2*sz2)||1;}
+        tx[j0]=sx/l;ty[j0]=sy/l;tz[j0]=sz2/l;
+        var jx=tx[j0]+(rnd()-0.5)*0.4, jy=ty[j0]+(rnd()-0.5)*0.4, jz=tz[j0]+(rnd()-0.5)*0.4, jl=Math.sqrt(jx*jx+jy*jy+jz*jz)||1;
+        x[j0]=jx/jl;y[j0]=jy/jl;z[j0]=jz/jl;
+      }
+      var spc=Math.sqrt(4*Math.PI/m), iters=(m>2)?24:0, cap=0.3*spc, kap=0.15*spc*spc;
+      for(var it=0;it<iters;it++){
+        for(var i=0;i<m;i++){
+          var fx=0,fy=0,fz=0, xi=x[i], yi=y[i], zi=z[i];
+          for(var j=0;j<m;j++){
+            if(j===i){continue;}
+            var dx=xi-x[j], dy=yi-y[j], dz=zi-z[j], inv=1/(dx*dx+dy*dy+dz*dz+1e-4);
+            fx+=dx*inv; fy+=dy*inv; fz+=dz*inv;
+          }
+          var fl=Math.sqrt(fx*fx+fy*fy+fz*fz), sc3=(fl>0)?Math.min(cap,kap*fl)/fl:0;
+          var nx=xi+fx*sc3+0.08*(tx[i]-xi), ny=yi+fy*sc3+0.08*(ty[i]-yi), nz=zi+fz*sc3+0.08*(tz[i]-zi);
+          var nl=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;
+          x[i]=nx/nl;y[i]=ny/nl;z[i]=nz/nl;
+        }
+      }
+      for(var j2=0;j2<m;j2++){put(Lk[j2],x[j2],y[j2],z[j2]);}
+    }
+    for(var q=0;q<M;q++){
+      var rr3=(q===0)?0:dist[q]/D;
+      pos[3*q]=dir[3*q]*rr3; pos[3*q+1]=dir[3*q+1]*rr3; pos[3*q+2]=dir[3*q+2]*rr3;
+    }
+    P3[N]=pos; return pos;
+  }
+  function requestDraw(){
+    if(view!=='3d'||drawPending){return;}
+    drawPending=true; requestAnimationFrame(draw3);
+  }
+function drawTile3d(){
+    var ctx=cv.getContext('2d'), W=cv.width, H=cv.height, k0=W/640, tl=ensureTile();
+    var cs=getComputedStyle(document.documentElement);
+    function tok(n){return cs.getPropertyValue(n).trim();}
+    var cl=tok('--cl')||'62%', mcol=[tok('--x'),tok('--e'),tok('--o')], warn=tok('--warn'), fg=tok('--fg'), panel=tok('--panel'), acc=tok('--accent');
+    ctx.clearRect(0,0,W,H);
+    if(!tl.ok){ctx.fillStyle=fg; ctx.font=(14*k0)+'px IBM Plex Mono, monospace'; ctx.textAlign='center'; ctx.fillText('при n = '+N+' группа конечна: мозаика лежит на сфере',W/2,H/2); ctx.textAlign='start'; proj3={sx:new Float32Array(M),sy:new Float32Array(M)}; return;}
+    /* положение — как в обычном 3D: текущая раскладка (Коксетер / кольца), центр, растяжение радиуса, шаги цепочки «Вид» */
+    var L=Math.min(tileL,D,cutL), i, j;
+    var pos=curPos();
+    var cyw=Math.cos(yaw), syw=Math.sin(yaw), cp=Math.cos(pitch), sp2=Math.sin(pitch), R=H*0.44*zoom, camD=3.2;
+    var segOk0=segOkArr();
+    var sx=new Float32Array(M), sy=new Float32Array(M), sz=new Float32Array(M);
+    for(i=0;i<M;i++){
+      if(dist[i]>L||!segOk0[i]||(tileSeg>=0&&i!==0&&branch[i]!==tileSeg)){sx[i]=-1e9;sy[i]=-1e9;sz[i]=0;continue;}
+      var x=pos[3*i], y=pos[3*i+1], z=pos[3*i+2];
+      var x1=x*cyw+z*syw, z1=-x*syw+z*cyw, y2=y*cp-z1*sp2, z2=y*sp2+z1*cp;
+      var ss=camD/(camD-z2);
+      sx[i]=W/2+panX+x1*R*ss; sy[i]=H/2+panY-y2*R*ss; sz[i]=z2;
+    }
+    proj3={sx:sx,sy:sy};
+    ctx.lineCap='round'; ctx.lineJoin='round';
+    /* плитки: тёмные сзади, светлые спереди — по средней глубине */
+    var fl=[];
+    {
+      tl.faces.forEach(function(f){
+        if(f.ml>L){return;}
+        var prf=[[0,1],[0,2],[1,2]][f.pair]; if(!show[prf[0]]||!show[prf[1]]){return;}
+        var allIn=true; f.nodes.forEach(function(v){if(!segOk0[v]){allIn=false;}}); if(!allIn){return;}
+        var lenOk=true, fn=f.nodes, q9;
+        for(q9=0;q9<fn.length;q9++){if(!l3ok(pos,fn[q9],fn[(q9+1)%fn.length])){lenOk=false;break;}}
+        for(q9=0;q9<fn.length;q9++){var va=fn[q9], vb=fn[(q9+1)%fn.length], Lf=Math.hypot(px[va]-px[vb],py[va]-py[vb])/(RMAX/D); if(Lf<lenMin-1e-9||(lenMax<lenCap&&Lf>lenMax+1e-9)){lenOk=false;break;}}
+        if(!lenOk){return;}
+        if(tileSeg>=0){var inS=0; f.nodes.forEach(function(v){if(v===0||branch[v]===tileSeg){inS++;}}); if(inS!==f.nodes.length){return;}}
+        var zs=0; f.nodes.forEach(function(v){zs+=sz[v];}); fl.push([zs/f.nodes.length,f]);
+      });
+      fl.sort(function(a,b){return a[0]-b[0];});
+      fl.forEach(function(it){
+        var f=it[1]; ctx.beginPath();
+        f.nodes.forEach(function(v,ix){if(ix===0){ctx.moveTo(sx[v],sy[v]);}else{ctx.lineTo(sx[v],sy[v]);}});
+        ctx.closePath();
+        if(f.ok){ctx.globalAlpha=0.32; ctx.fillStyle='hsl('+TCOL[f.pair]+',60%,'+cl+')'; ctx.fill();}
+        else{ctx.globalAlpha=0.9; ctx.strokeStyle=warn; ctx.lineWidth=1.2*k0; ctx.setLineDash([4*k0,4*k0]); ctx.stroke(); ctx.setLineDash([]);}
+      });
+    }
+    /* рёбра: цвет хода; шов (ребро, не совпавшее с мозаикой) красным */
+    edges.forEach(function(e){
+      if(dist[e.a]>L||dist[e.b]>L||!show[e.m]){return;}
+      if(!segOk0[e.a]||!segOk0[e.b]||!l3ok(pos,e.a,e.b)){return;}
+      if(tileSeg>=0&&((e.a!==0&&branch[e.a]!==tileSeg)||(e.b!==0&&branch[e.b]!==tileSeg))){return;}
+      var Lc=Math.hypot(px[e.a]-px[e.b],py[e.a]-py[e.b])/(RMAX/D);
+      if(Lc<lenMin-1e-9||(lenMax<lenCap&&Lc>lenMax+1e-9)){return;}
+      var ok=tl.cons[e.j]; ctx.beginPath(); ctx.moveTo(sx[e.a],sy[e.a]); ctx.lineTo(sx[e.b],sy[e.b]);
+      ctx.globalAlpha=ok?0.85:0.9; ctx.strokeStyle=ok?mcol[e.m]:warn; ctx.lineWidth=(ok?1.3:2.4)*k0; ctx.stroke();
+    });
+    if(ov.diam&&diamAll){var DA2=diamAllData(); ctx.lineWidth=3*k0; edges.forEach(function(e){if(!DA2.ne[e.j]||sx[e.a]<-1e8||sx[e.b]<-1e8){return;} ctx.beginPath(); ctx.moveTo(sx[e.a],sy[e.a]); ctx.lineTo(sx[e.b],sy[e.b]); ctx.globalAlpha=1; ctx.strokeStyle=mcol[e.m]; ctx.stroke();});}
+    /* дорога диаметра и путь от выбранной точки */
+    [[ov.diam,pathNodes],[ov.path,selNodes]].forEach(function(pr){
+      if(!pr[0]||pr[1].length<2){return;}
+      ctx.beginPath(); var started=false;
+      for(var q=0;q<pr[1].length;q++){var v=pr[1][q]; if(sx[v]<-1e8){started=false;continue;} if(!started){ctx.moveTo(sx[v],sy[v]);started=true;}else{ctx.lineTo(sx[v],sy[v]);}}
+      ctx.globalAlpha=1; ctx.strokeStyle=fg; ctx.lineWidth=4.5*k0; ctx.stroke();
+      for(var q2=0;q2<pr[1].length-1;q2++){var a2=pr[1][q2], b2=pr[1][q2+1]; if(sx[a2]<-1e8||sx[b2]<-1e8){continue;} var ed2=edgeOf[edgeKeyOf(a2,b2)]; ctx.beginPath(); ctx.moveTo(sx[a2],sy[a2]); ctx.lineTo(sx[b2],sy[b2]); ctx.strokeStyle=ed2?mcol[ed2.m]:fg; ctx.lineWidth=3*k0; ctx.stroke();}
+    });
+    /* точки */
+    var ord=[]; for(i=0;i<M;i++){if(dist[i]<=L&&sx[i]>-1e8){ord.push(i);}}
+    ord.sort(function(a,b){return sz[a]-sz[b];});
+    var rn=((L>=14)?1.6:3)*k0*Math.pow(zoom,0.35);
+    ord.forEach(function(n2){
+      ctx.globalAlpha=1; ctx.fillStyle=(n2===0)?acc:'hsl('+descHue(desc[n2])+',70%,'+cl+')';
+      ctx.beginPath(); ctx.arc(sx[n2],sy[n2],n2===0?5*k0:rn,0,6.2832); ctx.fill();
+    });
+    ctx.globalAlpha=1;
+    if(dist[state]<=L){ctx.beginPath(); ctx.arc(sx[state],sy[state],Math.max(10,rn+6)*k0,0,6.2832); ctx.strokeStyle=fg; ctx.lineWidth=3*k0; ctx.stroke();}
+  }function draw3(){
+    drawPending=false;
+    if(view!=='3d'){return;}
+    if(mode==='tile'){drawTile3d();return;}
+  
+    var pos=curPos(), ctx=cv.getContext('2d'), W=cv.width, H=cv.height, k0=W/640;
+    var cs=getComputedStyle(document.documentElement);
+    function tok(n){return cs.getPropertyValue(n).trim();}
+    var cl=tok('--cl')||'62%', mcol=[tok('--x'),tok('--e'),tok('--o')], warn=tok('--warn'), fg=tok('--fg'), panel=tok('--panel');
+    var lc=[]; for(var kk=0;kk<=D;kk++){lc.push('hsl('+hue(kk)+',60%,'+cl+')');}
+    ctx.clearRect(0,0,W,H);
+    var cyw=Math.cos(yaw), syw=Math.sin(yaw), cp=Math.cos(pitch), sp2=Math.sin(pitch);
+    var R=H*0.44*zoom, camD=3.2;
+    var sx=new Float32Array(M), sy=new Float32Array(M), sz=new Float32Array(M), ss=new Float32Array(M);
+    for(var i=0;i<M;i++){
+      var x=pos[3*i], y=pos[3*i+1], z=pos[3*i+2];
+      if(fold.t>0){var fdd=foldData(), rp=fdd.rep[fdd.cls[i]]; x+=(pos[3*rp]-x)*fold.t; y+=(pos[3*rp+1]-y)*fold.t; z+=(pos[3*rp+2]-z)*fold.t;}
+      var x1=x*cyw+z*syw, z1=-x*syw+z*cyw;
+      var y2=y*cp-z1*sp2, z2=y*sp2+z1*cp;
+      var s=camD/(camD-z2);
+      sx[i]=W/2+panX+x1*R*s; sy[i]=H/2+panY-y2*R*s; sz[i]=z2; ss[i]=s;
+    }
+    proj3={sx:sx,sy:sy};
+    var sok=segOkArr();
+    ctx.lineCap='round';
+    groups.forEach(function(g){
+      ctx.beginPath();
+      g.idx.forEach(function(j){var e=edges[j]; if(!sok[e.a]||!sok[e.b]||!l3ok(pos,e.a,e.b)){return;} ctx.moveTo(sx[e.a],sy[e.a]); ctx.lineTo(sx[e.b],sy[e.b]);});
+      ctx.globalAlpha=g.op; ctx.strokeStyle=mcol[g.m]; ctx.lineWidth=g.w*k0; ctx.stroke();
+    });
+    var ord=[]; for(var i2=0;i2<M;i2++){if(sok[i2]){ord.push(i2);}}
+    ord.sort(function(a,b){return sz[a]-sz[b];});
+    var zs=Math.pow(zoom,0.35);
+    for(var o=0;o<ord.length;o++){
+      var n=ord[o], fade=0.55+0.45*(sz[n]+1)/2, r=Math.max(0.6,nRr[n]*k0*ss[n]*zs);
+      ctx.globalAlpha=Math.min(1,nShow(nOp[n])*fade);
+      var cc2=nCol[n]; ctx.fillStyle=(cc2===3)?warn:(cc2>=0?mcol[cc2]:(nHue[n]>=0?('hsl('+nHue[n]+',62%,'+cl+')'):lc[dist[n]]));
+      ctx.beginPath(); ctx.arc(sx[n],sy[n],r,0,6.2832); ctx.fill();
+      if(!big){ctx.lineWidth=1.5*k0; ctx.strokeStyle=panel; ctx.stroke();}
+    }
+    ctx.globalAlpha=1;
+    if(ov.path && state!==0){
+      ctx.fillStyle=fg; ctx.font=(12*k0)+'px IBM Plex Mono, monospace';
+      ctx.fillText(selPathMoves.length+' ходов до порядка',sx[state]+9*k0,sy[state]-9*k0);
+    }
+    if(ov.diam){
+      ctx.fillStyle=fg; ctx.font=(12*k0)+'px IBM Plex Mono, monospace';
+      ctx.fillText('D = '+D,sx[far]+9*k0,sy[far]-9*k0);
+    }
+    ctx.beginPath(); ctx.arc(sx[state],sy[state],Math.max(10,nRr[state]+6.5)*k0*ss[state]*zs,0,6.2832);
+    ctx.strokeStyle=fg; ctx.lineWidth=3*k0; ctx.stroke();
+  }
+  function pickNear(xs,ys,mx,my,maxd){
+    var best=-1, bd=maxd*maxd;
+    for(var i=0;i<M;i++){var dx=xs[i]-mx, dy=ys[i]-my, d=dx*dx+dy*dy; if(d<bd){bd=d;best=i;}}
+    return best;
+  }
+  function jumpTo(i){
+    if(busy){return;}
+    if(i<0||(i===state&&i!==0)){ /* клик мимо точек или повторный клик по выбранной — выделение снято (quint/point_select.qnt) */
+      if(state===0){return;} state=0; trail=[0]; trailMoves=[]; ov.path=false; layoutCards(0,null); render(); return;}
+    state=i; trail=[i]; trailMoves=[]; if(i!==0){ov.path=true;} layoutCards(0,null); render();
+  }
+  ring.addEventListener('click',function(e){
+    if(panMoved){panMoved=false; return;}
+    var r=ring.getBoundingClientRect();
+    jumpTo(pickNear(px,py,vb.x+(e.clientX-r.left)/r.width*vb.w,vb.y+(e.clientY-r.top)/r.height*vb.h,16*vb.w/640));
+  });
+  function attachZoom(svg){
+    svg.addEventListener('wheel',function(e){
+      e.preventDefault(); var r=svg.getBoundingClientRect();
+      var mx=vb.x+(e.clientX-r.left)/r.width*vb.w, my=vb.y+(e.clientY-r.top)/r.height*vb.h;
+      var nw=Math.max(12,Math.min(960,vb.w*Math.exp(e.deltaY*0.0015))), k=nw/vb.w;
+      vb.x=mx-(mx-vb.x)*k; vb.y=my-(my-vb.y)*k; vb.w=nw; vb.h=nw*420/640; applyVB();
+    },{passive:false});
+    var pan=null;
+    svg.addEventListener('pointerdown',function(e){
+      panMoved=false; pan={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y,moved:false};
+      try{svg.setPointerCapture(e.pointerId);}catch(err){}
+    });
+    svg.addEventListener('pointermove',function(e){
+      if(!pan){return;}
+      var r=svg.getBoundingClientRect(), dx=e.clientX-pan.x, dy=e.clientY-pan.y;
+      if(Math.abs(dx)+Math.abs(dy)>4){pan.moved=true; panMoved=true;}
+      if(pan.moved){vb.x=pan.vx-dx*vb.w/r.width; vb.y=pan.vy-dy*vb.h/r.height; applyVB();}
+    });
+    function endPan(){pan=null;}
+    svg.addEventListener('pointerup',endPan); svg.addEventListener('pointercancel',endPan);
+    svg.addEventListener('dblclick',function(){resetView();});
+  }
+  attachZoom(ring); attachZoom(tile);
+  var lastX=0,lastY=0;
+  cv.addEventListener('pointerdown',function(e){
+    downX=e.clientX; downY=e.clientY;
+    dragging=true; lastX=e.clientX; lastY=e.clientY; cv.style.cursor='grabbing';
+    try{cv.setPointerCapture(e.pointerId);}catch(err){}
+  });
+  cv.addEventListener('pointermove',function(e){
+    if(!dragging){return;}
+    if(e.shiftKey||flat2()){var rc2=cv.getBoundingClientRect(); panX+=(e.clientX-lastX)*cv.width/rc2.width; panY+=(e.clientY-lastY)*cv.height/rc2.height;}
+    else{yaw+=(e.clientX-lastX)*0.01; pitch+=(e.clientY-lastY)*0.01;
+    pitch=Math.max(-1.5,Math.min(1.5,pitch));} lastX=e.clientX; lastY=e.clientY; requestDraw();
+  });
+  function endDrag(){dragging=false; cv.style.cursor='grab';}
+  /* картинка в 2D: камера смотрит строго сверху, наклонить нельзя, перетаскивание двигает */
+  function flat2(){return chain.length>0&&dimOf(chain)===2;}
+  cv.addEventListener('pointerup',function(e){
+    var was=dragging; endDrag();
+    if(was && e && e.clientX!==undefined && Math.abs(e.clientX-downX)<5 && Math.abs(e.clientY-downY)<5 && proj3){
+      var r=cv.getBoundingClientRect();
+      jumpTo(pickNear(proj3.sx,proj3.sy,(e.clientX-r.left)/r.width*cv.width,(e.clientY-r.top)/r.height*cv.height,28));
+    }
+  });
+  cv.addEventListener('pointercancel',endDrag);
+  cv.addEventListener('wheel',function(e){
+    e.preventDefault();
+    var rc=cv.getBoundingClientRect(), mx3=(e.clientX-rc.left)/rc.width*cv.width-cv.width/2, my3=(e.clientY-rc.top)/rc.height*cv.height-cv.height/2;
+    var z1=Math.max(0.6,Math.min(80,zoom*Math.exp(-e.deltaY*0.002))), f3=z1/zoom;
+    panX=mx3-(mx3-panX)*f3; panY=my3-(my3-panY)*f3; zoom=z1; requestDraw();
+  },{passive:false});
+  cv.addEventListener('dblclick',function(){yaw=0.6;pitch=flat2()?Math.PI/2:0.35;zoom=1;panX=0;panY=0;requestDraw();});
+  /* Автоповорот: две кнопки-состояния «Выкл» / «Вкл» (модель quint/page_settings.qnt) */
+  var spinOff=document.createElement('button'); spinOff.type='button'; spinOff.textContent='Выкл'; spinOff.setAttribute('aria-pressed','true');
+  var spinOn=document.createElement('button'); spinOn.type='button'; spinOn.textContent='Вкл'; spinOn.setAttribute('aria-pressed','false');
+  var spinRun=false;
+  function spinSet(on){
+    auto=!!on&&view==='3d'; spinOff.setAttribute('aria-pressed',auto?'false':'true'); spinOn.setAttribute('aria-pressed',auto?'true':'false');
+    if(auto&&!spinRun){spinRun=true; requestAnimationFrame(loop);}
+  }
+  function morphTo(from){
+    if(morph.anim){clearInterval(morph.anim);morph.anim=null;}
+    morph.from=from; morph.t=0;
+    var steps=20, k=0;
+    morph.anim=setInterval(function(){
+      k++; var u=k/steps; morph.t=(u<0.5)?2*u*u:1-Math.pow(-2*u+2,2)/2;
+      if(k>=steps){clearInterval(morph.anim); morph.anim=null; morph.t=1; morph.from=null;}
+      draw3();
+    },35);
+  }
+  function loop(){
+    if(!auto||view!=='3d'){spinRun=false; return;}
+    if(!dragging){yaw+=0.007;}
+    draw3(); requestAnimationFrame(loop);
+  }
+  spinOff.addEventListener('click',function(){spinSet(false);});
+  spinOn.addEventListener('click',function(){spinSet(true);});
+  /* Вид: «Кольца» и цепочка шагов после них. Цепочка правится в отдельном окне «Конструктор вида» (#vwin);
+     шаги могут повторяться, длина цепочки не ограничена. Любая правка цепочки останавливает автоповорот. */
+  var vwin=document.getElementById('vwin'), winOpen=false, palTab='go', palFocus=false, palPrev=null, pvAt=null, palKind='', pvFig='polar', pvYaw=0.6, pvPitch=null, pvbig=document.createElement('div');
+  pvbig.id='pvbig'; pvbig.setAttribute('role','img'); pvbig.setAttribute('hidden',''); document.body.appendChild(pvbig);
+  function mkBtn(text,tip,fn){var b=document.createElement('button'); b.type='button'; b.textContent=text; b.title=tip; b.setAttribute('aria-label',tip); b.addEventListener('click',fn); return b;}
+  function mkEl(tag,cls,text){var e=document.createElement(tag); if(cls){e.className=cls;} if(text){e.textContent=text;} return e;}
+  var vchain=mkEl('span','',''); vchain.id='vchain';
+  /* Кнопка на странице одна — «Меню» (#sopen): на ней выбранное сейчас и собранная формула; открывает вкладку, открытую последней. */
+  var lastScr='g';
+  var rail=document.createElement('div'); rail.id='rail'; document.body.appendChild(rail);
+  function railSync(){if(typeof TABS==='undefined'||!TABS){return;} var act=winOpen?'w':(setOpen?stab:''); rail.textContent='';
+    TABS.forEach(function(t){var on=(t[0]===act), b=mkBtn(t[1],t[1]+': '+t[2]+(on?' — нажать ещё раз, чтобы закрыть':''),function(){
+        if(on){if(winOpen){setWin(false);}else{setSett(false);}} else if(t[0]==='w'){setWin(true);} else{stab=t[0]; setSett(true);}});
+      b.dataset.rail=t[0]; b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 20 20" aria-hidden="true">'+TICO[t[0]]+'</svg>'); b.setAttribute('aria-pressed',on?'true':'false'); rail.appendChild(b);});}
+  function menuSync(){sopen.setAttribute('aria-pressed',(winOpen||setOpen)?'true':'false'); railSync();}
+  /* Два экрана: «Настройки графа» (#swin) и «Конструктор вида» (#vwin). Открыт только один; картинка слева, панель справа. */
+  var swin=document.getElementById('swin'), sopen=document.getElementById('sopen'), setOpen=false, stab='g', layPrev=null, layM=0, layTimer=null;
+  function layHide(){if(layPrev){layPrev=null; layShow();}}
+  var TABS=[['g','Граф','длина ряда n: сколько точек в графе'],['l','Раскладка','где точки стоят до всех шагов: по расстоянию или по Коксетеру'],['w','Конструктор','вид собирается из шагов'],['m','Ходы','ряд карточек и кнопки ходов'],['c','Раскраска','чем раскрашены точки: одна из пяти'],['h','Подсветка','что выделено поверх раскраски'],['v','Вид','яркость связей и автоповорот картинки']];
+  setTimeout(function(){railSync();},0);
+  var TICO={g:'<circle cx="5" cy="6" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="10" cy="15" r="2"/><path d="M7 6h6M6 8l3 5M14 7l-3 6"/>',l:'<circle cx="10" cy="10" r="2"/><circle cx="10" cy="10" r="5"/><circle cx="10" cy="10" r="8"/>',w:'<path d="M10 3l7 3.5-7 3.5-7-3.5zM3 10l7 3.5 7-3.5M3 13.5l7 3.5 7-3.5"/>',m:'<path d="M4 7h11l-3-3M16 13H5l3 3"/>',c:'<path d="M10 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z"/>',h:'<path d="M10 2v4M10 14v4M2 10h4M14 10h4M4.5 4.5l2.5 2.5M13 13l2.5 2.5M15.5 4.5L13 7M7 13l-2.5 2.5"/>',v:'<path d="M2 10c2.5-4 5-6 8-6s5.5 2 8 6c-2.500 4-5 6-8 6s-5.500-2-8-6z"/><circle cx="10" cy="10" r="2.500"/>'};
+  function mkTabs(box,active){box.textContent=''; TABS.forEach(function(t){var b=mkBtn(t[1],t[1]+': '+t[2],function(){if(t[0]==='w'){setWin(true);}else{stab=t[0]; setSett(true);}}); b.dataset.go=t[0]; b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 20 20" aria-hidden="true">'+TICO[t[0]]+'</svg>'); b.setAttribute('aria-pressed',t[0]===active?'true':'false'); box.appendChild(b);}); var vh=box.parentNode, vt=vh&&vh.querySelector('.vt'); if(vh&&!vt){vt=document.createElement('b'); vt.className='vt'; vh.insertBefore(vt,box.nextSibling);} if(vt){TABS.forEach(function(t){if(t[0]===active){vt.textContent=t[1];}});}}
+  function scrApply(){
+    var on=true, w=1280, h=840; document.body.classList.add('vscr'); document.body.classList.toggle('mclosed',!(winOpen||setOpen)); /* страница — один экран: граф во всё окно, меню сбоку */
+    if(fsOn){return;}
+    if(on&&view==='3d'){var r=cv.getBoundingClientRect(); if(r.width>0){w=Math.max(320,Math.round(r.width)); h=Math.max(240,Math.round(r.height));}}
+    if(cv.width!==w||cv.height!==h){cv.width=w; cv.height=h; requestDraw();}
+  }
+  function setWin(on){winOpen=!!on; if(winOpen){layHide(); lastScr='w';} if(winOpen&&setOpen){setOpen=false; setHid(swin,true);}
+    if(!winOpen&&(palPrev||pvAt!==null)){palPrev=null; pvAt=null; setHid(pvbig,true); updChain();}
+    setHid(vwin,!winOpen); menuSync(); scrApply();}
+  function setSett(on){setOpen=!!on; if(setOpen){lastScr=stab;} if(!setOpen||stab!=='l'){layHide();} if(setOpen&&winOpen){winOpen=false; setHid(vwin,true);}
+    swin.dataset.st=stab; mkTabs(document.getElementById('stabs'),stab); setHid(swin,!setOpen); menuSync(); scrApply();}
+  sopen.appendChild(vchain);
+  sopen.addEventListener('click',function(){if(winOpen){setWin(false);}else if(setOpen){setSett(false);}else if(lastScr==='w'){setWin(true);}else{stab=lastScr; setSett(true);}}); document.getElementById('sclose').addEventListener('click',function(){setSett(false);});
+  var gsum=document.getElementById('gsum');
+  function updSum(){var a=document.querySelector('#seg [aria-pressed="true"]'), b=document.querySelector('#lay [aria-pressed="true"]'); gsum.textContent=(a?'n = '+a.dataset.n:'')+(b?' · '+b.textContent:'')+' ·';}
+  new MutationObserver(updSum).observe(swin,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed']}); updSum();
+  setWin(false);
+  function updChain(){
+    vchain.textContent=fText(chain);
+    vchain.title=chain.length?'сначала правый шаг: '+chain.map(function(k){return k+' — '+STEPS[k][0];}).join(', затем '):'id — «Кольца» без преобразований';
+    vwin.textContent='';
+    var h=mkEl('div','vh',''), tabs=mkEl('div','seg',''); h.appendChild(tabs); mkTabs(tabs,'w');
+    var cl=mkBtn('×','закрыть панель и вернуться на страницу; собранный вид останется',function(){setWin(false);}); cl.className='lb'; cl.dataset.close='1'; h.appendChild(cl); vwin.appendChild(h);
+    var dc=dimOf(chain), fx=mkEl('div','fx',''), ft=mkEl('span','ft',fText(chain)); fx.appendChild(ft); fx.appendChild(mkEl('span','sp',''));
+    var now=mkEl('span','pl on dcard',dc+'D'); now.dataset.dim=String(dc); now.title='картинка сейчас '+(dc===2?'плоская (2D)':'объёмная (3D)'); fx.appendChild(now);
+    var cnt=mkEl('span','cnt','· шагов: '+chain.length); fx.appendChild(cnt);
+    ft.title='Картинка на экране = f(«Кольца»); шаги применяются справа налево. p = (x, y, z), y — вверх; ρ, θ — расстояние и угол от центра; k — ходов от начала до точки; D = '+D+' — диаметр. Наведи на шаг — увидишь его формулу.';
+    var rs=mkBtn('сбросить','убрать все шаги: вернуться к плоской картинке «Кольца», f = id',function(){setChain([]);}); rs.className='lb'; rs.dataset.reset='1'; rs.disabled=!chain.length; fx.appendChild(rs); vwin.appendChild(fx);
+    var vc=mkEl('div','vc','');
+    function pick(el,at){el.dataset.at=at; el.setAttribute('role','button'); el.tabIndex=0; el.setAttribute('aria-pressed',pvAt===at?'true':'false'); el.title+='\nщелчок — показать этот шаг отдельно: что было до него и что стало';
+      el.addEventListener('click',function(e){if(e.target.closest('button')){return;} pvAt=(pvAt===at)?null:at; palPrev=null; pvPitch=null; updChain();});}
+    var r0=mkEl('span','vr id',''); r0.title='id — «Кольца»: точки на своих местах, p = (x, 0, z)'; r0.appendChild(icon('id')); r0.appendChild(document.createTextNode('id · кольца')); r0.appendChild(mkEl('span','dm','2D')); pick(r0,-1); vc.appendChild(r0);
+    chain.forEach(function(k,i){
+      vc.appendChild(mkEl('span','arr','→'));
+      var r=mkEl('span','vr',''); r.dataset.step=k; r.title=(i+1)+'. '+k+' «'+STEPS[k][0]+'»: '+STEPS[k][1]; r.appendChild(icon(k)); r.appendChild(document.createTextNode(k+' · '+SHORT[k])); r.appendChild(mkEl('span','dm',dimOf(chain.slice(0,i+1))+'D')); pick(r,i);
+      var x=mkBtn('×','убрать шаг '+(i+1)+' '+k+' «'+STEPS[k][0]+'»',function(){setChain(chain.filter(function(q2,j){return j!==i;}));}); x.dataset.rm=String(i); r.appendChild(x);
+      vc.appendChild(r);
+    });
+    vwin.appendChild(vc);
+    var G2=dc===2?[[2,2,'на плоскости',['T']],[2,3,'в пространство',['L','H','V','C','G','O']]]
+                 :[[3,3,'в пространстве',['T','L','H','V','C','G','O']],[3,2,'на плоскость',['P','Q','E','U']]];
+    var pal=mkEl('div','pal',''), ptabs=mkEl('div','ptabs',''), pf=document.createElement('input'), plist=mkEl('div','plist',''), none=mkEl('div','none','такого шага нет');
+    pf.className='pf'; pf.type='search'; pf.placeholder='Поиск: G или глобус'; pf.title='найти шаг по букве или слову; Enter добавляет первый найденный'; pf.setAttribute('aria-label','найти шаг по букве или слову; Enter добавляет первый найденный'); setHid(none,true);
+    function palFilter(){
+      var q=pf.value.trim().toLowerCase(), total=0;
+      Array.prototype.forEach.call(plist.querySelectorAll('.grp'),function(g){
+        var any=false;
+        Array.prototype.forEach.call(g.querySelectorAll('button[data-add]'),function(b){var k=b.dataset.add, ok=(!palKind||KIND[k]===palKind)&&(!q||k.toLowerCase()===q||(STEPS[k][0]+' '+SHORT[k]).toLowerCase().indexOf(q)>=0); setHid(b.parentNode,!ok); any=any||ok;});
+        setHid(g,q?!any:palTab!==g.dataset.tab); if(any){total++;}
+      });
+      setHid(none,total>0);
+    }
+    pf.addEventListener('input',palFilter);
+    pf.addEventListener('keydown',function(e){if(e.key==='Enter'){var b=plist.querySelector('.grp:not([hidden]) .row:not([hidden]) button[data-add]'); if(b){palFocus=true; b.click();}} e.stopPropagation();});
+    if(pvAt!==null&&pvAt>=chain.length){pvAt=null;}
+    var pvK=(pvAt!==null)?(pvAt>=0?chain[pvAt]:'id'):palPrev, pvBase=(pvAt!==null)?chain.slice(0,Math.max(pvAt,0)):chain, pvS=(pvK==='id')?['Кольца','p = (x, 0, z)']:STEPS[pvK];
+    pvbig.textContent=''; setHid(pvbig,!pvS);
+    if(pvS){
+      var ph=mkEl('div','ph',pvK+' · '+pvS[0]), pg=mkEl('div','pg',''), fg=mkEl('div','fg',''); pvbig.dataset.prev=pvK; pvbig.dataset.fig=pvFig;
+      [['polar','пробная фигура — кольца и лучи: видно, что шаг делает с расстоянием от центра и углом','<circle cx="13" cy="13" r="4"/><circle cx="13" cy="13" r="10"/><path d="M13 3 V23 M3 13 H23"/>'],
+       ['grid','пробная фигура — квадратная сетка: видно, что шаг делает с прямыми','<path d="M4 4 H22 V22 H4 Z M10 4 V22 M16 4 V22 M4 10 H22 M4 16 H22"/>']].forEach(function(o){
+        var fb=mkBtn('',o[1],function(){pvFig=o[0]; updChain();}); fb.dataset.fig=o[0]; fb.setAttribute('aria-pressed',pvFig===o[0]?'true':'false'); fb.innerHTML='<svg viewBox="0 0 26 26" aria-hidden="true">'+o[2]+'</svg>'; fg.appendChild(fb);});
+      ph.appendChild(fg);
+      ph.appendChild(mkBtn('К графу','закрыть показ шага и снова увидеть граф',function(){palPrev=null; pvAt=null; updChain();})); pg.innerHTML=prevSvg(pvK,pvFig,pvYaw,pvPitch,pvBase); pg.title='тяните мышью — обе фигуры поворачиваются вместе; двойной щелчок — исходный вид';
+      (function(pgEl,kk){
+        var from=null;
+        pgEl.addEventListener('pointerdown',function(e){from=[e.clientX,e.clientY,pvYaw,(pvPitch===null)?0.5:pvPitch]; try{pgEl.setPointerCapture(e.pointerId);}catch(err){}});
+        pgEl.addEventListener('pointermove',function(e){if(!from){return;} pvYaw=from[2]+(e.clientX-from[0])*0.01; pvPitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,from[3]+(e.clientY-from[1])*0.01)); pgEl.innerHTML=prevSvg(kk,pvFig,pvYaw,pvPitch,pvBase);});
+        ['pointerup','pointercancel'].forEach(function(ev){pgEl.addEventListener(ev,function(){from=null;});});
+        pgEl.addEventListener('dblclick',function(){pvYaw=0.6; pvPitch=null; pgEl.innerHTML=prevSvg(kk,pvFig,pvYaw,pvPitch,pvBase);});
+      })(pg,pvK);
+      pvbig.appendChild(ph); pvbig.appendChild(pg); pvbig.appendChild(mkEl('div','pfm',pvS[1]));
+      var kd=mkEl('div','kind',KIND[pvK]||'начало'); KINDS.forEach(function(o){if(o[0]===KIND[pvK]){kd.title=o[1];}}); pvbig.appendChild(kd);
+    }
+    var pk=mkEl('div','pk',''), tabSteps=[]; G2.forEach(function(g){if(((g[0]===g[1])?'stay':'go')===palTab){tabSteps=g[3];}});
+    if(palKind&&!tabSteps.some(function(k){return KIND[k]===palKind;})){palKind='';}
+    [['','показать все шаги этой вкладки']].concat(KINDS).forEach(function(o){
+      var n=tabSteps.filter(function(k){return !o[0]||KIND[k]===o[0];}).length; if(!n){return;}
+      var kb=mkBtn((o[0]||'все')+' '+n,'оставить в списке только '+(o[0]?'шаги «'+o[0]+'»: '+o[1]:'— '+o[1]),function(){palKind=o[0]; updChain();}); kb.dataset.kind=o[0]; kb.setAttribute('aria-pressed',palKind===o[0]?'true':'false'); pk.appendChild(kb);});
+    pal.appendChild(ptabs); pal.appendChild(pk); pal.appendChild(pf); pal.appendChild(plist); plist.appendChild(none);
+    G2.forEach(function(g){
+      var key=(g[0]===g[1])?'stay':'go', grp=mkEl('div','grp',''), gh=mkBtn('','',function(){palTab=key; updChain();}); gh.className='gh'; gh.dataset.tab=key; grp.dataset.tab=key; gh.setAttribute('aria-pressed',palTab===key?'true':'false'); setHid(grp,palTab!==key); gh.title='показать шаги, которые переводят картинку из '+g[0]+'D в '+g[1]+'D ('+g[2]+'): '+g[3].length; gh.appendChild(mkEl('span','pl on',g[0]+'D')); gh.appendChild(document.createTextNode('→')); gh.appendChild(mkEl('span','pl'+(g[0]===g[1]?' on':''),g[1]+'D')); gh.appendChild(mkEl('span','n','· '+g[3].length)); gh.setAttribute('aria-label',gh.title); ptabs.appendChild(gh);
+      var box=mkEl('div','tiles','');
+      g[3].forEach(function(k){
+        var ok=canAdd(chain,k), why=STEPS[k][2];
+        var b=mkBtn('','добавить шаг '+k+' «'+STEPS[k][0]+'»: '+STEPS[k][1]+'; '+why,function(){if(canAdd(chain,k)){setChain(chain.concat([k]));}});
+        b.title=k+' «'+STEPS[k][0]+'»\n'+STEPS[k][1]+'\n'+why;
+        b.appendChild(icon(k)); b.appendChild(mkEl('b','',k)); b.appendChild(mkEl('span','',SHORT[k])); b.appendChild(mkEl('i','f','↦ '+STEPS[k][1].split('↦').pop().trim()));
+        b.dataset.add=k; b.disabled=!ok;
+        var row=mkEl('div','row',''), ey=mkBtn('','показать суть шага '+k+' «'+STEPS[k][0]+'» отдельно: слева вместо графа — четыре кольца с лучами до и после',function(){palPrev=(palPrev===k)?null:k; pvAt=null; pvPitch=null; updChain();});
+        ey.className='ey'; ey.dataset.prev=k; ey.setAttribute('aria-pressed',palPrev===k?'true':'false'); ey.innerHTML='<svg class="ic" viewBox="0 0 26 26" aria-hidden="true"><path d="M2 13 Q13 3 24 13 Q13 23 2 13 Z"/><circle cx="13" cy="13" r="3.5"/></svg>';
+        row.appendChild(b); row.appendChild(ey); box.appendChild(row);
+      });
+      grp.appendChild(box); plist.appendChild(grp);
+    });
+    palFilter(); vwin.appendChild(pal); vc.scrollTop=vc.scrollHeight; ft.scrollLeft=0; if(palFocus){palFocus=false; pf.focus();}
+  }
+  function setChain(c){
+    var was=chain.length>0, od=dimOf(chain), same=(c.join(',')===chain.join(','));
+    if(!same){spinSet(false);}
+    var from=(same||!M)?null:new Float32Array(curPos());
+    chain=c; view=c.length?'3d':'2d';
+    if(!was&&c.length){yaw=0.6; pitch=0.6; zoom=1; panX=0; panY=0;}
+    if(c.length&&dimOf(c)===2){pitch=Math.PI/2;}
+    else if(c.length&&dimOf(c)===3&&was&&od===2){pitch=0.6;}
+    applyVis(); scrApply(); setHid(document.getElementById('row-cam'),view!=='3d'); updChain();
+    hint.textContent=(view!=='3d'||flat2())?'клик по точке — выбрать · колесо — масштаб · тяни — двигать · двойной клик — сброс вида':'тяни — вращать · shift+тяни — двигать · колесо — масштаб к курсору · клик по точке — выбрать · двойной клик — сброс';
+    if(view==='3d'&&!same){morphTo(from);}
+    else if(morph.anim){clearInterval(morph.anim); morph.anim=null; morph.t=1; morph.from=null;}
+    requestDraw();
+  }
+  document.getElementById('n-bri').addEventListener('input',function(){nBri=+this.value; document.getElementById('n-bri-t').textContent='× '+nBri.toFixed(1); scheduleRender();});
+  document.getElementById('e-bri').addEventListener('input',function(){eBri=+this.value; document.getElementById('e-bri-t').textContent='× '+eBri.toFixed(1); scheduleRender();});
+  var camseg=document.getElementById('camseg'); camseg.appendChild(spinOff); camseg.appendChild(spinOn);
+  var fsOn=false, fsEl=null, fsClose=document.createElement('button'); fsClose.type='button'; fsClose.id='fs-close'; fsClose.className='lb'; fsClose.textContent='закрыть (Esc)'; fsClose.style.minWidth='0'; document.body.appendChild(fsClose);
+  function fsApply(){
+    if(!fsEl){return;}
+    if(fsEl===cv){cv.width=Math.max(640,Math.round(innerWidth)); cv.height=Math.max(420,Math.round(innerHeight)); requestDraw();}
+  }
+  function fsExit(){
+    if(!fsOn){return;} fsOn=false; document.body.classList.remove('fsv'); if(fsEl){fsEl.classList.remove('fs'); if(fsEl===cv){cv.width=1280; cv.height=840; requestDraw();}} fsEl=null; fsBtn.setAttribute('aria-pressed','false'); scrOff.setAttribute('aria-pressed','true'); scrApply();
+  }
+  /* Экран: две кнопки-состояния «Обычный» / «Весь экран» */
+  var scrOff=document.createElement('button'); scrOff.type='button'; scrOff.className='lb'; scrOff.textContent='Обычный'; scrOff.setAttribute('aria-pressed','true');
+  scrOff.addEventListener('click',function(){fsExit();});
+  var fsBtn=document.createElement('button'); fsBtn.type='button'; fsBtn.className='lb'; fsBtn.id='fs-open'; fsBtn.textContent='Весь экран'; fsBtn.setAttribute('aria-pressed','false');
+  fsBtn.addEventListener('click',function(){
+    if(fsOn){return;}
+    var t=(view==='3d')?cv:(mode==='tile'?tile:ring); fsEl=t; fsOn=true; document.body.classList.add('fsv'); t.classList.add('fs'); fsBtn.setAttribute('aria-pressed','true'); scrOff.setAttribute('aria-pressed','false'); fsApply();
+  });
+  fsClose.addEventListener('click',fsExit);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(fsOn){fsExit();}else if(winOpen){setWin(false);}else if(setOpen){setSett(false);}}});
+  window.addEventListener('resize',function(){if(fsOn){fsApply();}else{scrApply();}});
+  var layBox=document.getElementById('lay');
+  function layMk(txt,lm){
+    var b=document.createElement('button'), L={ring:['v ↦ (ρ = k/D, θ)','вершина встаёт на кольцо по числу ходов k до неё; D — диаметр, θ — её место на кольце','<circle cx="13" cy="13" r="3"/><circle cx="13" cy="13" r="7"/><circle cx="13" cy="13" r="11"/>'],cox:['v ↦ M · I','вершина встаёт на свою плитку мозаики Коксетера; при n = 4 недоступна','<path d="M13 2 L22.5 7.5 V18.5 L13 24 L3.5 18.5 V7.5 Z M13 2 V24 M3.5 7.5 L22.5 18.5 M22.5 7.5 L3.5 18.5"/>']}[lm];
+    b.type='button'; b.textContent=txt; b.insertAdjacentHTML('beforeend','<svg viewBox="0 0 26 26" aria-hidden="true">'+L[2]+'</svg>'); b.dataset.f=L[0]; b.title=txt+'\n'+L[0]+'\n'+L[1]; b.setAttribute('aria-label','раскладка «'+txt+'»: '+L[1]); b.setAttribute('aria-pressed',lm==='ring'?'true':'false');
+    b.addEventListener('click',function(){if(layoutMode===lm){return;} layoutMode=lm; applyLayout(); render(); requestDraw();});
+    layBox.appendChild(b);
+    var ey=mkBtn('','показать слева вместо графа, как строится раскладка «'+txt+'»: слой за слоем',function(){layPrev=(layPrev===lm)?null:lm; layM=0; layShow();});
+    ey.className='ey'; ey.dataset.lprev=lm; ey.setAttribute('aria-pressed','false'); ey.innerHTML='<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M2 13 Q13 3 24 13 Q13 23 2 13 Z"/><circle cx="13" cy="13" r="3.5"/></svg>'; layBox.appendChild(ey);
+    return b;
+  }
+  /* Как строится раскладка: настоящий граф при выбранном n, слои 0…m; последний поставленный слой выделен. */
+  var LAYS={ring:['По расстоянию','ρ = k/D · θ ← среднее родителей','радиус — число ходов k, делённое на диаметр D; угол — среднее направление родителей, затем точки слоя встают с равным шагом'],cox:['Коксетер','v = M · I','I — точка в исходном треугольнике; M — отражения в зеркалах X, E, O вдоль дороги от начала до вершины']};
+  var layView={z:1,x:0,y:0}, layRaf=0, layRedraw=null, layPh=3;
+  window.addEventListener('resize',function(){if(layPrev&&layRedraw){layRedraw();}});
+  /* t от 0 до 1 — как далеко последний слой ушёл от родителей к своим местам (движение при добавлении слоя) */
+  /* Слой m ставится в три шага ph = 1, 2, 3 (те же, что в полосе под ползунком); t от 0 до 1 — движение внутри шага.
+     Коксетер: 1 — треугольник родителя и его сторона-зеркало; 2 — треугольник переворачивается через эту сторону; 3 — в новом треугольнике встаёт точка.
+     Кольца:   1 — новое кольцо; 2 — от родителей линии к ○ посередине между ними; 3 — ○ сдвигается по кольцу до места с равным шагом. */
+  /* на сколько частей делится постановка слоя: в малом слое вершины встают по одной, в большом — все разом; в каждой части три шага */
+  function layUnits(m){return (m>0&&M<=720&&layers[m].length<=12)?layers[m].length:1;}
+  function laySteps(m){return 3*layUnits(m);}
+  function layDraw(cvs,lm,m,step,t){
+    var ctx=cvs.getContext('2d'), CW=cvs.width, CH=cvs.height, dp=CW/(cvs.clientWidth||CW), W=Math.max(160,Math.min(CW,CH-210*dp)), BX=(CW-W)/2, BY=70*dp+(CH-210*dp-W)/2, kS=W/1200, c=W/2, R=W/2-24*kS, cs=getComputedStyle(document.body), mut=cs.getPropertyValue('--muted'), acc=cs.getPropertyValue('--accent'), fgc=cs.getPropertyValue('--fg'), MC=['--x','--e','--o'].map(function(v){return cs.getPropertyValue(v);}), X=new Float32Array(M), Y=new Float32Array(M), i, k, g;
+    ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,CW,CH); ctx.lineCap='round'; ctx.lineJoin='round';
+    function cam(){ctx.setTransform(layView.z,0,0,layView.z,layView.x+layView.z*BX,layView.y+layView.z*BY);} /* рисунок — в квадрате W × W посередине свободного места; сдвиг и приближение — поверх */
+    function ease(u){return u*u*(3-2*u);}
+    var kP=Math.max(kS,0.6), pr=((M<=120)?8:(M<=720)?4:(M<=5040)?2.2:1.3)*kP, lw=((M<=120)?2.6:(M<=720)?1.4:0.7)*kP, det=(M<=720)&&m>0, Z=layView.z;
+    var tags=[], NM=['X','E','O'], bgc=cs.getPropertyValue('--bg'), Lm0=(m>0)?layers[m]:[], few=Lm0.length<=12, U=layUnits(m), unit=Math.min(U-1,Math.floor((step-1)/3)), ph=((step-1)%3)+1, sm=ease((step-1+t)/(3*U)), te=ease(t), ex=-1, exn=0, idxOf={};
+    if(!det&&m>0){te=sm;}
+    var gph=ph, gte=te;
+    if(U>1){Lm0.slice().sort(function(a,b){return angG[a]-angG[b];}).forEach(function(v,k0){idxOf[v]=k0; if(k0===unit){ex=v;}});} /* вершины слоя встают по одной, по кругу; ex — та, что встаёт сейчас, подписи только у неё */
+    else{Lm0.forEach(function(v){var n0=0, g0; for(g0=0;g0<3;g0++){if(dist[nb[v][g0]]===m-1){n0++;}} if(n0>exn){exn=n0; ex=v;}});}
+    function st(v){if(U===1){return true;} var k0=idxOf[v]; if(k0>unit){return false;} if(k0<unit){ph=3; te=1;}else{ph=gph; te=gte;} return true;} /* уже стоит — как после шага 3; ещё не дошла очередь — не рисуется */
+    function mirr(x0,y0,x1,y1,xm,ym,u){ /* u — какая часть пути пройдена: засечка на первой половине, прямой угол на зеркале, такая же засечка на второй */
+      var dx=x1-x0, dy=y1-y0, L=Math.sqrt(dx*dx+dy*dy)||1, ux=dx/L, uy=dy/L, h=6*dp/Z, k5, f;
+      ctx.globalAlpha=0.95; ctx.strokeStyle=fgc; ctx.lineWidth=1.4*dp/Z; ctx.beginPath();
+      for(k5=0;k5<2;k5++){f=k5?0.75:0.25; if(u>=f){ctx.moveTo(x0+dx*f-uy*h,y0+dy*f+ux*h); ctx.lineTo(x0+dx*f+uy*h,y0+dy*f-ux*h);}}
+      if(u>=0.5){ctx.moveTo(xm+ux*h*1.4,ym+uy*h*1.4); ctx.lineTo(xm+ux*h*1.4-uy*h*1.4,ym+uy*h*1.4+ux*h*1.4); ctx.lineTo(xm-uy*h*1.4,ym+ux*h*1.4);}
+      ctx.stroke();}
+    function lett(v){return v===ex||(U===1&&few);}
+    function arrow(x0,y0,x1,y1,col){var a0=Math.atan2(y1-y0,x1-x0), h=9*dp/Z; ctx.globalAlpha=1; ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x1-h*Math.cos(a0-0.45),y1-h*Math.sin(a0-0.45)); ctx.lineTo(x1-h*Math.cos(a0+0.45),y1-h*Math.sin(a0+0.45)); ctx.closePath(); ctx.fill();}
+    function tag(){} /* надписей на рисунке нет: слова и числа — только в легенде под ним */
+    function rowOf(v){return perms[v].join(' ');}
+    function flush(){var fz=13*dp/Z, k3, tg, tw; ctx.font='600 '+fz+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      for(k3=0;k3<tags.length;k3++){tg=tags[k3]; tw=ctx.measureText(tg[2]).width; ctx.globalAlpha=0.82*tg[5]; ctx.fillStyle=bgc; ctx.fillRect(tg[0]-tw/2-5*dp/Z,tg[1]+tg[4]*dp/Z-fz*0.75,tw+10*dp/Z,fz*1.5); ctx.globalAlpha=tg[5]; ctx.fillStyle=tg[3]; ctx.fillText(tg[2],tg[0],tg[1]+tg[4]*dp/Z);}
+      ctx.textAlign='start'; ctx.textBaseline='alphabetic'; ctx.globalAlpha=1; ctx.setTransform(1,0,0,1,0,0);}
+    function pl(k){return k+' '+((k%10===1&&k%100!==11)?'ход':(k%10>=2&&k%10<=4&&(k%100<10||k%100>=20))?'хода':'ходов');}
+    function dot(x,y,r,fill,al){ctx.globalAlpha=al; ctx.fillStyle=fill; ctx.beginPath(); ctx.arc(x,y,r/Math.sqrt(Z),0,2*Math.PI); ctx.fill();}
+    function seg(x1,y1,x2,y2,col,w,al){ctx.globalAlpha=al; ctx.strokeStyle=col; ctx.lineWidth=w/Z; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();}
+    function hcol(d){return 'hsl('+hue(d)+',60%,55%)';}
+    if(lm==='cox'){
+      var tl=ensureTile();
+      if(!tl.ok){cam(); ctx.fillStyle=mut; ctx.font='600 '+Math.round(26*kP)+'px sans-serif'; ctx.textAlign='center'; ctx.fillText('∅  при n = '+N+' раскладки Коксетера нет',c,c); return false;}
+      var cp=centerPolar(tl,0), q=tl.q, bs=basisAt(q);
+      /* треугольник вершины: углы — Mv·fv; сторона напротив угла g лежит на зеркале хода g, поэтому при ходе g два угла остаются на месте, а третий перелетает */
+      var fvn=tl.fv.map(function(f){var sg=f[0]<0?-1:1, nf=Math.sqrt(Math.abs(ip3(f,f))); return [sg*f[0]/nf,sg*f[1]/nf,sg*f[2]/nf];});
+      function reach(mm){if(mm===0){return reach1()*1.9;} return reach1(mm);}
+      function reach1(mm){mm=mm||0; var r=0, a, ch, v; for(a=0;a<M;a++){if(dist[a]<=mm){for(v=0;v<3;v++){ch=ip3(q,mv3(tl.Mv[a],fvn[v])); ch=Math.log(ch+Math.sqrt(Math.max(0,ch*ch-1))); if(ch>r){r=ch;}}}} return r;}
+      var mx=reach(Math.max(m-1,0)); mx=mx+(reach(m)-mx)*sm; /* в кадр входят все поставленные треугольники целиком */
+      cam();
+      for(i=0;i<M;i++){X[i]=c+R*cp.Rv[i]/(mx||1)*Math.cos(cp.phi[i]); Y[i]=c+R*cp.Rv[i]/(mx||1)*Math.sin(cp.phi[i]);}
+      function proj(p){var ch=ip3(q,p), w=[p[0]-ch*q[0],p[1]-ch*q[1],p[2]-ch*q[2]], rr=Math.log(ch+Math.sqrt(Math.max(0,ch*ch-1)))/(mx||1)*R, ph2=Math.atan2(-ip3(w,bs[1]),-ip3(w,bs[0])); return [c+rr*Math.cos(ph2),c+rr*Math.sin(ph2)];}
+      function side(A,B,cont){var u, p, nn, t2; for(t2=0;t2<=6;t2++){u=t2/6; p=[A[0]*(1-u)+B[0]*u,A[1]*(1-u)+B[1]*u,A[2]*(1-u)+B[2]*u]; nn=Math.sqrt(ip3(p,p)); p=proj([p[0]/nn,p[1]/nn,p[2]/nn]); if(t2||cont){ctx.lineTo(p[0],p[1]);}else{ctx.moveTo(p[0],p[1]);}}}
+      function tri(T,fill,fa,sa,w){
+        ctx.globalAlpha=fa; ctx.fillStyle=fill; ctx.beginPath(); side(T[0],T[1]); side(T[1],T[2],1); side(T[2],T[0],1); ctx.fill();
+        for(var g2=0;g2<3;g2++){ctx.globalAlpha=sa; ctx.strokeStyle=MC[g2]; ctx.lineWidth=w/Z; ctx.beginPath(); side(T[(g2+1)%3],T[(g2+2)%3]); ctx.stroke();}
+      }
+      function corners(v){return fvn.map(function(f){return mv3(tl.Mv[v],f);});}
+      /* зеркало целиком: прямая через углы A и B, продлённая на L в обе стороны; fr — какая часть уже проведена */
+      function gline(A,B,L,fr,col,al){var ch=ip3(A,B), d=Math.log(ch+Math.sqrt(Math.max(0,ch*ch-1))), sh=Math.sinh(d)||1, k2, sv, p; ctx.globalAlpha=al; ctx.strokeStyle=col; ctx.lineWidth=lw*1.7/Z; ctx.beginPath(); for(k2=0;k2<=28;k2++){sv=-L+(d+2*L)*fr*k2/28; p=proj([0,1,2].map(function(j){return A[j]*Math.cosh(sv)+(B[j]-ch*A[j])/sh*Math.sinh(sv);})); if(k2){ctx.lineTo(p[0],p[1]);}else{ctx.moveTo(p[0],p[1]);}} ctx.stroke();}
+      if(m===0){ /* слой 0: 1 — зеркала X и E, 2 — зеркало O, 3 — треугольник между ними и точка начала */
+        var T0=corners(0), P0=T0.map(proj), ccx=(P0[0][0]+P0[1][0]+P0[2][0])/3, ccy=(P0[0][1]+P0[1][1]+P0[2][1])/3, f1=(ph===1)?te:1, f2=(ph===1)?0:((ph===2)?te:1), Lx=mx*1.1, al0=(ph===3)?0.6:1, ks=[tl.meo,tl.mxo,tl.mxe], fa=[f2,f2,f1], nm=['X','E','O'], fs=Math.round(14*dp)/Z;
+        if(ph===3){tri(T0,mut,0.3*te,0,lw);}
+        /* почему такой угол: копии треугольника, перевёрнутые по очереди через два зеркала, должны сомкнуться в полный круг — 2k копий по 180° / k */
+        var R0=[0,1,2].map(function(g2){return tl.Mv[nb[0][g2]];});
+        var fan=function(g2,al){var a5=(g2+1)%3, b5=(g2+2)%3, Mc=[1,0,0,0,1,0,0,0,1], j5; for(j5=1;j5<2*ks[g2];j5++){Mc=mm3(Mc,R0[(j5%2)?a5:b5]); tri(fvn.map(function(f){return mv3(Mc,f);}),MC[(j5%2)?a5:b5],0.1*al,0.45*al,lw*0.5);}};
+        fan(2,(ph===3)?0.6:f1); if(f2>0){fan(0,(ph===3)?0.6:f2); fan(1,(ph===3)?0.6:f2);}
+        gline(T0[1],T0[2],Lx,f1,MC[0],1); gline(T0[2],T0[0],Lx,f1,MC[1],1); if(f2>0){gline(T0[0],T0[1],Lx,f2,MC[2],1);}
+        var Tk=fvn.map(function(f){return proj(mv3(R0[0],f));}); tag((Tk[0][0]+Tk[1][0]+Tk[2][0])/3,(Tk[0][1]+Tk[1][1]+Tk[2][1])/3,'копия за зеркалом X',MC[0],0,f1); /* тонкие линии — стороны копий треугольника */
+        if(ph===3){var sum0=Math.round(1800/ks[0]+1800/ks[1]+1800/ks[2])/10; tag(ccx,ccy,'углы: '+sum0+'° < 180° → стороны выгнуты',fgc,60,te);} /* почему стороны кривые */
+        for(g=0;g<3;g++){
+          var dg=Math.round(1800/ks[g])/10;
+          tag(P0[g][0],P0[g][1],(2*ks[g])+' × '+dg+'° = 360°',fgc,0,fa[g]);
+          var ma=proj((function(A,B){var p=[A[0]+B[0],A[1]+B[1],A[2]+B[2]], nn=Math.sqrt(ip3(p,p)); return [p[0]/nn,p[1]/nn,p[2]/nn];})(T0[(g+1)%3],T0[(g+2)%3])); tag(ma[0],ma[1],NM[g],MC[g],0,(g===2)?f2:f1); /* буква хода — на его зеркале */
+        }
+      }
+      for(i=0;i<M;i++){
+        if(dist[i]>m||(M>6000&&dist[i]<m)){continue;}
+        if(m===0){continue;}
+        if(dist[i]<m){tri(corners(i),(i>0)?MC[pm[i]]:mut,0.07,0.4,lw*0.6); continue;}
+        if(!st(i)){continue;}
+        var Tc=corners(i);
+        if(!det){tri(Tc,MC[pm[i]],0.22*sm,0.95*sm,lw); continue;}
+        var gm=pm[i], Tp=corners(par[i]), A=Tp[(gm+1)%3], B=Tp[(gm+2)%3];
+        ctx.globalAlpha=0.22*(ph===1?te:(ph===2?1-te:0)); ctx.fillStyle=MC[gm]; ctx.beginPath(); side(Tp[0],Tp[1]); side(Tp[1],Tp[2],1); side(Tp[2],Tp[0],1); ctx.fill(); /* 1: треугольник родителя */
+        var mid=proj((function(){var p=[A[0]+B[0],A[1]+B[1],A[2]+B[2]], nn=Math.sqrt(ip3(p,p)); return [p[0]/nn,p[1]/nn,p[2]/nn];})());
+        if(ph<3&&lett(i)){tag(mid[0],mid[1],NM[gm],MC[gm],0,(ph===1)?te:1);} /* буква хода — на его зеркале */
+        if(ph===2){ /* 2: треугольник родителя переворачивается через зеркало: два угла на месте, третий переходит на другую сторону */
+          var cu=function(u){var p=[0,1,2].map(function(j){return Tp[gm][j]*(1-u)+Tc[gm][j]*u;}), nn=Math.sqrt(Math.max(1e-12,ip3(p,p))); return [p[0]/nn,p[1]/nn,p[2]/nn];}, Cc=cu(te), k4, pp4;
+          ctx.globalAlpha=0.3; ctx.fillStyle=MC[gm]; ctx.beginPath(); side(A,Cc); side(Cc,B,1); side(B,A,1); ctx.fill();
+          ctx.globalAlpha=0.9; ctx.strokeStyle=fgc; ctx.lineWidth=lw*0.8/Z; ctx.beginPath(); side(A,Cc); side(Cc,B,1); ctx.stroke();
+          ctx.setLineDash([4/Z,6/Z]); ctx.globalAlpha=0.7; ctx.strokeStyle=mut; ctx.lineWidth=lw*0.6/Z; ctx.beginPath(); for(k4=0;k4<=10;k4++){pp4=proj(cu(te*k4/10)); if(k4){ctx.lineTo(pp4[0],pp4[1]);}else{ctx.moveTo(pp4[0],pp4[1]);}} ctx.stroke(); ctx.setLineDash([]);
+          if(te>0.08){k4=proj(cu(te*0.9)); pp4=proj(Cc); arrow(k4[0],k4[1],pp4[0],pp4[1],fgc);}
+          if(i===ex){var c0=proj(Tp[gm]), c1=proj(Tc[gm]), cm=proj(cu(0.5)); mirr(c0[0],c0[1],c1[0],c1[1],cm[0],cm[1],te); /* угол и его отражение — на равном расстоянии от зеркала, под прямым углом к нему */
+            ctx.globalAlpha=0.9; ctx.strokeStyle=fgc; ctx.lineWidth=lw*0.8/Z; ctx.beginPath(); ctx.arc(X[par[i]]+(X[i]-X[par[i]])*te,Y[par[i]]+(Y[i]-Y[par[i]])*te,pr*1.1/Math.sqrt(Z),0,2*Math.PI); ctx.stroke();} /* точка родителя переворачивается вместе с треугольником */
+        }
+        if(ph===3){tri(Tc,MC[gm],0.22,0.95,lw);}
+        ctx.globalAlpha=(ph===1)?te:1; ctx.strokeStyle=MC[gm]; ctx.lineWidth=lw*(ph===3?1.6:2.6)/Z; ctx.beginPath(); side(A,B); ctx.stroke(); /* зеркало хода */
+      }
+      ph=gph; te=gte;
+    }else{
+      var dv=function(mm){return Math.min(D,Math.max(mm+1,3));}, Dv=dv(Math.max(m-1,0)); Dv=Dv+(dv(m)-Dv)*sm; /* в кадре — поставленные слои и один следующий */
+      cam();
+      for(i=0;i<M;i++){X[i]=c+R*dist[i]/Dv*Math.cos(angG[i]); Y[i]=c+R*dist[i]/Dv*Math.sin(angG[i]);}
+      ctx.strokeStyle=mut; ctx.lineWidth=1/Z; for(k=1;k<=Math.ceil(Dv);k++){ctx.globalAlpha=(k<=m)?0.35:0.1; ctx.beginPath(); ctx.arc(c,c,R*k/Dv,0,2*Math.PI); ctx.stroke();}
+      if(det){var r1st=(unit===0&&ph===1); ctx.globalAlpha=r1st?te:0.8; ctx.strokeStyle=acc; ctx.lineWidth=lw*(r1st?1.6:0.9)/Z; ctx.beginPath(); ctx.arc(c,c,R*m/Dv,0,2*Math.PI); ctx.stroke();} /* 1: новое кольцо */
+    }
+    /* поставленные раньше: рёбра дерева и точки */
+    for(i=1;i<M;i++){if(dist[i]<m){seg(X[par[i]],Y[par[i]],X[i],Y[i],(lm==='cox')?MC[pm[i]]:mut,lw*0.6,0.3);}}
+    for(i=0;i<M;i++){if(dist[i]<m||(m===0&&i===0&&ph===3)){var isPar=det&&dist[i]===m-1; dot(X[i],Y[i],isPar?pr*1.25:pr,hcol(dist[i]),isPar?1:0.55);}}
+    if(m===0){flush(); return true;}
+    /* кольца, шаг 2: луч от центра через родителя до нового кольца — туда и намечают ○; у двух родителей ○ посередине дуги между их лучами */
+    var amA=null, offA=null;
+    if(lm!=='cox'&&det){
+      if(unit===0&&ph===1){tag(c,c-R*m/Dv,pl(m),acc,-16,te);}
+      amA={}; offA={}; var rrN=R*m/Dv, Lm=layers[m], spanA={};
+      Lm.forEach(function(v){var sx0=0, sy0=0, g3, sp=0, dd; for(g3=0;g3<3;g3++){if(dist[nb[v][g3]]===m-1){sx0+=Math.cos(angG[nb[v][g3]]); sy0+=Math.sin(angG[nb[v][g3]]);}} amA[v]=(m>1&&(sx0||sy0))?Math.atan2(sy0,sx0):angG[v]; for(g3=0;g3<3;g3++){if(dist[nb[v][g3]]===m-1){dd=angG[nb[v][g3]]-amA[v]; dd=Math.abs(Math.atan2(Math.sin(dd),Math.cos(dd))); if(dd>sp){sp=dd;}}} spanA[v]=sp; offA[v]=0;});
+      var grpDone=0, ordA=Lm.slice().sort(function(a,b){return (amA[a]-amA[b])||(angG[a]-angG[b]);}), r0=0, r1, jj;
+      while(r0<ordA.length){r1=r0; while(r1+1<ordA.length&&Math.abs(amA[ordA[r1+1]]-amA[ordA[r0]])<1e-6){r1++;} for(jj=r0;jj<=r1;jj++){offA[ordA[jj]]=(jj-(r0+r1)/2)*2.4*pr/Math.sqrt(Z)/rrN;} r0=r1+1;} /* совпавшие ○ стоят рядом, чтобы было видно, сколько их */
+      if(U===1&&ph>=2&&m>1){
+        var ra=(ph===2)?te:0.45;
+        ctx.setLineDash([3/Z,6/Z]); layers[m-1].forEach(function(u){seg(X[u],Y[u],X[u]+(c+rrN*Math.cos(angG[u])-X[u])*((ph===2)?te:1),Y[u]+(c+rrN*Math.sin(angG[u])-Y[u])*((ph===2)?te:1),fgc,lw*0.5,0.5*ra);}); ctx.setLineDash([]);
+      }
+    }
+    var exDone=0;
+    /* последний слой */
+    for(i=1;i<M;i++){
+      if(dist[i]!==m||!st(i)){continue;}
+      var p0i=par[i], ax, ay;
+      if(lm==='cox'||!det){
+        if(det&&ph<3){continue;} /* точка встаёт на третьем шаге, когда её треугольник готов */
+        ax=X[p0i]+(X[i]-X[p0i])*te; ay=Y[p0i]+(Y[i]-Y[p0i])*te;
+        if(lm==='cox'){seg(X[p0i],Y[p0i],ax,ay,MC[pm[i]],lw,0.95); if(det&&lett(i)){tag((X[p0i]+ax)/2,(Y[p0i]+ay)/2,NM[pm[i]],MC[pm[i]],0,te);} if(det&&i===ex){var pm5=(function(){var a6=mv3(tl.Mv[p0i],tl.q), b6=mv3(tl.Mv[i],tl.q), p6=[a6[0]+b6[0],a6[1]+b6[1],a6[2]+b6[2]], n6=Math.sqrt(ip3(p6,p6)); return proj([p6[0]/n6,p6[1]/n6,p6[2]/n6]);})(); mirr(X[p0i],Y[p0i],X[i],Y[i],pm5[0],pm5[1],te);}}else{for(g=0;g<3;g++){if(dist[nb[i][g]]===m-1){seg(X[nb[i][g]],Y[nb[i][g]],ax,ay,MC[g],lw,0.85);}}}
+        dot(ax,ay,pr*1.35,hcol(m),1); continue;
+      }
+      if(i===ex){for(g=0;g<3;g++){var u5=nb[i][g]; if(dist[u5]===m-1){
+        if(U>1&&m>1){var gr5=(ph===1)?te:1, ex5=c+R*m/Dv*Math.cos(angG[u5]), ey5=c+R*m/Dv*Math.sin(angG[u5]); ctx.setLineDash([3/Z,6/Z]); seg(X[u5],Y[u5],X[u5]+(ex5-X[u5])*gr5,Y[u5]+(ey5-Y[u5])*gr5,fgc,lw*0.5,(ph===3)?0.25:0.6); ctx.setLineDash([]);}}}} /* луч родителя до нового кольца */
+      if(ph===1){continue;}
+      var sx=0, sy=0, np=0; for(g=0;g<3;g++){if(dist[nb[i][g]]===m-1){sx+=Math.cos(angG[nb[i][g]]); sy+=Math.sin(angG[nb[i][g]]); np++;}}
+      var rr2=R*m/Dv, am=amA[i]+offA[i], da=angG[i]-am; da=Math.atan2(Math.sin(da),Math.cos(da));
+      var mxp=c+rr2*Math.cos(am), myp=c+rr2*Math.sin(am), u3=(ph===3)?te:0, cxp=c+rr2*Math.cos(am+da*u3), cyp=c+rr2*Math.sin(am+da*u3), grow=(ph===2)?te:1;
+      for(g=0;g<3;g++){var u2=nb[i][g]; if(dist[u2]===m-1){seg(X[u2],Y[u2],X[u2]+(cxp-X[u2])*grow,Y[u2]+(cyp-Y[u2])*grow,MC[g],lw,0.9); if(lett(i)){tag(X[u2]+(cxp-X[u2])*grow*0.55,Y[u2]+(cyp-Y[u2])*grow*0.55,NM[g],MC[g],0,grow);}}}
+      if(ph===2&&m>1&&spanA[i]>1e-4&&(U===1||i===ex)){ctx.globalAlpha=0.8*te; ctx.strokeStyle=fgc; ctx.lineWidth=lw*1.3/Z; ctx.beginPath(); ctx.arc(c,c,rr2,amA[i]-spanA[i],amA[i]+spanA[i]); ctx.stroke();} /* два родителя: дуга между их лучами, ○ посередине */
+      if(i===ex&&ph===3){tag(c+rr2*Math.cos(angG[i]),c+rr2*Math.sin(angG[i]),'шаг 360° / '+Lm0.length,mut,(myp<c)?-40:40,te);} /* 2: линии от родителей */
+      var tr5=(U===1||i===ex); /* следы построения — только у той, что встаёт сейчас */
+      if(tr5){ctx.globalAlpha=(ph===2)?te:0.9; ctx.strokeStyle=fgc; ctx.lineWidth=lw*0.8/Z; ctx.beginPath(); ctx.arc(mxp,myp,pr*0.9/Math.sqrt(Z),0,2*Math.PI); ctx.stroke();} /* ○ посередине между родителями */
+      if(ph===3){
+        var tx=Math.cos(angG[i]), ty=Math.sin(angG[i]); if(tr5){seg(c+(rr2-pr*1.6)*tx,c+(rr2-pr*1.6)*ty,c+(rr2+pr*1.6)*tx,c+(rr2+pr*1.6)*ty,fgc,lw*0.7,0.5); /* засечка: место с равным шагом */
+        if(Math.abs(da)>1e-4){ctx.globalAlpha=0.9; ctx.strokeStyle=fgc; ctx.lineWidth=lw*0.8/Z; ctx.beginPath(); ctx.arc(c,c,rr2,am,am+da*u3,da<0); ctx.stroke();}}
+        dot(cxp,cyp,pr*1.35,hcol(m),1);
+      }
+    }
+    flush(); return true;
+  }
+  function layShow(){
+    if(layTimer){clearInterval(layTimer); layTimer=null;} cancelAnimationFrame(layRaf);
+    Array.prototype.forEach.call(layBox.querySelectorAll('.ey'),function(e){e.setAttribute('aria-pressed',e.dataset.lprev===layPrev?'true':'false');});
+    pvbig.classList.toggle('lay',!!layPrev);
+    if(!layPrev){layRedraw=null; updChain(); return;}
+    palPrev=null; pvAt=null; pvbig.textContent=''; setHid(pvbig,false); pvbig.dataset.prev='lay-'+layPrev; layView={z:1,x:0,y:0};
+    var ph=mkEl('div','ph',LAYS[layPrev][0]), fg=mkEl('div','fg','');
+    [['ring','<circle cx="13" cy="13" r="3"/><circle cx="13" cy="13" r="7"/><circle cx="13" cy="13" r="11"/>'],['cox','<path d="M13 2 L22.5 7.5 V18.5 L13 24 L3.5 18.5 V7.5 Z M13 2 V24 M3.5 7.5 L22.5 18.5 M22.5 7.5 L3.5 18.5"/>']].forEach(function(o){
+      var fb=mkBtn('','показать, как строится раскладка «'+LAYS[o[0]][0]+'»',function(){layPrev=o[0]; layShow();}); fb.dataset.lfig=o[0]; fb.setAttribute('aria-pressed',layPrev===o[0]?'true':'false'); fb.innerHTML='<svg viewBox="0 0 26 26" aria-hidden="true">'+o[1]+'</svg>'; fg.appendChild(fb);});
+    ph.appendChild(fg); ph.appendChild(mkBtn('К графу','закрыть показ раскладки и снова увидеть граф',function(){layPrev=null; layShow();}));
+    var cvs=document.createElement('canvas'), ctl=mkEl('div','lctl',''), sl=document.createElement('input'), lab=mkEl('span','',''), play, cur=1, ok=true, how=mkEl('div','lhow',''), howKey='', z0=(layPrev==='cox'&&ensureTile().ok);
+    cvs.className='lc'; cvs.title='тяните — двигать, колесо — приближать, двойной щелчок — вернуть вид'; sl.type='range'; sl.min=0; sl.max=D; sl.step=1; sl.value=Math.min(layM,D); sl.title='сколько слоёв уже поставлено: слой k — точки в k ходах от начала'; sl.setAttribute('aria-label',sl.title);
+    function redraw(){var rc=cvs.getBoundingClientRect(), d=window.devicePixelRatio||1, w=Math.max(2,Math.round(rc.width*d)), h=Math.max(2,Math.round(rc.height*d)); if(cvs.width!==w||cvs.height!==h){cvs.width=w; cvs.height=h;} ok=layDraw(cvs,layPrev,layM,layPh,cur); setHid(ctl,!ok);}
+    layRedraw=redraw;
+    function upd(move){
+      layM=+sl.value; if(layM===0&&!z0){layPh=3;} layPh=Math.max(1,Math.min(layPh,laySteps(layM))); lab.textContent='слой '+layM+' / '+D+((layM||z0)?' · шаг '+layPh+' / '+laySteps(layM):''); fillHow((z0&&layM===0)?'cox0':layPrev); play.textContent=layTimer?'❚❚':'▶'; cancelAnimationFrame(layRaf);
+      if(how){Array.prototype.forEach.call(how.children,function(el2,hi){if(hi>2){return;} el2.classList.toggle('on',(layM>0||z0)&&hi===(layPh-1)%3); el2.classList.toggle('dim',(layM>0||z0)&&hi!==(layPh-1)%3);});}
+      if(!move||(layM===0&&!z0)||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){cur=1; redraw(); return;}
+      var t0=performance.now(); (function fr(now){cur=Math.min(1,(now-t0)/900); redraw(); if(cur<1&&ok){layRaf=requestAnimationFrame(fr);}})(t0);
+    }
+    var HOW;
+    function fillHow(key){if(key===howKey||!HOW){return;} howKey=key; how.innerHTML=''; HOW[key].forEach(function(h,hi){var it=mkEl('div','',''); it.title=h[2]; it.innerHTML='<b>'+(hi+1)+'</b><svg viewBox="0 0 44 32" aria-hidden="true">'+h[0]+'</svg>'; it.appendChild(mkEl('span','',(typeof h[1]==='function')?h[1]():h[1])); how.appendChild(it);}); var kx=mkEl('div','lkey',''); kx.title='цвет линии на рисунке показывает, каким ходом она получена'; kx.innerHTML='<i class="mx">X</i><i class="me">E</i><i class="mo">O</i>'; kx.appendChild(mkEl('span','','цвет линии — ход')); how.appendChild(kx);}
+    function stop(){if(layTimer){clearInterval(layTimer); layTimer=null;}}
+    function atEnd(){return +sl.value>=D&&layPh>=laySteps(D);}
+    function fwd(){if(+sl.value===0){if(z0&&layPh<3){layPh++;}else{sl.value=1; layPh=1;}}else if(layPh<laySteps(+sl.value)){layPh++;}else if(+sl.value<D){sl.value=+sl.value+1; layPh=1;} upd(true);}
+    function back(){if(+sl.value===0){if(z0&&layPh>1){layPh--; upd(false);} return;} if(layPh>1){layPh--;}else{sl.value=+sl.value-1; layPh=laySteps(+sl.value);} upd(false);}
+    sl.addEventListener('input',function(){stop(); layPh=laySteps(+sl.value); upd(true);});
+    play=mkBtn('▶','показать построение по шагам, от начала до самого дальнего слоя; повторное нажатие — пауза',function(){if(layTimer){stop(); upd(false); return;} if(atEnd()){sl.value=0; layPh=z0?0:3;} layTimer=setInterval(function(){if(atEnd()){stop(); upd(false); return;} fwd();},1100); fwd();});
+    play.dataset.play='1';
+    var bb=mkBtn('‹','предыдущий шаг построения',function(){stop(); back();}), bf=mkBtn('›','следующий шаг построения: в каждом слое их три',function(){stop(); fwd();}); bf.dataset.fwd='1';
+    ctl.appendChild(play); ctl.appendChild(bb); ctl.appendChild(sl); ctl.appendChild(bf); ctl.appendChild(lab);
+    (function(){
+      var from=null;
+      cvs.addEventListener('pointerdown',function(e){from=[e.clientX,e.clientY,layView.x,layView.y]; try{cvs.setPointerCapture(e.pointerId);}catch(err){}});
+      cvs.addEventListener('pointermove',function(e){if(!from){return;} var k2=cvs.width/cvs.getBoundingClientRect().width; layView.x=from[2]+(e.clientX-from[0])*k2; layView.y=from[3]+(e.clientY-from[1])*k2; redraw();});
+      ['pointerup','pointercancel'].forEach(function(ev){cvs.addEventListener(ev,function(){from=null;});});
+      cvs.addEventListener('wheel',function(e){e.preventDefault(); var r=cvs.getBoundingClientRect(), k2=cvs.width/r.width, mx2=(e.clientX-r.left)*k2, my2=(e.clientY-r.top)*k2, z2=Math.max(0.5,Math.min(40,layView.z*Math.exp(-e.deltaY*0.0015))); layView.x=mx2-(mx2-layView.x)*z2/layView.z; layView.y=my2-(my2-layView.y)*z2/layView.z; layView.z=z2; redraw();},{passive:false});
+      cvs.addEventListener('dblclick',function(){layView={z:1,x:0,y:0}; redraw();});
+    })();
+    /* способ построения — три шага картинками, подпись в несколько слов */
+    HOW={cox0:[
+      ['<path class="mx" d="M4 24 H40"/><path class="me" d="M14 3 V30"/><path d="M14 18 H20 V24"/>',function(){var t=ensureTile(); return 'зеркала X и E: '+(2*t.mxe)+' копии × '+Math.round(1800/t.mxe)/10+'° = 360°';},'у каждого хода своё зеркало — прямая. Ходы X и E по очереди, повторённые 2 раза, возвращают ряд на место, поэтому угол между их зеркалами 180° / 2'],
+      ['<path class="mx" d="M4 26 H40"/><path class="me" d="M12 3 V30"/><path class="mo" d="M5 5 L40 30"/>',function(){var t=ensureTile(), d=function(k){return (2*k)+' × '+Math.round(1800/k)/10+'°';}; return 'зеркало O: '+d(t.mxo)+' и '+d(t.meo)+' — тоже по 360°';},'угол между двумя зеркалами — 180°, делённые на то, сколько раз надо повторить эту пару ходов, чтобы ряд вернулся на место'],
+      ['<path d="M6 28 L22 4 L40 28 Z"/><circle class="d" cx="23" cy="20" r="3"/>',function(){var t=ensureTile(); return 'точка начала; углы '+Math.round(1800/t.mxe+1800/t.mxo+1800/t.meo)/10+'° < 180° → стороны выгнуты';},'треугольник между тремя зеркалами — место начальной вершины; её точка стоит на одинаковом расстоянии от всех трёх сторон']],
+    cox:[
+      ['<path d="M6 28 L22 4 L40 28 Z"/><circle class="d" cx="23" cy="20" r="3"/>','треугольник родителя и сторона-зеркало','у каждой вершины графа свой треугольник; толстая сторона — зеркало хода, которым идём дальше'],
+      ['<path d="M22 3 L5 29 L22 29 Z M22 3 L39 29 L22 29"/><path class="mx" d="M22 2 V30"/><circle class="d" cx="15" cy="23" r="2.6"/><circle class="d" cx="29" cy="23" r="2.6"/>','переворот через эту сторону','сделать ход — отразить треугольник в этой стороне: два угла остаются, третий перелетает на другую сторону'],
+      ['<path class="mx" d="M4 8 H18"/><path class="me" d="M4 16 H18"/><path class="mo" d="M4 24 H18"/><text class="mx" x="24" y="12">X</text><text class="me" x="24" y="20">E</text><text class="mo" x="24" y="28">O</text>','точка — отражение точки родителя','точка новой вершины встаёт внутри нового треугольника; цвет стороны и линии — какой это ход: X, E или O']],
+    ring:[
+      ['<circle cx="22" cy="16" r="4"/><circle cx="22" cy="16" r="9"/><circle cx="22" cy="16" r="14"/><circle class="d" cx="32" cy="6.2" r="2.8"/>','новое кольцо — на ход дальше','точки в k ходах от начала встанут на кольцо номер k'],
+      ['<path d="M4 26 Q22 14 40 26 M2 14 Q22 -2 42 14"/><circle class="d" cx="12" cy="22" r="2.6"/><circle class="d" cx="30" cy="21" r="2.6"/><path class="mx" d="M12 22 L21 6"/><path class="me" d="M30 21 L21 6"/><circle cx="21" cy="6" r="3"/>','○ — на луче родителя; два родителя — посередине','пунктир — луч от центра через родителя до нового кольца: там и намечают точку. Если родителей два, точка встаёт посередине дуги между их лучами. Дети одного родителя сначала стоят рядом'],
+      ['<path d="M2 20 Q22 2 42 20"/><circle cx="14" cy="11.6" r="3"/><path d="M17 10 Q22 8.6 27 10 M24 7.6 L27 10 L24 12.6"/><circle class="d" cx="31" cy="11.8" r="3"/>','● — по порядку на засечки с равным шагом','засечки делят кольцо на равные части; намеченные точки в том же порядке по кругу сдвигаются каждая на свою засечку']]};
+    var bot=mkEl('div','lbot',''); bot.appendChild(ctl); bot.appendChild(how);
+    pvbig.appendChild(cvs); pvbig.appendChild(ph); pvbig.appendChild(bot); layPh=laySteps(+sl.value); upd(false);
+  }
+  layRing=layMk('По расстоянию','ring'); layBtn=layMk('Коксетер','cox');
+  buildMseg(); buildLseg(); buildLseg2(); buildGraph(5); updateSeg(); setChain([]); render();
+
+
+  /* Вкладка «Граф»: у каждого ползунка значок и короткая подпись, полное объяснение — в подсказке; кнопки подсветки
+     разделены на «один из» (раскраска) и «сколько угодно» (подсветка поверх). Порядок кнопок в разметке прежний. */
+  (function(){
+    var T={'len-min':['не короче','<circle cx="7" cy="10" r="2"/><circle cx="13" cy="10" r="2"/><path d="M9 10h2"/>','скрыть связи, которые на картинке короче этой длины'],
+      'len-max':['не длиннее','<circle cx="3" cy="10" r="2"/><circle cx="17" cy="10" r="2"/><path d="M5 10h10"/>','скрыть связи, которые на картинке длиннее этой длины'],
+      'len-3d':['в объёме не длиннее','<path d="M10 2l7 4v8l-7 4-7-4V6z M10 10l7-4 M10 10v8 M10 10L3 6"/>','то же для объёмной картинки: скрыть связи длиннее этой длины в пространстве'],
+      'cut-l':['слои до','<circle cx="10" cy="10" r="2"/><circle cx="10" cy="10" r="5"/><circle cx="10" cy="10" r="8" stroke-dasharray="2 2"/>','показать только точки не дальше этого числа ходов от начала'],
+      'seg-a':['сектор до','<path d="M10 10V2a8 8 0 0 1 8 8z"/><circle cx="10" cy="10" r="8" stroke-dasharray="2 2"/>','показать только сектор круга от 0° до этого угла'],
+      'str-g':['шаг между кольцами','<circle cx="10" cy="10" r="3"/><path d="M15 10h4m-2-2l2 2-2 2 M5 10H1m2-2l-2 2 2 2"/>','как далеко от центра стоят слои: меньше 1 — ближние слои раздвигаются к краю, больше 1 — сжимаются к центру; 1 — кольца через равный шаг']};
+    Object.keys(T).forEach(function(id){var inp=document.getElementById(id), lab=inp&&inp.parentNode; if(!lab){return;}
+      lab.querySelector('span').textContent=T[id][0]; lab.title=T[id][2]; lab.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 20 20" aria-hidden="true">'+T[id][1]+'</svg>');});
+    var sg=document.getElementById('str-g'); if(sg){document.getElementById('lseg3').appendChild(sg.parentNode);}
+    var l3=document.getElementById('len-3d'), hl=document.getElementById('hide-lone'); if(l3&&hl){hl.parentNode.insertBefore(l3.parentNode,hl);}
+    var box=document.getElementById('modes'), h1=document.createElement('span'), h2=document.createElement('span');
+    h1.className='glab'; h1.textContent='Раскраска · одна из'; h1.title='чем раскрашен весь граф; включена может быть только одна, повторное нажатие выключает'; 
+    h2.className='glab'; h2.textContent='Подсветка поверх · сколько угодно'; h2.title='что выделить поверх раскраски; можно включить несколько сразу'; 
+    var box2=document.getElementById('modes2'); box.insertBefore(h1,box.firstChild); box2.appendChild(h2);
+    modeDefs.forEach(function(md){mbtn[md.id].dataset.mid=md.id; if(!BASES[md.id]){box2.appendChild(mbtn[md.id]);}});
+  })();
+
+  /* Настройки хранятся в браузере и возвращаются при обновлении страницы (quint/page_settings.qnt, действие reload).
+     Возврат идёт через те же кнопки и ползунки, поэтому правила страницы (Коксетер только при n >= 5, автоповорот
+     только при шагах, один открытый экран) применяются сами. Хранилища может не быть — тогда страница работает как раньше. */
+  (function(){
+    var KEY='m2diam.settings.v1', busy=true, tm=null, GR=['#mseg button','#hide-lone'];
+    function q(sel){return Array.prototype.slice.call(document.querySelectorAll(sel));}
+    function snap(){
+      var r={}, t={};
+      q('input[type=range][id]').forEach(function(e){r[e.id]=[+e.value,+e.value>=+e.max];});
+      GR.forEach(function(g){t[g]=q(g).map(function(b){return b.getAttribute('aria-pressed')==='true'?1:0;});});
+      var md2={}; q('.mode[data-mid]').forEach(function(b){md2[b.dataset.mid]=b.getAttribute('aria-pressed')==='true'?1:0;});
+      return {m:md2,n:N,lay:layoutMode,chain:chain.slice(),spin:spinOn.getAttribute('aria-pressed')==='true',scr:winOpen?'w':(setOpen?stab:''),last:lastScr,r:r,t:t,vb:vb};
+    }
+    function save(){if(busy){return;} try{localStorage.setItem(KEY,JSON.stringify(snap()));}catch(e){}}
+    function later(){clearTimeout(tm); tm=setTimeout(save,400);}
+    ['click','input','change','wheel','pointerup','keyup'].forEach(function(ev){document.addEventListener(ev,later,true);});
+    var st=null; try{st=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){st=null;}
+    if(!st||typeof st!=='object'){busy=false; return;}
+    function fire(e,ev){e.dispatchEvent(new Event(ev,{bubbles:true}));}
+    function part2(){
+      try{
+        if(st.lay==='cox'&&N>=5&&layoutMode!=='cox'){layBtn.click();}
+        if(Array.isArray(st.chain)&&st.chain.every(function(k){return !!STEPS[k];})&&st.chain.length){setChain(st.chain.slice());}
+        Object.keys(st.r||{}).forEach(function(id){var e=document.getElementById(id), v=st.r[id]; if(!e||!v){return;} e.value=v[1]?e.max:v[0]; fire(e,'input'); fire(e,'change');});
+        GR.forEach(function(g){var want=(st.t||{})[g]; if(!want){return;} var bs=q(g);
+          bs.forEach(function(b,i){if(want[i]&&b.getAttribute('aria-pressed')!=='true'&&!b.disabled&&!b.hidden){b.click();}});
+          bs.forEach(function(b,i){if(!want[i]&&b.getAttribute('aria-pressed')==='true'&&!b.disabled&&!b.hidden){b.click();}});});
+        var wm=st.m, old=(st.t||{})['#modes button']; /* прежняя запись — список по порядку кнопок */
+        if(!wm&&old){wm={}; modeDefs.forEach(function(md,i){wm[md.id]=old[i];});}
+        if(wm){var mb=q('.mode[data-mid]');
+          mb.forEach(function(b){if(wm[b.dataset.mid]&&b.getAttribute('aria-pressed')!=='true'){b.click();}});
+          mb.forEach(function(b){if(wm[b.dataset.mid]===0&&b.getAttribute('aria-pressed')==='true'){b.click();}});}
+        if(st.spin&&chain.length){spinSet(true);}
+        if('wglmchv'.indexOf(st.last)>=0&&st.last){lastScr=st.last;}
+        if(st.scr==='w'){setWin(true);}else if(st.scr&&'glmchv'.indexOf(st.scr)>=0){stab=st.scr; setSett(true);}
+      }catch(e){}
+      setTimeout(function(){try{var b=st.vb; if(b&&isFinite(b.x)&&isFinite(b.y)&&b.w>0&&b.h>0){vb={x:b.x,y:b.y,w:b.w,h:b.h}; applyVB();}}catch(e){} busy=false;},500);
+    }
+    try{
+      var nb2=q('#seg button').filter(function(b){return +b.dataset.n===+st.n;})[0];
+      if(nb2&&+st.n!==N){nb2.click();}
+    }catch(e){}
+    setTimeout(part2,250);
+  })();
+})();
+</script>
+
+</body></html>

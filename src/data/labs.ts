@@ -42,6 +42,34 @@ export const LAB_PAGES: LabPage[] = [
       en: [['Methods', '60'], ['Format', '3D in the browser, no installation'], ['Languages', 'Russian and English'], ['Where the tasks come from', 'Project Euler+ on HackerRank']],
     },
   },
+  {
+    slug: 'cayley-graph',
+    play: '/cayley-graph/',
+    name: { ru: 'Граф головоломки X, E, O', en: 'Graph of the X, E, O puzzle' },
+    tagline: { ru: 'Все расстановки ряда карт как граф: раскладки, раскраски, объёмный вид', en: 'Every order of a row of cards as a graph: layouts, colourings, 3D views' },
+    description: {
+      ru: 'Граф головоломки X, E, O: все расстановки ряда из 4–7 карт, две раскладки, пять раскрасок, путь до порядка и конструктор объёмного вида. В браузере.',
+      en: 'Graph of the X, E, O puzzle: every order of a row of 4–7 cards, two layouts, five colourings, the path to sorted order and a 3D view builder. In the browser.',
+    },
+    intro: {
+      ru: [
+        'Ряд из n карт и три разрешённых хода — X, E и O. Каждая расстановка ряда — точка графа, каждый ход — связь между двумя точками.',
+        'Страница рисует этот граф целиком для рядов из 4–7 карт и показывает, сколько ходов от любой расстановки до порядка. Самое большое такое число — диаметр графа; найти его для любого n — открытая задача проекта People\'s Proof.',
+      ],
+      en: [
+        'A row of n cards and three allowed moves: X, E and O. Every order of the row is a point of the graph, every move is a link between two points.',
+        'The page draws the whole graph for rows of 4–7 cards and shows how many moves separate any order from the sorted one. The largest such number is the diameter of the graph; finding it for every n is the open problem of the People\'s Proof project.',
+      ],
+    },
+    features: {
+      ru: ['Две раскладки точек: по расстоянию до порядка и по Коксетеру', 'Пять раскрасок и десять видов подсветки, в том числе путь до порядка и самые далёкие точки', 'Конструктор: объёмный вид собирается из 11 шагов — воронка, винт, цилиндр, глобус, тор', 'Настройки сохраняются в браузере'],
+      en: ['Two layouts of the points: by distance to sorted order and the Coxeter layout', 'Five colourings and ten highlights, including the path to sorted order and the farthest points', 'Builder: a 3D view is assembled from 11 steps — funnel, screw, cylinder, globe, torus', 'Settings are saved in the browser'],
+    },
+    facts: {
+      ru: [['Длина ряда', '4–7 карт'], ['Точек в графе', 'от 24 до 5 040'], ['Формат', 'в браузере, без установки'], ['Язык', 'русский']],
+      en: [['Row length', '4–7 cards'], ['Points in the graph', '24 to 5,040'], ['Format', 'in the browser, no installation'], ['Language', 'Russian']],
+    },
+  },
 ]
 
 export const labPage = (slug: string) => LAB_PAGES.find((x) => x.slug === slug)

@@ -14,10 +14,55 @@
       "Funciona en el navegador, sin instalar nada"
     ],
     "facts": [
-      ["Métodos", "60"],
-      ["Formato", "3D en el navegador, sin instalar nada"],
-      ["Idiomas", "Ruso e inglés"],
-      ["De dónde salen los problemas", "Project Euler+ en HackerRank"]
+      [
+        "Métodos",
+        "60"
+      ],
+      [
+        "Formato",
+        "3D en el navegador, sin instalar nada"
+      ],
+      [
+        "Idiomas",
+        "Ruso e inglés"
+      ],
+      [
+        "De dónde salen los problemas",
+        "Project Euler+ en HackerRank"
+      ]
+    ]
+  },
+  "cayley-graph": {
+    "name": "Grafo del juego X, E, O",
+    "tagline": "Todos los órdenes de una fila de cartas como grafo: disposiciones, coloraciones, vistas 3D",
+    "description": "Grafo del rompecabezas X, E, O: todos los órdenes de una fila de 4 a 7 cartas, dos disposiciones, cinco coloraciones y un constructor de vistas 3D.",
+    "intro": [
+      "Una fila de n cartas y tres movimientos permitidos: X, E y O. Cada orden de la fila es un punto del grafo y cada movimiento es un enlace entre dos puntos.",
+      "La página dibuja el grafo completo para filas de 4 a 7 cartas y muestra cuántos movimientos separan cualquier orden del orden correcto. El mayor de esos números es el diámetro del grafo; hallarlo para todo n es el problema abierto del proyecto People's Proof."
+    ],
+    "features": [
+      "Dos disposiciones de los puntos: por distancia al orden correcto y la de Coxeter",
+      "Cinco coloraciones y diez resaltados, entre ellos el camino al orden correcto y los puntos más lejanos",
+      "Constructor: una vista 3D se arma con 11 pasos — embudo, tornillo, cilindro, globo, toro",
+      "Los ajustes se guardan en el navegador"
+    ],
+    "facts": [
+      [
+        "Longitud de la fila",
+        "4 a 7 cartas"
+      ],
+      [
+        "Puntos del grafo",
+        "de 24 a 5 040"
+      ],
+      [
+        "Formato",
+        "en el navegador, sin instalación"
+      ],
+      [
+        "Idioma",
+        "ruso"
+      ]
     ]
   }
 }

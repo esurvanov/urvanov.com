@@ -14,10 +14,55 @@
       "Fonctionne dans le navigateur, sans installation"
     ],
     "facts": [
-      ["Méthodes", "60"],
-      ["Format", "3D dans le navigateur, sans installation"],
-      ["Langues", "Russe et anglais"],
-      ["Origine des problèmes", "Project Euler+ sur HackerRank"]
+      [
+        "Méthodes",
+        "60"
+      ],
+      [
+        "Format",
+        "3D dans le navigateur, sans installation"
+      ],
+      [
+        "Langues",
+        "Russe et anglais"
+      ],
+      [
+        "Origine des problèmes",
+        "Project Euler+ sur HackerRank"
+      ]
+    ]
+  },
+  "cayley-graph": {
+    "name": "Graphe du jeu X, E, O",
+    "tagline": "Tous les ordres d’une rangée de cartes en graphe : dispositions, colorations, vues 3D",
+    "description": "Graphe du casse-tête X, E, O : tous les ordres d’une rangée de 4 à 7 cartes, deux dispositions, cinq colorations et un constructeur de vues 3D.",
+    "intro": [
+      "Une rangée de n cartes et trois coups autorisés : X, E et O. Chaque ordre de la rangée est un point du graphe, chaque coup est un lien entre deux points.",
+      "La page dessine le graphe entier pour des rangées de 4 à 7 cartes et montre combien de coups séparent un ordre quelconque de l’ordre trié. Le plus grand de ces nombres est le diamètre du graphe ; le trouver pour tout n est le problème ouvert du projet People's Proof."
+    ],
+    "features": [
+      "Deux dispositions des points : par distance à l’ordre trié et disposition de Coxeter",
+      "Cinq colorations et dix surlignages, dont le chemin vers l’ordre trié et les points les plus éloignés",
+      "Constructeur : une vue 3D s’assemble en 11 étapes — entonnoir, vis, cylindre, globe, tore",
+      "Les réglages sont enregistrés dans le navigateur"
+    ],
+    "facts": [
+      [
+        "Longueur de la rangée",
+        "4 à 7 cartes"
+      ],
+      [
+        "Points du graphe",
+        "de 24 à 5 040"
+      ],
+      [
+        "Format",
+        "dans le navigateur, sans installation"
+      ],
+      [
+        "Langue",
+        "russe"
+      ]
     ]
   }
 }
