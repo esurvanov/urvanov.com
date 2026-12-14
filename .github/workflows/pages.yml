@@ -69,6 +69,16 @@ jobs:
       - run: |
           mkdir -p dist/methods-lab
           rsync -a project-euler/methods-lab/ dist/methods-lab/
+      # Головоломка People's Proof живёт в ветке gh-pages репозитория peoples-proof (там же она открыта на GitHub Pages);
+      # копия на сайте — по адресу /peoples-proof/, чтобы карточка в «Материалах» не уводила с домена
+      - uses: actions/checkout@v4
+        with:
+          repository: esurvanov/peoples-proof
+          ref: gh-pages
+          path: peoples-proof
+      - run: |
+          mkdir -p dist/peoples-proof
+          rsync -a --exclude .git --exclude .nojekyll peoples-proof/ dist/peoples-proof/
       # Описание, разметка и счётчики для страниц игр и мастерской методов
       - run: node scripts/patch-games.mjs
       - uses: actions/upload-pages-artifact@v3
