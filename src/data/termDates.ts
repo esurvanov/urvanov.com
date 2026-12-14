@@ -228,6 +228,7 @@ export const TERM_DATES: Record<string, [string, string]> = {
   'group-relation': ['2026-11-02', '2026-11-07'],
   'group-presentation': ['2026-11-02', '2026-11-07'],
   'cayley-graph': ['2026-11-02', '2026-11-07'],
+  'recursion': ['2026-12-14', '2026-12-14'],
   'commutator': ['2026-11-02', '2026-11-07'],
   'centralizer': ['2026-11-02', '2026-11-07'],
   'one-relator-group': ['2026-11-02', '2026-11-07'],
