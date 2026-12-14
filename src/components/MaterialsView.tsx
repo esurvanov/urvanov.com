@@ -78,9 +78,9 @@ export function MaterialsView() {
         group('/materials/games', t({ ru: 'Игры', en: 'Games' }), gameRows(lang)),
         group('/materials/interactive', t({ ru: 'Интерактивы', en: 'Interactive' }), labRows(lang)),
         // Головоломка People's Proof: копия ветки gh-pages репозитория peoples-proof, выкладывается в /peoples-proof/ (pages.yml);
-        // английский по умолчанию, русский — по адресу с #ru
+        // английский по умолчанию, остальные языки — по адресу с #ru, #es, #fr, #th, #vi, #ka
         {
-          href: lang === 'ru' ? '/peoples-proof/#ru' : '/peoples-proof/',
+          href: lang === 'en' ? '/peoples-proof/' : `/peoples-proof/#${lang}`,
           meta: t({ ru: 'Головоломка · открытая задача', en: 'Puzzle · open problem', es: 'Rompecabezas · problema abierto', fr: 'Casse-tête · problème ouvert', th: 'ปริศนา · ปัญหาเปิด', vi: 'Câu đố · bài toán mở', ka: 'თავსატეხი · ღია ამოცანა' }),
           title: t({ ru: "People's Proof: разложить карты по порядку", en: "People's Proof: put the cards in order", es: "People's Proof: ordenar las cartas", fr: "People's Proof : remettre les cartes dans l'ordre", th: "People's Proof: เรียงไพ่ให้เป็นลำดับ", vi: "People's Proof: xếp các lá bài theo thứ tự", ka: "People's Proof: დაალაგეთ ბარათები რიგზე" }),
           hint: t({
