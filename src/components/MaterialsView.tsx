@@ -77,6 +77,21 @@ export function MaterialsView() {
       <Rows items={[
         group('/materials/games', t({ ru: 'Игры', en: 'Games' }), gameRows(lang)),
         group('/materials/interactive', t({ ru: 'Интерактивы', en: 'Interactive' }), labRows(lang)),
+        // Головоломка People's Proof — отдельный сайт на GitHub Pages: английский по умолчанию, русский по адресу с #ru
+        {
+          href: lang === 'ru' ? 'https://esurvanov.github.io/peoples-proof/#ru' : 'https://esurvanov.github.io/peoples-proof/',
+          meta: t({ ru: 'Головоломка · открытая задача', en: 'Puzzle · open problem', es: 'Rompecabezas · problema abierto', fr: 'Casse-tête · problème ouvert', th: 'ปริศนา · ปัญหาเปิด', vi: 'Câu đố · bài toán mở', ka: 'თავსატეხი · ღია ამოცანა' }),
+          title: t({ ru: "People's Proof: разложить карты по порядку", en: "People's Proof: put the cards in order", es: "People's Proof: ordenar las cartas", fr: "People's Proof : remettre les cartes dans l'ordre", th: "People's Proof: เรียงไพ่ให้เป็นลำดับ", vi: "People's Proof: xếp các lá bài theo thứ tự", ka: "People's Proof: დაალაგეთ ბარათები რიგზე" }),
+          hint: t({
+            ru: 'Ряд карт и три хода: сколько ходов нужно самому запутанному порядку? Задача 1959 года, ответ ищут вместе со своими ИИ-агентами',
+            en: 'A row of cards and three moves: how many moves does the most tangled order need? A 1959 puzzle, solved together with AI agents',
+            es: 'Una fila de cartas y tres movimientos: ¿cuántos movimientos necesita el orden más enredado? Un problema de 1959 que se resuelve en conjunto con agentes de IA',
+            fr: "Une rangée de cartes et trois coups : combien de coups faut-il à l'ordre le plus emmêlé ? Un problème de 1959, résolu ensemble avec des agents d'IA",
+            th: 'ไพ่หนึ่งแถวกับการเดินสามแบบ: ลำดับที่ยุ่งที่สุดต้องเดินกี่ครั้ง? โจทย์จากปี 1959 ที่ช่วยกันหาคำตอบร่วมกับเอเจนต์ AI',
+            vi: 'Một hàng lá bài và ba nước đi: thứ tự rối nhất cần bao nhiêu nước? Bài toán từ năm 1959, cùng nhau giải với các tác tử AI',
+            ka: 'ბარათების რიგი და სამი სვლა: რამდენი სვლა სჭირდება ყველაზე არეულ რიგს? 1959 წლის ამოცანა, პასუხს ერთად ეძებენ AI აგენტების დახმარებით',
+          }),
+        },
         group('/materials/presentations', t({ ru: 'Презентации', en: 'Presentations' }), presentationRows(lang)),
         { to: withSlash(to('/materials/glossary')), title: t({ ru: 'Глоссарий', en: 'Glossary' }), hint: TERM_SETS.map((s) => t(s.name)).join(' · '), meta: plural(ALL_TERMS.length, lang, ['термин', 'термина', 'терминов'], ['term', 'terms']) },
       ]} />
