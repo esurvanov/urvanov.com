@@ -25,7 +25,17 @@ Give an AI agent tasks where a program checks the result, the work splits into m
 
   Lists of “40 tasks for an AI agent” usually collect everything: emails, reports, customer replies. An agent can handle them, but you have to read every result yourself. The gain appears where you do not need to read: a program has checked the result, and you only look at the outcome.
 
-  Oliver from Manchester pays for Claude Code and spends half the month using it for emails. By the end of the month his subscription limit is almost untouched. Oliver gives the agent a migration of old code to a new library version, running the tests after every file: overnight the agent migrates 40 files, and in the morning Oliver reads one report saying which tests passed and which files the agent left for him.
+  **Three questions before you start the agent:**
+
+  <b-table>
+    <table><thead>
+    <tr><th>Question</th><th>Task fits</th><th>Task does not fit</th></tr>
+    </thead><tbody>
+    <tr><td>Who says “done”?</td><td>tests, reconciliation, a program</td><td>“I will look myself”</td></tr>
+    <tr><td>How many parts does the work split into?</td><td>dozens or more, each checked separately</td><td>one</td></tr>
+    <tr><td>What will the agent ask mid-way?</td><td>nothing: success is defined up front</td><td>“which option should I pick?”</td></tr>
+    </tbody></table>
+  </b-table>
 </b-chapter>
 
 <b-chapter id="signs" icon="checklist" title="Three signs of a task for an agent">

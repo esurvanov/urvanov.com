@@ -5406,6 +5406,23 @@ export const TERM_SETS: TermSet[] = [
         source: { url: 'https://en.wikipedia.org/wiki/Cayley_graph', label: { ru: 'Википедия (англ.): Cayley graph', en: 'Wikipedia: Cayley graph' } },
       },
       {
+        slug: 'recursion',
+        name: { ru: 'Рекурсия', en: 'Recursion' },
+        aka: { ru: 'задача через себя саму, но меньше', en: 'a problem solved through a smaller copy of itself' },
+        def: {
+          ru: 'Рекурсия — способ решить задачу через ту же задачу меньшего размера: функция вызывает сама себя с меньшими данными, пока не дойдёт до случая, ответ на который известен сразу. Башню из n колец переносят через два переноса башни из n − 1 колец, а башня из нуля колец не требует ходов.',
+          en: 'Recursion is a way to solve a problem through the same problem of a smaller size: a function calls itself with smaller input until it reaches a case whose answer is known at once. A tower of n rings is moved through two moves of a tower of n − 1 rings, and a tower of zero rings needs no moves.',
+        },
+        match: { ru: ['рекурси\\p{L}*', 'рекурсивн\\p{L}*'], en: ['recursion', 'recursive(?:ly)?'] },
+        related: ['invariant'],
+        more: { post: 'tower-of-hanoi-moves', label: { ru: 'Ханойская башня: решение в шесть строк кода', en: 'Tower of Hanoi: the solution in six lines of code' } },
+        faq: [
+          { q: { ru: 'Рекурсия — что это?', en: 'What is recursion?' }, a: { ru: 'Решение задачи через ту же задачу меньшего размера: функция вызывает сама себя, пока не дойдёт до простого случая.', en: 'Solving a problem through the same problem of a smaller size: a function calls itself until it reaches a simple case.' } },
+          { q: { ru: 'Почему рекурсия не бесконечна?', en: 'Why does recursion not go on forever?' }, a: { ru: 'У неё есть простой случай, где функция отвечает без нового вызова, и каждый вызов приближает к нему.', en: 'It has a simple case where the function answers without a new call, and every call moves closer to it.' } },
+        ],
+        source: { url: 'https://en.wikipedia.org/wiki/Recursion_(computer_science)', label: { ru: 'Википедия (англ.): Recursion (computer science)', en: 'Wikipedia: Recursion (computer science)' } },
+      },
+      {
         slug: 'commutator',
         name: { ru: 'Коммутатор', en: 'Commutator' },
         aka: { ru: '[u, v] = u·v·u⁻¹·v⁻¹', en: '[u, v] = u·v·u⁻¹·v⁻¹' },

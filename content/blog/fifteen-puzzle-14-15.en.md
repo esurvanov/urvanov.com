@@ -26,7 +26,17 @@ You cannot swap tiles 14 and 15 in the fifteen puzzle with ordinary moves. Count
   <b-art names="fifteen-puzzle-14-15/swap"/>
   <b-cap>On the left, the board with 14 and 15 swapped; on the right, the solved board. No sequence of moves connects them.</b-cap>
 
-  Lena from Tver found her childhood fifteen puzzle in a cupboard. At some point someone took two tiles out of the box and put them back the wrong way round. Lena solves everything except the last pair: 15 stands before 14. She runs the gap in circles for half an hour and always gets the same picture: the board is from the half that cannot be solved. The only way out is to take the two tiles out again and swap them by hand.
+  **What can you do with such a board?** With moves, nothing: the sum that tells the halves apart does not change with a move.
+
+  <b-table>
+    <table><thead>
+    <tr><th>Action</th><th>Result</th></tr>
+    </thead><tbody>
+    <tr><td>slide tiles for any number of moves</td><td>never solved: the board stays in the same half</td></tr>
+    <tr><td>take out any two tiles and swap them</td><td>the board moves to the other half and can be solved</td></tr>
+    <tr><td>aim for the goal “14 and 15 swapped”</td><td>reachable: that goal is in the same half</td></tr>
+    </tbody></table>
+  </b-table>
 </b-chapter>
 
 <b-chapter id="count" icon="lines" title="Counting inversions: what changes when tiles stand the wrong way round">
@@ -79,7 +89,17 @@ You cannot swap tiles 14 and 15 in the fifteen puzzle with ordinary moves. Count
     <step t="Look at the parity">Even sum: solvable. Odd sum: not.</step>
   </b-steps>
 
-  Tim from Leeds bought a fifteen puzzle at a flea market, and the seller insisted that “nobody has ever solved this one”. Tim wrote the tiles down: 36 inversions, the gap in row 2, sum 38, even. So it can be solved, and that evening he solved it. You can test the rule on any solved board: swap two neighbouring tiles by hand and count again, the sum becomes odd.
+  **The rule checked on three boards:**
+
+  <b-table>
+    <table><thead>
+    <tr><th>Board</th><th>Inversions</th><th>Gap row</th><th>Sum</th><th>Result</th></tr>
+    </thead><tbody>
+    <tr><td>solved, gap bottom right</td><td>0</td><td>4</td><td>4</td><td>solvable</td></tr>
+    <tr><td>14 and 15 swapped</td><td>1</td><td>4</td><td>5</td><td>not solvable</td></tr>
+    <tr><td>1–15 in order, gap top left</td><td>0</td><td>1</td><td>1</td><td>not solvable</td></tr>
+    </tbody></table>
+  </b-table>
 
   **Can an AI agent do the check?** Ask it to write one: “Write a function: input is the 16 numbers of a 4×4 board row by row, 0 is the gap; output is whether the board can be solved. Count inversions without the 0 and add the row of the 0 from the top, counting from 1; an even sum means solvable. Test it on the solved board and on the board with 14 and 15 swapped.”
 </b-chapter>

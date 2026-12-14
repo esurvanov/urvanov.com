@@ -1366,5 +1366,16 @@
     "faq.1.q": "Quels systèmes de calcul formel existe-t-il ?",
     "faq.1.a": "Par exemple GAP et Magma : les groupes y sont définis par des mouvements et des règles.",
     "source.label": "gap-system.org, le site de GAP"
+  },
+  "recursion": {
+    "name": "Récursivité",
+    "aka": "un problème résolu par une copie plus petite de lui-même",
+    "def": "La récursivité est une façon de résoudre un problème par le même problème de taille plus petite : une fonction s'appelle elle-même avec des données plus petites jusqu'à un cas dont la réponse est connue tout de suite. Une tour de n anneaux se déplace par deux déplacements d'une tour de n − 1 anneaux, et une tour de zéro anneau ne demande aucun coup.",
+    "more.label": "Tour de Hanoï : la solution en six lignes de code",
+    "faq.0.q": "Qu'est-ce que la récursivité ?",
+    "faq.0.a": "Résoudre un problème par le même problème de taille plus petite : une fonction s'appelle elle-même jusqu'à un cas simple.",
+    "faq.1.q": "Pourquoi la récursivité ne tourne-t-elle pas sans fin ?",
+    "faq.1.a": "Elle a un cas simple où la fonction répond sans nouvel appel, et chaque appel s'en rapproche.",
+    "source.label": "Wikipedia: Recursion (computer science)"
   }
 }

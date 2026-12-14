@@ -1366,5 +1366,16 @@
     "faq.1.q": "Có những hệ đại số máy tính nào?",
     "faq.1.a": "Ví dụ GAP và Magma: các nhóm được định nghĩa ở đó bằng nước đi và quy tắc.",
     "source.label": "gap-system.org, trang của GAP"
+  },
+  "recursion": {
+    "name": "Đệ quy",
+    "aka": "giải bài toán bằng chính nó ở cỡ nhỏ hơn",
+    "def": "Đệ quy là cách giải bài toán bằng chính bài toán đó ở cỡ nhỏ hơn: hàm tự gọi lại với dữ liệu nhỏ hơn cho đến khi gặp trường hợp biết ngay đáp án. Tháp n vòng được chuyển bằng hai lần chuyển tháp n − 1 vòng, còn tháp không vòng thì không cần nước đi nào.",
+    "more.label": "Tháp Hà Nội: lời giải trong sáu dòng mã",
+    "faq.0.q": "Đệ quy là gì?",
+    "faq.0.a": "Giải bài toán bằng chính bài toán đó ở cỡ nhỏ hơn: hàm tự gọi lại cho đến trường hợp đơn giản.",
+    "faq.1.q": "Vì sao đệ quy không chạy mãi?",
+    "faq.1.a": "Nó có trường hợp đơn giản, ở đó hàm trả lời mà không gọi lại, và mỗi lần gọi đều tiến gần tới đó.",
+    "source.label": "Wikipedia: Recursion (computer science)"
   }
 }

@@ -36,7 +36,19 @@ A Tower of Hanoi with n rings takes at least 2ⁿ − 1 moves: 3 rings take 7, 4
   <b-embed-frame src="/hanoi/?lang=en" title="Tower of Hanoi online with a map of all positions" ratio="16/10"/>
   <b-cap>The game also opens on its own page: <a href="/hanoi/?lang=en">Tower of Hanoi online</a>. The “Suggest a move” button makes one move along the shortest path from the current position.</b-cap>
 
-  Sam from Bristol solves a four-ring tower in 21 moves instead of 15. The map shows where he turned off: the blue line goes into a neighbouring triangle and comes back. On the second try Sam walks along the side of the big triangle and makes it in 15.
+  **How do the counters show a wasted move?** While there are no mistakes, “moves made” + “to the goal without mistakes” = 2ⁿ − 1. Every move changes this sum in one of three ways:
+
+  <b-table>
+    <table><thead>
+    <tr><th>Move</th><th>“To the goal without mistakes”</th><th>Sum of the two counters</th></tr>
+    </thead><tbody>
+    <tr><td>along the shortest path</td><td>−1</td><td>unchanged</td></tr>
+    <tr><td>sideways</td><td>unchanged</td><td>+1</td></tr>
+    <tr><td>backwards</td><td>+1</td><td>+2</td></tr>
+    </tbody></table>
+  </b-table>
+
+  Total for a game = 2ⁿ − 1 + sideways moves + 2 × backward moves. On the map, sideways and backward moves show up as the blue line leaving the side of the big triangle.
 </b-chapter>
 
 <b-chapter id="solve" icon="list-check" title="Step by step: the three-ring tower in 7 moves">
@@ -51,16 +63,63 @@ A Tower of Hanoi with n rings takes at least 2ⁿ − 1 moves: 3 rings take 7, 4
     <step t="End">After 2ⁿ − 1 moves the tower stands on the right peg.</step>
   </b-steps>
 
-  **Can an AI agent write the solution?** Yes, it is the classic recursion exercise: “Write a function hanoi(n, from, to, via) that returns the list of moves (from, to) for an n-ring tower. Check that 3 rings give 7 moves, 10 rings give 1023, and that no move puts a larger ring on a smaller one.”
+  **The solution in code: six lines of Python.** The function moves the tower through the same problem with one ring fewer: that is recursion.
+
+  <b-codebox title="Tower of Hanoi in Python" copy>
+    def hanoi(n, src, dst, via):
+        if n == 0:
+            return []
+        return (hanoi(n - 1, src, via, dst)
+                + [(src, dst)]
+                + hanoi(n - 1, via, dst, src))
+
+    moves = hanoi(3, "A", "C", "B")
+    print(len(moves), moves)
+  </b-codebox>
+
+  <b-table>
+    <table><thead>
+    <tr><th>Line</th><th>What it does</th></tr>
+    </thead><tbody>
+    <tr><td><code>def hanoi(n, src, dst, via)</code></td><td>move n rings from peg src to dst, using via as the spare</td></tr>
+    <tr><td><code>if n == 0: return []</code></td><td>no rings, no moves; this is where the recursion stops</td></tr>
+    <tr><td><code>hanoi(n - 1, src, via, dst)</code></td><td>move the top n − 1 rings to the spare peg</td></tr>
+    <tr><td><code>[(src, dst)]</code></td><td>one move: the largest ring to the goal</td></tr>
+    <tr><td><code>hanoi(n - 1, via, dst, src)</code></td><td>bring the n − 1 rings from the spare peg onto the largest one</td></tr>
+    </tbody></table>
+  </b-table>
+
+  <b-codebox title="What the program prints">
+    7 [('A', 'C'), ('A', 'B'), ('C', 'B'), ('A', 'C'), ('B', 'A'), ('B', 'C'), ('A', 'C')]
+  </b-codebox>
+
+  <b-art names="tower-of-hanoi-moves/calls"/>
+  <b-cap>Each call makes one move and two calls with one ring fewer. For three rings: 1 + 2 + 4 = 7 moves.</b-cap>
 </b-chapter>
 
 <b-chapter id="why" icon="refresh-cw" title="Why it takes exactly 2ⁿ − 1 moves">
-  <b-why>The largest ring can only move when all the others sit on the third peg. So any solution first moves n − 1 rings, then the largest, then n − 1 rings again. If T(n) is the number of moves for n rings, then T(n) = 2·T(n − 1) + 1.</b-why>
+  <b-why>The derivation in five steps. T(n) is the fewest moves for an n-ring tower. Steps 1–4 count the moves the solution makes; step 5 proves you cannot do it in fewer.</b-why>
+
+  **Step 1. T(1) = 1.** One ring takes one move.
+
+  <b-art names="tower-of-hanoi-moves/fBase"/>
+
+  **Step 2. T(n) = 2·T(n − 1) + 1.** The largest ring can only move when all the others sit on the third peg. So the solution moves n − 1 rings, then the largest, then n − 1 rings again.
 
   <b-art names="tower-of-hanoi-moves/why"/>
-  <b-cap>The four stages of the solution: the tower, n − 1 rings to the middle peg, the largest to the right, n − 1 rings on top.</b-cap>
+  <b-cap>The start and three stages of the solution: n − 1 rings to the middle peg, the largest to the right, n − 1 rings on top.</b-cap>
 
-  From T(n) = 2·T(n − 1) + 1 and T(1) = 1 you get 1, 3, 7, 15, 31, … Each number is one less than a power of two: 2ⁿ − 1. You cannot do better: both transfers of n − 1 rings are required, and by the same argument each needs at least 2ⁿ⁻¹ − 1 moves.
+  **Step 3. T(n) + 1 = 2·(T(n − 1) + 1).** Add 1 to both sides of step 2. The number T(n) + 1 doubles with every new ring.
+
+  <b-art names="tower-of-hanoi-moves/fDouble"/>
+
+  **Step 4. T(n) = 2ⁿ − 1.** With one ring T(1) + 1 = 2. Doubled n − 1 times it becomes 2ⁿ; subtract 1.
+
+  <b-art names="tower-of-hanoi-moves/fClose"/>
+
+  **Step 5. Fewer is impossible.** The largest ring moves at least once. Before its first move the other rings must go to the third peg, and after its last move they must come back onto it. Each of these transfers is the same problem for n − 1 rings.
+
+  <b-art names="tower-of-hanoi-moves/fLower"/>
 
   **The most common mistake:** putting the small ring first onto the peg where the whole tower should go. With an even number of rings that is a detour: with four rings, the first ring goes to the middle peg.
 </b-chapter>

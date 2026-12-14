@@ -94,8 +94,111 @@ const scenes: Record<string, Scene> = {
         if (m) c.text(x, 144, m, A, { size: 12, w: 800 })
         if (k) c.arrow(x - 92, 70, x - 68, 70, A, { w: 2 })
       })
-      c.rect(70, 168, 500, 34, { rx: 10, fill: A, fillOp: 0.1, stroke: A, sw: 1.4 })
-      c.text(320, 190, l('T(n) = 2·T(n − 1) + 1 = 2ⁿ − 1', 'T(n) = 2·T(n − 1) + 1 = 2ⁿ − 1'), A, { size: 14, w: 800 })
+      c.rect(120, 168, 400, 34, { rx: 10, fill: A, fillOp: 0.1, stroke: A, sw: 1.4 })
+      c.text(320, 190, 'T(n) = T(n − 1) + 1 + T(n − 1) = 2·T(n − 1) + 1', A, { size: 14, w: 800 })
+    },
+  },
+  // Шаг 1 вывода: одно кольцо — один ход
+  fBase: {
+    ru: 'Шаг 1: башня из одного кольца переносится одним ходом, T(1) = 1',
+    en: 'Step 1: a one-ring tower takes one move, T(1) = 1',
+    viewBox: [0, 0, 640, 150],
+    legend: false,
+    draw: (c, l) => {
+      c.rect(220, 10, 200, 32, { rx: 10, fill: A, fillOp: 0.1, stroke: A, sw: 1.4 })
+      c.text(320, 31, 'T(1) = 1', A, { size: 15, w: 800 })
+      pegs(c, [0], 200, 125, 150, { h: 50 })
+      c.arrow(292, 105, 348, 105, A, { w: 2 })
+      pegs(c, [2], 440, 125, 150, { hot: 0, col: A, h: 50 })
+      c.text(320, 96, l('1 ход', '1 move'), A, { size: 12, w: 800 })
+    },
+  },
+  // Шаг 3 вывода: прибавить 1 к обеим частям — T(n) + 1 удваивается
+  fDouble: {
+    ru: 'Шаг 3: если к обеим частям прибавить 1, получится T(n) + 1 = 2·(T(n − 1) + 1). Число T(n) + 1 удваивается с каждым кольцом: 2, 4, 8, 16, 32',
+    en: 'Step 3: adding 1 to both sides gives T(n) + 1 = 2·(T(n − 1) + 1). The number T(n) + 1 doubles with every ring: 2, 4, 8, 16, 32',
+    viewBox: [0, 0, 640, 250],
+    legend: false,
+    draw: (c, l) => {
+      c.rect(170, 10, 300, 32, { rx: 10, fill: A, fillOp: 0.1, stroke: A, sw: 1.4 })
+      c.text(320, 31, 'T(n) + 1 = 2·(T(n − 1) + 1)', A, { size: 15, w: 800 })
+      const base = 200, H = 130
+      for (let n = 1; n <= 5; n++) {
+        const t = 2 ** n - 1, x = 90 + (n - 1) * 100, h = ((t + 1) / 32) * H, one = H / 32
+        c.rect(x, base - h, 44, h - one, { rx: 3, fill: A, fillOp: 0.55, stroke: A, sw: 1 })
+        c.rect(x, base - one, 44, one, { rx: 1, fill: W, fillOp: 0.8 })
+        c.text(x + 22, base - h - 8, String(t + 1), A, { size: 13, w: 800 })
+        c.text(x + 22, base + 18, l(`n = ${n}`, `n = ${n}`), M, { size: 12, w: 700 })
+        if (n < 5) c.text(x + 72, base - h / 2 - 10, '×2', A, { size: 13, w: 800 })
+      }
+      c.rect(90, 228, 12, 10, { rx: 2, fill: A, fillOp: 0.55 }); c.text(108, 237, l('T(n) — ходов', 'T(n): moves'), M, { size: 11.5, w: 700, anchor: 'start' })
+      c.rect(250, 228, 12, 10, { rx: 2, fill: W, fillOp: 0.8 }); c.text(268, 237, l('+1', '+1'), M, { size: 11.5, w: 700, anchor: 'start' })
+    },
+  },
+  // Шаг 4 вывода: T(n) + 1 = 2ⁿ, значит T(n) = 2ⁿ − 1
+  fClose: {
+    ru: 'Шаг 4: начиная с 2 и удваивая, получаем степени двойки, T(n) + 1 = 2ⁿ, значит T(n) = 2ⁿ − 1: 1, 3, 7, 15, 31, 63',
+    en: 'Step 4: starting at 2 and doubling gives powers of two, T(n) + 1 = 2ⁿ, so T(n) = 2ⁿ − 1: 1, 3, 7, 15, 31, 63',
+    viewBox: [0, 0, 640, 190],
+    legend: false,
+    draw: (c, l) => {
+      c.rect(200, 10, 240, 32, { rx: 10, fill: A, fillOp: 0.1, stroke: A, sw: 1.4 })
+      c.text(320, 31, 'T(n) = 2ⁿ − 1', A, { size: 15, w: 800 })
+      const rows: [string, (n: number) => string, string][] = [[l('колец n', 'rings n'), (n) => String(n), M], ['2ⁿ', (n) => String(2 ** n), M], [l('ходов 2ⁿ − 1', 'moves 2ⁿ − 1'), (n) => String(2 ** n - 1), A]]
+      rows.forEach(([lab, f, col], r) => {
+        const y = 78 + r * 38
+        c.text(150, y, lab, col, { size: 13, w: 800, anchor: 'end' })
+        for (let n = 1; n <= 6; n++) {
+          const x = 200 + (n - 1) * 72
+          if (r === 2) c.rect(x - 26, y - 19, 52, 28, { rx: 6, fill: A, fillOp: 0.12, stroke: A, sw: 1 })
+          c.text(x, y, f(n), col, { size: 15, w: 800 })
+        }
+      })
+    },
+  },
+  // Шаг 5: меньше нельзя — до первого и после последнего хода большого кольца
+  fLower: {
+    ru: 'Шаг 5: меньше 2ⁿ − 1 нельзя. Самое большое кольцо ходит хотя бы раз. До его первого хода остальные n − 1 колец должны уйти на третий стержень, это не меньше T(n − 1) ходов; после его последнего хода они должны вернуться на него, ещё не меньше T(n − 1)',
+    en: 'Step 5: fewer than 2ⁿ − 1 is impossible. The largest ring moves at least once. Before its first move the other n − 1 rings must go to the third peg, at least T(n − 1) moves; after its last move they must come back onto it, at least T(n − 1) more',
+    viewBox: [0, 0, 640, 170],
+    legend: false,
+    draw: (c, l) => {
+      c.rect(150, 10, 340, 32, { rx: 10, fill: A, fillOp: 0.1, stroke: A, sw: 1.4 })
+      c.text(320, 31, l('любое решение ≥ T(n − 1) + 1 + T(n − 1)', 'any solution ≥ T(n − 1) + 1 + T(n − 1)'), A, { size: 15, w: 800 })
+      const y = 78
+      c.rect(60, y, 230, 30, { rx: 6, fill: A, fillOp: 0.45, stroke: A, sw: 1 })
+      c.rect(298, y, 44, 30, { rx: 6, fill: W, fillOp: 0.7, stroke: W, sw: 1 })
+      c.rect(350, y, 230, 30, { rx: 6, fill: A, fillOp: 0.45, stroke: A, sw: 1 })
+      c.text(175, y + 20, '≥ T(n − 1)', '#fff', { size: 13, w: 800 })
+      c.text(320, y + 20, '≥ 1', '#fff', { size: 13, w: 800 })
+      c.text(465, y + 20, '≥ T(n − 1)', '#fff', { size: 13, w: 800 })
+      c.text(175, y + 54, l('освободить большое кольцо', 'free the largest ring'), M, { size: 12, w: 700 })
+      c.text(320, y + 54, l('большое', 'largest'), W, { size: 12, w: 700 })
+      c.text(465, y + 54, l('собрать башню на нём', 'rebuild the tower on it'), M, { size: 12, w: 700 })
+      c.arrow(60, y + 76, 580, y + 76, M, { w: 1.4 })
+      c.text(600, y + 80, l('ходы', 'moves'), M, { size: 11.5, w: 700 })
+    },
+  },
+  // Код: дерево вызовов hanoi(3) — 1 + 2 + 4 = 7 ходов
+  calls: {
+    ru: 'Как работает функция hanoi для трёх колец. Вызов hanoi(3) делает один ход самым большим кольцом и два вызова hanoi(2). Каждый hanoi(2) делает один ход и два вызова hanoi(1). Всего ходов 1 + 2 + 4 = 7',
+    en: 'How the hanoi function works for three rings. The call hanoi(3) makes one move with the largest ring and two calls of hanoi(2). Each hanoi(2) makes one move and two calls of hanoi(1). In total 1 + 2 + 4 = 7 moves',
+    viewBox: [0, 0, 640, 230],
+    legend: false,
+    draw: (c, l) => {
+      const lv: [number, number, string][] = [[1, 40, 'hanoi(3)'], [2, 110, 'hanoi(2)'], [4, 180, 'hanoi(1)']]
+      const xs = (k: number, cnt: number) => 70 + ((k + 0.5) * 420) / cnt
+      lv.forEach(([cnt, y, name], d) => {
+        for (let k = 0; k < cnt; k++) {
+          const x = xs(k, cnt)
+          if (d) c.line([[xs(Math.floor(k / 2), cnt / 2), lv[d - 1][1] + 16], [x, y - 16]], M, { w: 1.4, op: 0.6 })
+          c.rect(x - 46, y - 15, 92, 30, { rx: 8, fill: A, fillOp: 0.12, stroke: A, sw: 1.2 })
+          c.text(x, y + 5, name, A, { size: 13, w: 800 })
+        }
+        c.text(560, y + 5, l(`${cnt} ${cnt === 1 ? 'ход' : 'хода'}`, `${cnt} move${cnt === 1 ? '' : 's'}`), W, { size: 14, w: 800 })
+      })
+      c.line([[520, 202], [600, 202]], M, { w: 1 })
+      c.text(560, 222, l('= 7 ходов', '= 7 moves'), A, { size: 14, w: 800 })
     },
   },
   // Рост числа ходов: полосы для 1–10 колец и вывод для 64 колец легенды
@@ -113,8 +216,14 @@ const scenes: Record<string, Scene> = {
         const y = 22 + k * R + (k >= 6 ? 14 : 0), far = n > 8, col = n === 64 ? W : A
         const w = far ? W0 : Math.max(3, ((2 ** n - 1) / 255) * W0)
         c.text(X0 - 12, y + 15, word(n), M, { size: 12.5, w: 800, anchor: 'end' })
-        c.rect(X0, y + 2, w, 18, { rx: 4, fill: col, fillOp: 0.5, stroke: col, sw: 1, dash: far ? '5 4' : undefined })
-        if (far) c.raw(`<path d="M${X0 + W0 - 4} ${y - 1}l10 12l-10 12" fill="none" stroke="${col}" stroke-width="2"/>`)
+        if (!far) c.rect(X0, y + 2, w, 18, { rx: 4, fill: col, fillOp: 0.5, stroke: col, sw: 1 })
+        else {
+          // Разрыв полосы: длинная часть, щель с двумя косыми чертами, короткий хвост — полоса не помещается в масштаб
+          const g = X0 + W0 - 34
+          c.rect(X0, y + 2, g - X0, 18, { rx: 4, fill: col, fillOp: 0.5, stroke: col, sw: 1 })
+          c.rect(g + 12, y + 2, 22, 18, { rx: 4, fill: col, fillOp: 0.5, stroke: col, sw: 1 })
+          c.raw(`<path d="M${g + 1} ${y + 24}l6 -26M${g + 7} ${y + 24}l6 -26" stroke="${col}" stroke-width="1.6" stroke-linecap="round"/>`)
+        }
         if (n === 64) c.text(X0 + 8, y + 42, l(r, e) + l(' ходов', ' moves'), W, { size: 13, w: 800, anchor: 'start' })
         else c.text(X0 + w + (far ? 18 : 8), y + 16, l(r, e), col, { size: 13, w: 800, anchor: 'start' })
       })

@@ -1320,5 +1320,16 @@
     "faq.3.q": "¿Todo epimorfismo es sobreyectivo?",
     "faq.3.a": "No. En conjuntos, grupos, grupos abelianos y espacios vectoriales sí, pero en anillos no: la inclusión ℤ → ℚ es un epimorfismo que no es sobreyectivo.",
     "source.label": "Wikipedia: Epimorphism"
+  },
+  "recursion": {
+    "name": "Recursión",
+    "aka": "un problema resuelto con una copia más pequeña de sí mismo",
+    "def": "La recursión es una forma de resolver un problema mediante el mismo problema de menor tamaño: una función se llama a sí misma con datos más pequeños hasta llegar a un caso cuya respuesta se conoce de inmediato. Una torre de n anillos se mueve con dos movimientos de una torre de n − 1 anillos, y una torre de cero anillos no necesita movimientos.",
+    "more.label": "Torre de Hanói: la solución en seis líneas de código",
+    "faq.0.q": "¿Qué es la recursión?",
+    "faq.0.a": "Resolver un problema mediante el mismo problema de menor tamaño: una función se llama a sí misma hasta llegar a un caso simple.",
+    "faq.1.q": "¿Por qué la recursión no es infinita?",
+    "faq.1.a": "Tiene un caso simple en el que la función responde sin una nueva llamada, y cada llamada se acerca a él.",
+    "source.label": "Wikipedia: Recursion (computer science)"
   }
 }
