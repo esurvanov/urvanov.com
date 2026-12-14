@@ -66,7 +66,7 @@ const labRows = (lang: Lang): Row[] => LABS.map((l) => {
   return lp ? { to: withSlash(localHref(`/materials/interactive/${lp.slug}`, lang)), title, hint, note, meta } : { href: l.path, title, hint, note, meta }
 })
 
-// /materials/ — только группы: раздел и что в нём. Описания и ссылки на сами материалы — на странице раздела.
+// /materials/ — группы (раздел и что в нём) и интерактивы строками; описания остальных материалов — на странице раздела.
 export function MaterialsView() {
   const { lang, t, to } = useT()
   const group = (path: string, title: string, rows: Row[]): Row => ({ to: withSlash(to(path)), title, hint: rows.map((r) => r.title).join(' · '), meta: plural(rows.length, lang, ['материал', 'материала', 'материалов'], ['item', 'items']) })
@@ -76,7 +76,8 @@ export function MaterialsView() {
       <h1 className="s-page-title">{t({ ru: 'Материалы', en: 'Materials' })}</h1>
       <Rows items={[
         group('/materials/games', t({ ru: 'Игры', en: 'Games' }), gameRows(lang)),
-        group('/materials/interactive', t({ ru: 'Интерактивы', en: 'Interactive' }), labRows(lang)),
+        // интерактивы — прямо в корне материалов, без отдельного раздела (владелец, 2026-12-14)
+        ...labRows(lang),
         // Головоломка People's Proof: копия ветки gh-pages репозитория peoples-proof, выкладывается в /peoples-proof/ (pages.yml);
         // английский по умолчанию, остальные языки — по адресу с #ru, #es, #fr, #th, #vi, #ka
         {

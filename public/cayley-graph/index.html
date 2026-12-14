@@ -135,7 +135,9 @@ body.vscr canvas#cv,body.vscr svg#ring,body.vscr svg#tile{position:fixed;left:0;
 /* всё меню слева: колонка значков #rail видна всегда, раздел открывается рядом с ней, граф — правее */
 #rail{position:fixed;left:0;top:0;bottom:0;width:66px;z-index:42;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;padding:12px 0;background:var(--panel);border-right:1px solid var(--line)}
 #rail button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;border-radius:0;background:none;padding:9px 0 8px;margin:0;font:500 9.5px var(--sans);color:var(--muted);cursor:pointer}
-#rail button:hover{color:var(--fg)}
+#rail button:hover,#rail a:hover{color:var(--fg)}
+#rail a{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 8px;font:500 9.5px var(--sans);color:var(--muted);text-decoration:none}
+#rail a svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #rail button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #rail button[aria-pressed="true"]{color:var(--accent);box-shadow:inset 2px 0 0 var(--accent);background:var(--bg)}
 #vwin,#swin{left:66px;right:auto;width:min(370px,calc(100vw - 66px));border-left:0;border-right:1px solid var(--line);box-shadow:16px 0 40px rgba(0,0,0,.3)}
@@ -1831,7 +1833,9 @@ function drawTile3d(){
   function railSync(){if(typeof TABS==='undefined'||!TABS){return;} var act=winOpen?'w':(setOpen?stab:''); rail.textContent='';
     TABS.forEach(function(t){var on=(t[0]===act), b=mkBtn(t[1],t[1]+': '+t[2]+(on?' — нажать ещё раз, чтобы закрыть':''),function(){
         if(on){if(winOpen){setWin(false);}else{setSett(false);}} else if(t[0]==='w'){setWin(true);} else{stab=t[0]; setSett(true);}});
-      b.dataset.rail=t[0]; b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 20 20" aria-hidden="true">'+TICO[t[0]]+'</svg>'); b.setAttribute('aria-pressed',on?'true':'false'); rail.appendChild(b);});}
+      b.dataset.rail=t[0]; b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 20 20" aria-hidden="true">'+TICO[t[0]]+'</svg>'); b.setAttribute('aria-pressed',on?'true':'false'); rail.appendChild(b);});
+    /* только в копии на urvanov.com: путь обратно на сайт */
+    var back=document.createElement('a'); back.href='/ru/materials/'; back.title='вернуться на сайт urvanov.com, в «Материалы»'; back.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 4l-6 6 6 6M3 10h14"/></svg>На сайт'; rail.appendChild(back);}
   function menuSync(){sopen.setAttribute('aria-pressed',(winOpen||setOpen)?'true':'false'); railSync();}
   /* Два экрана: «Настройки графа» (#swin) и «Конструктор вида» (#vwin). Открыт только один; картинка слева, панель справа. */
   var swin=document.getElementById('swin'), sopen=document.getElementById('sopen'), setOpen=false, stab='g', layPrev=null, layM=0, layTimer=null;

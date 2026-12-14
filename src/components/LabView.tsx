@@ -7,18 +7,17 @@ import { ICONS } from '@/components/site/icons'
 import { LAB_PAGES, labPage } from '@/data/labs'
 import { LABS } from '@/data/seo'
 import { useT } from '@/lib/i18n'
-import { plural } from '@/lib/plural'
 
 // Посадочная страница интерактива: то, что может прочитать поисковик. Сам интерактив — на своём адресе, открывается кнопкой.
 export function LabView() {
   const { slug } = useParams()
   const x = slug ? labPage(slug) : undefined
-  const { lang, t, to } = useT()
+  const { t, to } = useT()
   if (!x) return <NotFoundView />
   const lab = LABS.find((l) => l.path === x.play)
   return (
     <Page>
-      <Crumbs items={[{ to: to('/'), label: t({ ru: 'Главная', en: 'Home' }) }, { to: to('/materials'), label: t({ ru: 'Материалы', en: 'Materials' }) }, { to: to('/materials/interactive'), label: t({ ru: 'Интерактивы', en: 'Interactive' }) }, { label: t(x.name) }]} />
+      <Crumbs items={[{ to: to('/'), label: t({ ru: 'Главная', en: 'Home' }) }, { to: to('/materials'), label: t({ ru: 'Материалы', en: 'Materials' }) }, { label: t(x.name) }]} />
       <h1 className="s-page-title is-long">{t(x.name)}</h1>
       <p className="s-lead">{t(x.tagline)}</p>
       <p className="g-actions">
@@ -53,7 +52,6 @@ export function LabView() {
         <h2 className="s-label" id="l-more">{t({ ru: 'Ещё', en: 'More' })}</h2>
         <CardLinks items={[
           ...LAB_PAGES.filter((o) => o.slug !== x.slug).map((o) => ({ to: to(`/materials/interactive/${o.slug}`), k: t({ ru: 'Интерактив', en: 'Interactive' }), t: t(o.name), d: t(o.tagline) })),
-          { to: to('/materials/interactive'), k: t({ ru: 'Раздел', en: 'Section' }), t: t({ ru: 'Все интерактивы', en: 'All interactive pages' }), d: plural(LAB_PAGES.length, lang, ['интерактив', 'интерактива', 'интерактивов'], ['page', 'pages']) },
           { to: to('/materials'), k: t({ ru: 'Раздел', en: 'Section' }), t: t({ ru: 'Все материалы', en: 'All materials' }), d: t({ ru: 'игры, интерактивы, презентации', en: 'games, interactive, talks' }) },
         ]} />
       </section>
