@@ -24,20 +24,8 @@ toc: answer=Ответ | play=Сыграть | solve=Решение по шаг�
 <b-chapter id="answer" icon="help-circle" title="Ответ: сколько ходов нужно Ханойской башне">
   <b-why>Наименьшее число ходов для башни из n колец — 2ⁿ − 1. Меньше нельзя<b-proof href="https://en.wikipedia.org/wiki/Tower_of_Hanoi" quote="Wikipedia: «The minimum number of moves required to solve a Tower of Hanoi puzzle is 2^n − 1» — en.wikipedia.org/wiki/Tower_of_Hanoi"/>.</b-why>
 
-  <b-table>
-    <table><thead>
-    <tr><th>Колец</th><th class="bk-table-r">Наименьшее число ходов</th></tr>
-    </thead><tbody>
-    <tr><td>3</td><td class="bk-table-r">7</td></tr>
-    <tr><td>4</td><td class="bk-table-r">15</td></tr>
-    <tr><td>5</td><td class="bk-table-r">31</td></tr>
-    <tr><td>6</td><td class="bk-table-r">63</td></tr>
-    <tr><td>7</td><td class="bk-table-r">127</td></tr>
-    <tr><td>8</td><td class="bk-table-r">255</td></tr>
-    <tr><td>10</td><td class="bk-table-r">1 023</td></tr>
-    <tr><td>64</td><td class="bk-table-r">18 446 744 073 709 551 615</td></tr>
-    </tbody></table>
-  </b-table>
+  <b-art names="tower-of-hanoi-moves/answer"/>
+  <b-cap>Наименьшее число ходов. До 8 колец полосы в одном масштабе; 10 и 64 кольца в него не помещаются.</b-cap>
 
   Правила три: за ход переносится одно верхнее кольцо, класть кольцо можно только на большее или на пустой стержень, цель — перенести всю башню на другой стержень. Головоломку придумал французский математик Эдуард Люка и выпустил в 1883 году.
 </b-chapter>

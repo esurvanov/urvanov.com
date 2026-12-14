@@ -64,5 +64,38 @@
         "tiếng Nga"
       ]
     ]
+  },
+  "hanoi": {
+    "name": "Tháp Hà Nội trực tuyến",
+    "tagline": "Trò chơi và bản đồ mọi vị trí của tháp, đặt cạnh nhau",
+    "description": "Tháp Hà Nội trực tuyến: 3–7 vòng, nút gợi ý nước đi và bản đồ mọi vị trí cho thấy đường bạn đi và đường ngắn nhất tới đích.",
+    "intro": [
+      "Chuyển tháp sang cọc bên phải: mỗi nước một vòng trên cùng, chỉ đặt lên vòng lớn hơn hoặc cọc trống.",
+      "Bên phải là bản đồ mọi vị trí: một điểm là một vị trí, một đường là một nước đi. Bản đồ cho thấy bạn đang ở đâu, đã đi đường nào và còn bao nhiêu nước nếu không sai."
+    ],
+    "features": [
+      "Từ 3 đến 7 vòng",
+      "Nút gợi ý đi một nước theo đường ngắn nhất",
+      "Bộ đếm: số nước đã đi, ít nhất có thể, còn lại nếu không sai",
+      "Bản đồ mọi vị trí kèm đường bạn đi"
+    ],
+    "facts": [
+      [
+        "Số vòng",
+        "3–7"
+      ],
+      [
+        "Vị trí trên bản đồ",
+        "từ 27 đến 2.187"
+      ],
+      [
+        "Định dạng",
+        "trong trình duyệt, không cần cài đặt"
+      ],
+      [
+        "Ngôn ngữ",
+        "tiếng Nga và tiếng Anh"
+      ]
+    ]
   }
 }

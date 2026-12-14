@@ -70,6 +70,34 @@ export const LAB_PAGES: LabPage[] = [
       en: [['Row length', '4–7 cards'], ['Points in the graph', '24 to 5,040'], ['Format', 'in the browser, no installation'], ['Language', 'Russian']],
     },
   },
+  {
+    slug: 'hanoi',
+    play: '/hanoi/',
+    name: { ru: 'Ханойская башня онлайн', en: 'Tower of Hanoi online' },
+    tagline: { ru: 'Игра и карта всех положений башни рядом', en: 'The game and a map of every tower position side by side' },
+    description: {
+      ru: 'Ханойская башня онлайн: 3–7 колец, подсказка хода и карта всех положений, на которой виден ваш путь и кратчайший путь до цели. В браузере.',
+      en: 'Tower of Hanoi online: 3–7 rings, a move hint and a map of every position showing your path and the shortest way to the goal. In the browser.',
+    },
+    intro: {
+      ru: [
+        'Перенесите башню на правый стержень: за ход — одно верхнее кольцо, класть можно только на большее кольцо или на пустой стержень.',
+        'Справа — карта всех положений башни: точка — положение, линия — ход. На ней видно, где вы сейчас, каким путём шли и сколько ходов осталось до цели без ошибок.',
+      ],
+      en: [
+        'Move the tower to the right peg: one top ring per move, and a ring may only go onto a larger ring or an empty peg.',
+        'On the right is a map of every tower position: a dot is a position, a line is a move. It shows where you are, the path you took and how many moves remain without mistakes.',
+      ],
+    },
+    features: {
+      ru: ['От 3 до 7 колец', 'Кнопка «Подсказать ход» делает ход по кратчайшему пути', 'Счётчик: ходов сделано, меньше нельзя, до цели без ошибок', 'Карта всех положений с вашим путём'],
+      en: ['3 to 7 rings', 'The “Suggest a move” button makes a move along the shortest path', 'Counters: moves made, fewest possible, moves left without mistakes', 'A map of every position with your path'],
+    },
+    facts: {
+      ru: [['Колец', '3–7'], ['Положений на карте', 'от 27 до 2 187'], ['Формат', 'в браузере, без установки'], ['Языки', 'русский и английский']],
+      en: [['Rings', '3–7'], ['Positions on the map', '27 to 2,187'], ['Format', 'in the browser, no installation'], ['Languages', 'Russian and English']],
+    },
+  },
 ]
 
 export const labPage = (slug: string) => LAB_PAGES.find((x) => x.slug === slug)

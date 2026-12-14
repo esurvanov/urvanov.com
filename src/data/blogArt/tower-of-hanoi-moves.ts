@@ -99,6 +99,30 @@ const scenes: Record<string, Scene> = {
     },
   },
   // Рост числа ходов: полосы для 1–10 колец и вывод для 64 колец легенды
+  // Ответ: наименьшее число ходов для 3–8 колец в одном масштабе, 10 и 64 кольца — полосы за краем
+  answer: {
+    ru: 'Наименьшее число ходов для башни: 3 кольца — 7, 4 — 15, 5 — 31, 6 — 63, 7 — 127, 8 — 255. Каждое новое кольцо удваивает число ходов. 10 колец — 1023 хода, 64 кольца — 18 446 744 073 709 551 615 ходов; эти полосы не помещаются в масштаб',
+    en: 'The minimum number of moves for a tower: 3 rings, 7; 4, 15; 5, 31; 6, 63; 7, 127; 8, 255. Each new ring doubles the number of moves. 10 rings take 1,023 moves, 64 rings take 18,446,744,073,709,551,615; these bars do not fit the scale',
+    viewBox: [0, 0, 640, 330],
+    legend: false,
+    draw: (c, l) => {
+      const X0 = 96, W0 = 380, R = 30
+      const rows: [number, string, string][] = [[3, '7', '7'], [4, '15', '15'], [5, '31', '31'], [6, '63', '63'], [7, '127', '127'], [8, '255', '255'], [10, '1 023', '1,023'], [64, '18 446 744 073 709 551 615', '18,446,744,073,709,551,615']]
+      const word = (n: number) => l(n === 3 || n === 4 ? `${n} кольца` : `${n} колец`, `${n} rings`)
+      rows.forEach(([n, r, e], k) => {
+        const y = 22 + k * R + (k >= 6 ? 14 : 0), far = n > 8, col = n === 64 ? W : A
+        const w = far ? W0 : Math.max(3, ((2 ** n - 1) / 255) * W0)
+        c.text(X0 - 12, y + 15, word(n), M, { size: 12.5, w: 800, anchor: 'end' })
+        c.rect(X0, y + 2, w, 18, { rx: 4, fill: col, fillOp: 0.5, stroke: col, sw: 1, dash: far ? '5 4' : undefined })
+        if (far) c.raw(`<path d="M${X0 + W0 - 4} ${y - 1}l10 12l-10 12" fill="none" stroke="${col}" stroke-width="2"/>`)
+        if (n === 64) c.text(X0 + 8, y + 42, l(r, e) + l(' ходов', ' moves'), W, { size: 13, w: 800, anchor: 'start' })
+        else c.text(X0 + w + (far ? 18 : 8), y + 16, l(r, e), col, { size: 13, w: 800, anchor: 'start' })
+      })
+      c.line([[X0, 196], [X0 + W0 + 120, 196]], M, { w: 1, dash: '4 4', op: 0.5 })
+      c.text(X0 + W0 + 64, 70, l('+1 кольцо', '+1 ring'), A, { size: 13, w: 800 })
+      c.text(X0 + W0 + 64, 92, l('= ходов ×2', '= moves ×2'), A, { size: 13, w: 800 })
+    },
+  },
   growth: {
     ru: 'Наименьшее число ходов для башни из n колец: 1, 3, 7, 15, 31, 63, 127, 255, 511 и 1023 для десяти колец. Каждое новое кольцо удваивает работу. Для 64 колец из легенды нужно 18 446 744 073 709 551 615 ходов — по ходу в секунду это около 585 миллиардов лет',
     en: 'The minimum number of moves for an n-ring tower: 1, 3, 7, 15, 31, 63, 127, 255, 511 and 1023 for ten rings. Every new ring doubles the work. The 64 rings of the legend need 18,446,744,073,709,551,615 moves: at one move per second, about 585 billion years',

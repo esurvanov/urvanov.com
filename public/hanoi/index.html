@@ -69,14 +69,14 @@ svg{display:block;width:100%;height:auto;touch-action:manipulation}
   </div>
   <div class="foot">
     <a id="t-art" href="/ru/blog/tower-of-hanoi-moves/">Почему ходов нужно 2ⁿ − 1</a>
-    <a id="t-pp" href="/ru/peoples-proof/">Похожая задача без ответа: People's Proof</a>
+    <a id="t-pp" href="/peoples-proof/">Похожая задача без ответа: People's Proof</a>
   </div>
 </div>
 <script>
 (function(){
 var q=new URLSearchParams(location.search), en=q.get('lang')==='en'||(!q.get('lang')&&!/^ru\b/i.test(navigator.language||''));
 var T=en?{title:'Tower of Hanoi',rings:'Rings:',hint:'Suggest a move',reset:'Start over',game:'Move the tower to the right peg',moves:'moves made',best:'fewest possible: 2ⁿ − 1',left:'to the goal without mistakes',map:'Map of all positions',l1:'you are here',l2:'your path',l3:'a position; a line is a move',art:'Why it takes 2ⁿ − 1 moves',pp:"A similar puzzle with no answer yet: People's Proof",artH:'/blog/tower-of-hanoi-moves/',ppH:'/peoples-proof/',pick:'Peg picked: now click where to put the ring',bigger:'A larger ring cannot go on a smaller one',empty:'This peg is empty',done:function(m,b){return m===b?'Solved in '+m+' moves: the minimum!':'Solved in '+m+' moves; the minimum is '+b}}
-:{title:'Ханойская башня',rings:'Колец:',hint:'Подсказать ход',reset:'Сначала',game:'Перенесите башню на правый стержень',moves:'ходов сделано',best:'меньше нельзя: 2ⁿ − 1',left:'до цели, если без ошибок',map:'Карта всех положений',l1:'вы здесь',l2:'ваш путь',l3:'положение, линия — ход',art:'Почему ходов нужно 2ⁿ − 1',pp:"Похожая задача без ответа: People's Proof",artH:'/ru/blog/tower-of-hanoi-moves/',ppH:'/ru/peoples-proof/',pick:'Стержень выбран: нажмите, куда положить кольцо',bigger:'Большое кольцо нельзя класть на меньшее',empty:'На этом стержне нет колец',done:function(m,b){var w=function(k){var a=k%10,c=k%100;return k+' '+(a===1&&c!==11?'ход':a>=2&&a<=4&&(c<12||c>14)?'хода':'ходов')};return m===b?'Собрано за '+w(m)+' — это минимум!':'Собрано за '+w(m)+'; минимум — '+b}};
+:{title:'Ханойская башня',rings:'Колец:',hint:'Подсказать ход',reset:'Сначала',game:'Перенесите башню на правый стержень',moves:'ходов сделано',best:'меньше нельзя: 2ⁿ − 1',left:'до цели, если без ошибок',map:'Карта всех положений',l1:'вы здесь',l2:'ваш путь',l3:'положение, линия — ход',art:'Почему ходов нужно 2ⁿ − 1',pp:"Похожая задача без ответа: People's Proof",artH:'/ru/blog/tower-of-hanoi-moves/',ppH:'/peoples-proof/',pick:'Стержень выбран: нажмите, куда положить кольцо',bigger:'Большое кольцо нельзя класть на меньшее',empty:'На этом стержне нет колец',done:function(m,b){var w=function(k){var a=k%10,c=k%100;return k+' '+(a===1&&c!==11?'ход':a>=2&&a<=4&&(c<12||c>14)?'хода':'ходов')};return m===b?'Собрано за '+w(m)+' — это минимум!':'Собрано за '+w(m)+'; минимум — '+b}};
 if(en){document.documentElement.lang='en';document.title='Tower of Hanoi online: the game and a map of all positions'}
 var ids={title:'t-title',rings:'t-rings',game:'t-game',moves:'t-moves',best:'t-best',left:'t-left',map:'t-map',l1:'t-l1',l2:'t-l2',l3:'t-l3',art:'t-art',pp:'t-pp'};
 for(var k in ids)document.getElementById(ids[k]).textContent=T[k];

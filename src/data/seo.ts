@@ -181,6 +181,21 @@ export const LABS = [
       ],
     },
   },
+  // Страница лежит в этом репозитории: public/hanoi/index.html
+  {
+    path: '/hanoi/',
+    title: 'Ханойская башня онлайн',
+    titleEn: 'Tower of Hanoi online',
+    long: 'Ханойская башня от 3 до 7 колец прямо в браузере. Рядом — карта всех положений башни: видно, где вы сейчас, каким путём шли и сколько ходов осталось до цели. Кнопка подсказки делает ход по кратчайшему пути.',
+    longEn: 'The Tower of Hanoi with 3 to 7 rings in the browser. Next to it is a map of every tower position: it shows where you are, the path you took and how many moves remain. The hint button makes a move along the shortest path.',
+    source: {
+      ru: 'Почему ходов нужно 2ⁿ − 1 и как устроена карта — в статье блога',
+      en: 'Why it takes 2ⁿ − 1 moves and how the map works: in the blog article',
+      links: [
+        { href: '/blog/tower-of-hanoi-moves/', ru: 'Ханойская башня: сколько ходов нужно', en: 'Tower of Hanoi: how many moves' },
+      ],
+    },
+  },
 ]
 
 interface Base {

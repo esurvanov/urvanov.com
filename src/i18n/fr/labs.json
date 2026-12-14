@@ -64,5 +64,38 @@
         "russe"
       ]
     ]
+  },
+  "hanoi": {
+    "name": "Tour de Hanoï en ligne",
+    "tagline": "Le jeu et une carte de toutes les positions de la tour, côte à côte",
+    "description": "Tour de Hanoï en ligne : de 3 à 7 anneaux, un indice de coup et une carte de toutes les positions avec votre chemin et le plus court vers le but.",
+    "intro": [
+      "Déplacez la tour sur la tige de droite : un anneau du dessus par coup, posé seulement sur un anneau plus grand ou une tige vide.",
+      "À droite, une carte de toutes les positions : un point est une position, une ligne est un coup. Elle montre où vous êtes, le chemin parcouru et le nombre de coups restants sans erreur."
+    ],
+    "features": [
+      "De 3 à 7 anneaux",
+      "Le bouton d'indice joue un coup sur le chemin le plus court",
+      "Compteurs : coups joués, minimum possible, restants sans erreur",
+      "Carte de toutes les positions avec votre chemin"
+    ],
+    "facts": [
+      [
+        "Anneaux",
+        "3–7"
+      ],
+      [
+        "Positions sur la carte",
+        "de 27 à 2 187"
+      ],
+      [
+        "Format",
+        "dans le navigateur, sans installation"
+      ],
+      [
+        "Langues",
+        "russe et anglais"
+      ]
+    ]
   }
 }

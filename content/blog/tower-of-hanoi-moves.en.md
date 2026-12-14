@@ -24,20 +24,8 @@ A Tower of Hanoi with n rings takes at least 2ⁿ − 1 moves: 3 rings take 7, 4
 <b-chapter id="answer" icon="help-circle" title="Answer: how many moves the Tower of Hanoi needs">
   <b-why>The minimum number of moves for an n-ring tower is 2ⁿ − 1. You cannot do it in fewer<b-proof href="https://en.wikipedia.org/wiki/Tower_of_Hanoi" quote="Wikipedia: “The minimum number of moves required to solve a Tower of Hanoi puzzle is 2^n − 1” — en.wikipedia.org/wiki/Tower_of_Hanoi"/>.</b-why>
 
-  <b-table>
-    <table><thead>
-    <tr><th>Rings</th><th class="bk-table-r">Minimum moves</th></tr>
-    </thead><tbody>
-    <tr><td>3</td><td class="bk-table-r">7</td></tr>
-    <tr><td>4</td><td class="bk-table-r">15</td></tr>
-    <tr><td>5</td><td class="bk-table-r">31</td></tr>
-    <tr><td>6</td><td class="bk-table-r">63</td></tr>
-    <tr><td>7</td><td class="bk-table-r">127</td></tr>
-    <tr><td>8</td><td class="bk-table-r">255</td></tr>
-    <tr><td>10</td><td class="bk-table-r">1,023</td></tr>
-    <tr><td>64</td><td class="bk-table-r">18,446,744,073,709,551,615</td></tr>
-    </tbody></table>
-  </b-table>
+  <b-art names="tower-of-hanoi-moves/answer"/>
+  <b-cap>Minimum moves. Up to 8 rings the bars share one scale; 10 and 64 rings do not fit it.</b-cap>
 
   There are three rules: each move carries one top ring, a ring may only go onto a larger ring or an empty peg, and the goal is to move the whole tower to another peg. The puzzle was invented by the French mathematician Édouard Lucas and published in 1883.
 </b-chapter>

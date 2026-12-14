@@ -64,5 +64,38 @@
         "ruso"
       ]
     ]
+  },
+  "hanoi": {
+    "name": "Torre de Hanói en línea",
+    "tagline": "El juego y un mapa de todas las posiciones de la torre, uno al lado del otro",
+    "description": "Torre de Hanói en línea: de 3 a 7 anillos, una pista de movimiento y un mapa de todas las posiciones con tu camino y el más corto hasta la meta.",
+    "intro": [
+      "Lleva la torre a la varilla derecha: un anillo de arriba por movimiento, y solo sobre un anillo mayor o una varilla vacía.",
+      "A la derecha hay un mapa de todas las posiciones: un punto es una posición, una línea es un movimiento. Muestra dónde estás, el camino recorrido y cuántos movimientos faltan sin errores."
+    ],
+    "features": [
+      "De 3 a 7 anillos",
+      "El botón de pista hace un movimiento por el camino más corto",
+      "Contadores: movimientos hechos, mínimo posible, restantes sin errores",
+      "Mapa de todas las posiciones con tu camino"
+    ],
+    "facts": [
+      [
+        "Anillos",
+        "3–7"
+      ],
+      [
+        "Posiciones en el mapa",
+        "de 27 a 2 187"
+      ],
+      [
+        "Formato",
+        "en el navegador, sin instalación"
+      ],
+      [
+        "Idiomas",
+        "ruso e inglés"
+      ]
+    ]
   }
 }
